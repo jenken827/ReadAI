@@ -659,12 +659,21 @@ function NoteDetailCard({
     <div className="group rounded-lg border border-border/40 bg-card transition-colors hover:border-border/70">
       <div className="p-3">
         {/* Quoted highlight text */}
-        <p
-          className="text-xs text-muted-foreground/80 leading-relaxed cursor-pointer hover:text-primary transition-colors line-clamp-2"
-          onClick={onNavigate}
-        >
-          "{highlight.text}"
-        </p>
+        {highlight.text ? (
+          <p
+            className="text-xs text-muted-foreground/80 leading-relaxed cursor-pointer hover:text-primary transition-colors line-clamp-2"
+            onClick={onNavigate}
+          >
+            "{highlight.text}"
+          </p>
+        ) : (
+          <p
+            className="text-xs text-muted-foreground italic leading-relaxed cursor-pointer hover:text-primary transition-colors line-clamp-2"
+            onClick={onNavigate}
+          >
+            {t("reader.notebook.pageNoteBadge")}
+          </p>
+        )}
 
         {/* Note content */}
         {isEditing ? (
@@ -756,12 +765,21 @@ function HighlightDetailCard({ highlight, onDelete, onNavigate, t }: HighlightDe
       />
 
       <div className="pl-4 pr-3 py-3">
-        <p
-          className="text-sm text-foreground/90 leading-relaxed cursor-pointer hover:text-primary transition-colors"
-          onClick={onNavigate}
-        >
-          "{highlight.text}"
-        </p>
+        {highlight.text ? (
+          <p
+            className="text-sm text-foreground/90 leading-relaxed cursor-pointer hover:text-primary transition-colors"
+            onClick={onNavigate}
+          >
+            "{highlight.text}"
+          </p>
+        ) : (
+          <p
+            className="text-sm text-muted-foreground italic leading-relaxed cursor-pointer hover:text-primary transition-colors"
+            onClick={onNavigate}
+          >
+            {t("reader.notebook.pageNoteBadge")}
+          </p>
+        )}
 
         <div className="mt-2 flex items-center justify-between">
           <span className="text-[11px] text-muted-foreground/60">
