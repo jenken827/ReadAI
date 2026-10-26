@@ -423,8 +423,8 @@
       /* Highlight blocks invert what is underneath them instead of tinting it:
          a translucent wash reads as "no highlight at all" in greyscale. The
          overlay fills with opaque white on e-ink (see the draw-annotation
-         handler), so `difference` turns a highlight into a clean inverted
-         block — white text on black. */
+         handler), so difference blending turns a highlight into a clean
+         inverted block — white text on black. */
       html[data-eink='true'] {
         --overlayer-highlight-opacity: 1;
         --overlayer-highlight-blend-mode: difference;

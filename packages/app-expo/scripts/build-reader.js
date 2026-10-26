@@ -7,11 +7,37 @@
 const esbuild = require("esbuild");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const FOLIATE_DIR = path.resolve(__dirname, "../../foliate-js");
 const ASSETS_DIR = path.resolve(__dirname, "../assets/reader");
 const TEMPLATE = path.resolve(ASSETS_DIR, "reader.template.html");
 const OUTPUT = path.resolve(ASSETS_DIR, "reader.html");
+
+// Inline <script> bodies of a classic (non-module) script tag.
+const INLINE_SCRIPT_RE =
+  /<script(?![^>]*\bsrc=)(?![^>]*\btype=["']module["'])[^>]*>([\s\S]*?)<\/script>/gi;
+
+/**
+ * Parse every inline script the way a browser would (classic script, no
+ * top-level await / import). Only the foliate bundle goes through esbuild here,
+ * so without this the template's own script is copied into reader.html without
+ * ever being parsed — a typo in it (e.g. a backtick inside a template literal)
+ * would ship a reader that silently never boots.
+ */
+function assertInlineScriptsParse(html, label) {
+  const scripts = [...html.matchAll(INLINE_SCRIPT_RE)].map((m) => m[1]);
+  if (!scripts.length)
+    throw new Error(`${label}: no inline <script> found — the file is not what it should be`);
+  scripts.forEach((code, i) => {
+    try {
+      new vm.Script(code, { filename: `${label}#inline-script-${i}` });
+    } catch (err) {
+      throw new Error(`${label}: inline script #${i} does not parse: ${err.message}`);
+    }
+  });
+  return scripts.length;
+}
 
 async function buildReader() {
   // Create a temporary entry point
@@ -61,11 +87,17 @@ async function buildReader() {
     // Read the template HTML (never modified)
     const template = fs.readFileSync(TEMPLATE, "utf-8");
 
+    // Fail on the template itself first: its line numbers are the useful ones.
+    assertInlineScriptsParse(template, "reader.template.html");
+
     // Replace the placeholder with the bundled code
     // Use split/join instead of replace to avoid $ replacement patterns in JS bundle
     const MARKER = "<!-- __READANY_FOLIATE_BUNDLE_INSERT_POINT_7f3a9b2e__ -->";
     const parts = template.split(MARKER);
     const html = `${parts[0]}<script>\n${bundledJS}\n</script>${parts.slice(1).join(MARKER)}`;
+
+    // ...and then on what actually ships, bundle included.
+    assertInlineScriptsParse(html, "reader.html");
 
     // Write to output file (separate from template)
     fs.writeFileSync(OUTPUT, html);
