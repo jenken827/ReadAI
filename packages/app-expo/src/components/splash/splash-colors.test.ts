@@ -37,7 +37,7 @@ describe("splash colours stay in sync", () => {
 
     // 夜间那层必须是深色，否则夜间模式反而闪白；两层也不能是同一个颜色，
     // 否则说明 dark 变体没生效。
-    expect(light).toBe("#ffffff");
+    expect(light).toBe("#E0F0D7");
     expect(dark).toBe("#05042B");
   });
 

@@ -626,7 +626,6 @@ export function ReaderScreen({ route, navigation }: Props) {
         useBookFonts: settings.useBookFonts,
         viewMode: settings.viewMode,
         paginatedLayout: settings.paginatedLayout,
-        smoothReading: settings.smoothReading === true,
         eink,
         customFontFaceCSS: fontCSS,
         customFontFamily: fontFamily ?? "",

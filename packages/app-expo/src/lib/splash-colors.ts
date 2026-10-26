@@ -9,7 +9,7 @@
  * （原生资源由 prebuild 生成，没法 import 这个文件），
  * `src/components/splash/splash-colors.test.ts` 会把两边对起来 —— 改了这里就得改那边。
  */
-export const SPLASH_BACKGROUND_LIGHT = "#ffffff";
+export const SPLASH_BACKGROUND_LIGHT = "#E0F0D7";
 export const SPLASH_BACKGROUND_DARK = "#05042B";
 
 /** 品牌深蓝，浅色启动图上用作前景（标题/副标题）。 */
