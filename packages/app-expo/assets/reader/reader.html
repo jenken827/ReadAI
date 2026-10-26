@@ -1642,6 +1642,8 @@
           });
           if (currentSectionIndex !== previousSectionIndex) {
             refreshUserAnnotations(120);
+            // 预加载过的章节变成主章节时不会再收到 load 事件，注音要在这里补
+            rubyEnsureForCurrentDoc();
           }
           // Extract text after page render settles
           if (snippetTimer) clearTimeout(snippetTimer);
@@ -4766,6 +4768,8 @@ a { color: ${primary} !important; }
     var CJK_RE = /[一-鿿㐀-䶿豈-﫿]/;
     var RUBY_STYLE_ID = 'readany-ruby-style';
     var RUBY_PROCESSED_ATTR = 'data-ruby-processed';
+    // 记在 document 对象上的"这一章已按某模式注完"标记，避免章节切换时反复全量扫节点
+    var RUBY_DONE_ATTR = '__readanyRubyDone';
 
     function rubyAnnotateChinese(text) {
       if ((!_rubyWordDict && !_rubyCharDict) || !text) return [{ char: text, reading: '', needsRuby: false }];
@@ -4877,17 +4881,45 @@ a { color: ${primary} !important; }
       rubyJobs.length = 0;
     }
 
+    // 对"所有已加载的章节"执行 fn。注音是逐章存在 DOM 里的，foliate 又会同时
+    // 挂着前后章，只处理当前章会留下半章旧注音（换模式尤其明显）
+    function rubyForEachLoadedDoc(fn) {
+      var seen = [];
+      try {
+        if (view && view.renderer && view.renderer.getContents) {
+          var contents = view.renderer.getContents();
+          for (var i = 0; i < contents.length; i++) {
+            var d = contents[i] && contents[i].doc;
+            if (!d || seen.indexOf(d) >= 0) continue;
+            seen.push(d);
+            try { fn(d); } catch (e) {}
+          }
+        }
+      } catch (e) {}
+      return seen;
+    }
+
+    // 按章节号精确取文档；取不到说明这一章的 view 还没挂上，返回 null 让调用方重试
+    function rubyDocForIndex(index) {
+      try {
+        if (view && view.renderer && view.renderer.getContents) {
+          var contents = view.renderer.getContents();
+          for (var i = 0; i < contents.length; i++) {
+            if (contents[i] && contents[i].doc && contents[i].index === index) return contents[i].doc;
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
     // 当前正在显示的文档（优先按当前章节号匹配，避免挑到预加载的前后章）
     function rubyCurrentDoc() {
+      var exact = rubyDocForIndex(currentSectionIndex);
+      if (exact) return exact;
       try {
         if (view && view.renderer && view.renderer.getContents) {
           var contents = view.renderer.getContents();
           if (contents && contents.length) {
-            for (var i = 0; i < contents.length; i++) {
-              if (contents[i] && contents[i].doc && contents[i].index === currentSectionIndex) {
-                return contents[i].doc;
-              }
-            }
             for (var j = 0; j < contents.length; j++) {
               if (contents[j] && contents[j].doc) return contents[j].doc;
             }
@@ -4964,6 +4996,8 @@ a { color: ${primary} !important; }
     function rubyScheduleInjection(doc, mode) {
       if (!mode || !doc) return 0;
       if (!_rubyWordDict && !_rubyCharDict) return 0;
+      // 这一章已经按当前模式注完音了：直接跳过，省掉一次全量节点扫描
+      if (doc[RUBY_DONE_ATTR] === mode) return 0;
       rubyInjectStyles(doc);
       for (var i = 0; i < rubyJobs.length; i++) {
         if (rubyJobs[i].doc === doc && rubyJobs[i].mode === mode && !rubyJobs[i].cancelled) return 0;
@@ -4974,6 +5008,29 @@ a { color: ${primary} !important; }
       rubyJobs.push({ doc: doc, mode: mode, nodes: nodes, cursor: 0, cancelled: false });
       rubyScheduleTick(0);
       return nodes.length;
+    }
+
+    // 补一次"当前章节"的注音。章节切换时要用它兜底：
+    // foliate 会预加载前后章，等这一章真的轮到时它直接复用已加载的 view
+    // （paginator 只改 primaryIndex、不派发 load），所以只挂在 load 上会漏掉
+    // "开启注音那一刻还没排到队"的章节。
+    // 入队按文档去重、注完的章节带完成标记，重复调用几乎没有代价。
+    function rubyEnsureForCurrentDoc(attempt) {
+      if (!_rubyMode || (!_rubyWordDict && !_rubyCharDict)) return;
+      var tries = attempt || 0;
+      // 先严格按章节号找：宁可重试，也不要把注音排到别的章节上
+      var doc = rubyDocForIndex(currentSectionIndex);
+      if (!doc && tries >= 5) doc = rubyCurrentDoc();
+      if (!doc) {
+        // 视图可能还没挂上，隔一拍再试，最多几次
+        if (tries < 5) {
+          setTimeout(function() {
+            try { rubyEnsureForCurrentDoc(tries + 1); } catch (e) {}
+          }, 120);
+        }
+        return;
+      }
+      try { rubyScheduleInjection(doc, _rubyMode); } catch (e) {}
     }
 
     function rubyScheduleTick(delay) {
@@ -5016,11 +5073,12 @@ a { color: ${primary} !important; }
         if (!node || !node.parentNode || !node.nodeValue) continue;
         var parent = node.parentElement;
         if (parent && rubyShouldSkip(parent)) continue;
-        chars += rubyAnnotateTextNode(job.doc, node);
+        try { chars += rubyAnnotateTextNode(job.doc, node); } catch (e) {}
         done++;
         if (chars >= RUBY_SLICE_CHARS || done >= RUBY_SLICE_NODES) break;
       }
       if (job.cursor >= job.nodes.length) {
+        job.doc[RUBY_DONE_ATTR] = job.mode;
         var at = rubyJobs.indexOf(job);
         if (at >= 0) rubyJobs.splice(at, 1);
       }
@@ -5029,6 +5087,7 @@ a { color: ${primary} !important; }
 
     function doRemoveRubyAnnotations(doc) {
       if (!doc) return;
+      try { delete doc[RUBY_DONE_ATTR]; } catch (e) { doc[RUBY_DONE_ATTR] = null; }
       var style = doc.getElementById(RUBY_STYLE_ID);
       if (style) style.remove();
       var processed = doc.querySelectorAll('[' + RUBY_PROCESSED_ATTR + ']');
@@ -5047,8 +5106,7 @@ a { color: ${primary} !important; }
         _rubyCharDict = charDictJson ? (typeof charDictJson === 'string' ? JSON.parse(charDictJson) : charDictJson) : null;
         // 词典可能比章节晚到：到了就把当前章节补上
         if (_rubyMode && (_rubyWordDict || _rubyCharDict)) {
-          var pendingDoc = rubyCurrentDoc();
-          if (pendingDoc) rubyScheduleInjection(pendingDoc, _rubyMode);
+          rubyEnsureForCurrentDoc();
         }
         return true;
       } catch(e) {
@@ -5063,10 +5121,7 @@ a { color: ${primary} !important; }
       if (nextMode !== _rubyMode) {
         // 模式变了：停掉在排队的任务，并清掉旧模式的注音，免得半章拼音半章注音
         rubyCancelJobs();
-        if (_rubyMode) {
-          var staleDoc = rubyCurrentDoc();
-          if (staleDoc) { try { doRemoveRubyAnnotations(staleDoc); } catch(e) {} }
-        }
+        if (_rubyMode) rubyForEachLoadedDoc(doRemoveRubyAnnotations);
       }
       _rubyMode = nextMode;
       if (!_rubyMode) { window.removeRuby(); return; }
@@ -5081,23 +5136,24 @@ a { color: ${primary} !important; }
         }
       }
       if (doc) rubyScheduleInjection(doc, _rubyMode);
+      // 视图还没挂上时也排一次重试，别等到用户翻页才发现这一章没注上
+      rubyEnsureForCurrentDoc();
     };
 
     // Called from RN to remove ruby
     window.removeRuby = function() {
       _rubyMode = null;
       rubyCancelJobs(); // 还没注音完的章节也要停下
-      var doc = rubyCurrentDoc();
-      if (!doc) {
-        var iframes = document.querySelectorAll('iframe');
-        for (var fi = 0; fi < iframes.length; fi++) {
-          try {
-            var iframeDoc = iframes[fi].contentDocument || (iframes[fi].contentWindow && iframes[fi].contentWindow.document);
-            if (iframeDoc && iframeDoc.body) { doc = iframeDoc; break; }
-          } catch(e) {}
-        }
+      // 每一章都要清：foliate 同时挂着前后章，只清当前章会留下已经注好的旧标记
+      if (rubyForEachLoadedDoc(doRemoveRubyAnnotations).length) return;
+      // 兜底：renderer 还没准备好时直接翻 iframe
+      var iframes = document.querySelectorAll('iframe');
+      for (var fi = 0; fi < iframes.length; fi++) {
+        try {
+          var iframeDoc = iframes[fi].contentDocument || (iframes[fi].contentWindow && iframes[fi].contentWindow.document);
+          if (iframeDoc && iframeDoc.body) doRemoveRubyAnnotations(iframeDoc);
+        } catch(e) {}
       }
-      if (doc) doRemoveRubyAnnotations(doc);
     };
   </script>
 
