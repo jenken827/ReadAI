@@ -246,6 +246,13 @@ foliate 的 `Overlayer.highlight` 与模板自己的 `drawTTSHighlight` 本来�
 调用节流器的 `flush()` 立即落盘（`throttle` 因此新增了 `flush` / `cancel`，
 桌面端不受影响）。
 
+为什么是 `AppState` 而不是 WebView 里的 `visibilitychange`：**待落盘的数据只在 RN 侧**。
+阅读器每次翻页都立刻 `postToRN('relocate')`，WebView 里不攒任何东西，它也没有
+写库的能力；攒着的是 RN 那个 5 秒节流器。而 WebView 变 hidden 的两种情形——
+App 切后台、阅读页被弹层盖住——前者正是 `AppState` 报的，后者 RN 的定时器照常跑，
+不会丢。所以真正需要"藏起来之前赶紧写一次"的时机就是 `AppState`，
+在 WebView 里再挂一个 `visibilitychange` 只会重复上报同一个进度。
+
 ### 7.6 纵向排版与 PDF 的 `scrolled` 模式（P2）
 
 查证后**没有需要改的地方**，但把结论固定下来：
