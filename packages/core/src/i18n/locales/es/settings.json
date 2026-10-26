@@ -239,7 +239,7 @@
     "syncPassword": "Contraseña",
     "syncRemoteRoot": "Carpeta remota",
     "syncRemoteRootPlaceholder": "readany",
-    "syncRemoteRootDesc": "Elige la carpeta remota reservada para la sincronización de ReadAny. Se admiten rutas anidadas y se crearán automáticamente durante la prueba o la primera sincronización. ReadAny no escanea los libros que ya hayas colocado allí; importa una biblioteca WebDAV existente con \"Conectar otro WebDAV\".",
+    "syncRemoteRootDesc": "Elige la carpeta remota reservada para la sincronización de ReadAI. Se admiten rutas anidadas y se crearán automáticamente durante la prueba o la primera sincronización. ReadAI no escanea los libros que ya hayas colocado allí; importa una biblioteca WebDAV existente con \"Conectar otro WebDAV\".",
     "syncTestConnection": "Probar conexión",
     "syncTesting": "Probando...",
     "syncTestSuccess": "Conexión exitosa",
@@ -336,7 +336,7 @@
     },
     "syncLANQRPlaceholder": "El código QR aparecerá aquí",
     "syncLANPairCode": "Código de emparejamiento",
-    "syncLANServerHint": "Abre ReadAny en otro dispositivo y escanea este código QR o ingresa el código de emparejamiento para importar los datos de este dispositivo allí",
+    "syncLANServerHint": "Abre ReadAI en otro dispositivo y escanea este código QR o ingresa el código de emparejamiento para importar los datos de este dispositivo allí",
     "syncLANServerStart": "Iniciar servidor",
     "syncLANServerStarting": "Iniciando...",
     "syncLANServerStop": "Detener servidor",
@@ -429,17 +429,17 @@
       "overview": {
         "title": "Acceso de IA externa Beta",
         "description": "Comprueba la CLI, Skill, carpetas de descubrimiento de clientes y configuración MCP. La reparación usa el profile seleccionado.",
-        "mcpConfigHint": "MCP config significa que ReadAny aparece en archivos de configuración comunes. Reinicia o abre una nueva sesión para confirmar que las herramientas se cargaron."
+        "mcpConfigHint": "MCP config significa que readany aparece en archivos de configuración comunes. Reinicia o abre una nueva sesión para confirmar que las herramientas se cargaron."
       },
       "cli": {
-        "title": "ReadAny CLI",
+        "title": "readany CLI",
         "description": "La app de escritorio solo ejecuta comprobaciones CLI aprobadas, no comandos shell arbitrarios.",
         "notInstalledOrPath": "No instalado o no disponible en PATH",
         "runtimeEvidence": "Evidencia de runtime / paquete"
       },
       "agent": {
         "title": "Inicialización de agente",
-        "description": "Copia este comando a una IA externa. Instala ReadAny CLI y Skill, y devuelve un fragmento de configuración MCP.",
+        "description": "Copia este comando a una IA externa. Instala readany CLI y Skill, y devuelve un fragmento de configuración MCP.",
         "clientDiscoveryStatus": "Estado de descubrimiento de clientes",
         "clientDiscoveryEmpty": "Ejecuta diagnóstico para mostrar el estado de descubrimiento de Skill.",
         "mcpConfigStatus": "Estado de configuración MCP",
@@ -479,13 +479,13 @@
         "success": "Comando completado correctamente.",
         "exitStatus": "El comando salió con código {{status}}",
         "accessUninstalled": "Se quitó el acceso de IA externa.",
-        "cliUninstalled": "ReadAny CLI se desinstaló."
+        "cliUninstalled": "readany CLI se desinstaló."
       },
       "skillPrompt": {
-        "intro": "Instala y activa directamente la Skill de IA externa de ReadAny.",
+        "intro": "Instala y activa directamente la Skill de IA externa de readany.",
         "execute": "No expliques solo los pasos ni muestres una tabla de rutas. Ejecuta directamente:",
         "mergeConfig": "Si puedes modificar la configuración del cliente de IA actual, fusiona la configuración MCP directamente; si no, dame solo el fragmento mínimo necesario.",
-        "done": "Al terminar, responde solo: ReadAny Skill instalada. Reinicia o abre una nueva sesión en el cliente de IA actual.",
+        "done": "Al terminar, responde solo: readany Skill instalada. Reinicia o abre una nueva sesión en el cliente de IA actual.",
         "protectBooks": "No modifiques, exportes ni elimines el contenido de mis libros."
       },
       "status": {
@@ -578,14 +578,14 @@
           "fail": "better-sqlite3 no está disponible; los comandos de biblioteca y datos MCP pueden fallar."
         },
         "readanyHome": {
-          "name": "Directorio ReadAny",
-          "ok": "El directorio ReadAny tiene permiso de escritura.",
-          "fail": "El directorio ReadAny no tiene permiso de escritura."
+          "name": "Directorio ReadAI",
+          "ok": "El directorio ReadAI tiene permiso de escritura.",
+          "fail": "El directorio ReadAI no tiene permiso de escritura."
         },
         "skill": {
           "name": "Habilidad",
-          "ok": "ReadAny Skill está instalada en {{path}}.",
-          "fail": "ReadAny Skill no está instalada en {{path}}."
+          "ok": "readany Skill está instalada en {{path}}.",
+          "fail": "readany Skill no está instalada en {{path}}."
         }
       }
     }

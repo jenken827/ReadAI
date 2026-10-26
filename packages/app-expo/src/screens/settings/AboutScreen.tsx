@@ -1,3 +1,4 @@
+import { ISSUES_URL, PROJECT_URL } from "@readany/core/app-identity";
 import { getPlatformService } from "@readany/core/services";
 import { checkForUpdate } from "@readany/core/update";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
@@ -37,7 +38,7 @@ const TECH_STACK = [
 const LINKS = [
   {
     label: "GitHub",
-    url: "https://github.com/nicepkg/ReadAny",
+    url: PROJECT_URL,
   },
 ];
 
@@ -90,7 +91,7 @@ export default function AboutScreen() {
             <View style={styles.logoBadge}>
               <Image source={AppIcon} style={{ width: 80, height: 80, borderRadius: 18 }} resizeMode="contain" />
             </View>
-            <Text style={styles.appName}>ReadAny</Text>
+            <Text style={styles.appName}>ReadAI</Text>
             <Text style={styles.version}>v{version}</Text>
             <Text style={styles.desc}>
               {t("about.desc", "一个跨平台的智能电子书阅读器，支持 AI 对话、TTS 朗读、多语言翻译")}
@@ -154,7 +155,7 @@ export default function AboutScreen() {
               ))}
               <TouchableOpacity
                 style={styles.linkItem}
-                onPress={() => Linking.openURL("https://github.com/nicepkg/ReadAny/issues")}
+                onPress={() => Linking.openURL(ISSUES_URL)}
                 activeOpacity={0.7}
               >
                 <Text style={styles.linkText}>{t("about.feedback", "问题反馈")}</Text>
@@ -163,7 +164,7 @@ export default function AboutScreen() {
             </View>
           </View>
 
-          <Text style={styles.madeBy}>{t("about.madeBy", "Made with love by nicepkg")}</Text>
+          <Text style={styles.madeBy}>{t("about.madeBy", "Based on ReadAny (GPL-3.0)")}</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

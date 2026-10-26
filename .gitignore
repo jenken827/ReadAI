@@ -46,3 +46,38 @@ readese/*
 # Local WebDAV test server
 webdav-server/
 theme-studio/.claude/settings.local.json
+
+# Local releases / build outputs (never commit installers)
+release/
+*.apk
+*.aab
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+latest.json
+
+# Signing material — the distribution keystore and updater key stay outside
+# the repository (CI secrets / password manager)
+*.keystore
+*.jks
+keystore.properties
+*.p12
+*.mobileprovision
+*.pem
+updater.key
+updater.key.pub
+
+# Expo prebuild output (regenerated in CI / locally, never committed)
+packages/app-expo/android/
+packages/app-expo/ios/
+.expo/
+
+# Local agent notes
+.hermes/
+
+
+# Local agent settings (machine-specific, never commit)
+.claude/settings.local.json

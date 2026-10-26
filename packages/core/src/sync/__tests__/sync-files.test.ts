@@ -1028,7 +1028,7 @@ describe("sync-files", () => {
       const result = await downloadBookFile(
         backend,
         "book-1",
-        "file:///data/user/0/com.readany.app/files/books/source-device-copy.epub",
+        "file:///data/user/0/com.shifangyuan.readai/files/books/source-device-copy.epub",
       );
 
       expect(result).toBe("ok");

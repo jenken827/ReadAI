@@ -7,7 +7,7 @@ Goal: manually exercise the full `readany` CLI surface against real and isolated
 ## Environments
 
 - Real desktop library:
-  `/Users/tuntuntutu/Library/Application Support/com.readany.app`
+  `/Users/tuntuntutu/Library/Application Support/com.shifangyuan.readai`
 - Real installed command:
   `/Users/tuntuntutu/.local/bin/readany`
 - Isolated write-test library:
@@ -17,7 +17,7 @@ Goal: manually exercise the full `readany` CLI surface against real and isolated
 
 ## Real library facts verified first
 
-- `readany doctor --json` reports `readanyHome` as `com.readany.app`
+- `readany doctor --json` reports `readanyHome` as `com.shifangyuan.readai`
 - `readany books list --json` returns 35 books
 - Current reader context is available and points at `代码整洁之道`
 - Real library has:
@@ -188,7 +188,7 @@ Goal: manually exercise the full `readany` CLI surface against real and isolated
 
 ## Changes made while verifying
 
-- Fixed default desktop data root from `ReadAny` to `com.readany.app`
+- Fixed default desktop data root from `ReadAny` to `com.shifangyuan.readai`
 - Accepted MCP `notifications/initialized` instead of recording it as a JSON-RPC error
 
 ## Remaining product boundaries observed

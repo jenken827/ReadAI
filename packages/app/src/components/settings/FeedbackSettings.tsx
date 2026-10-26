@@ -4,6 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ISSUES_URL } from "@readany/core/app-identity";
 import {
   collectDeviceInfo,
   collectLogs,
@@ -426,7 +427,7 @@ function FeedbackDetailView({
           #{issueNumber} {title}
         </span>
         <a
-          href={`https://github.com/codedogQBY/ReadAny/issues/${issueNumber}`}
+          href={`${ISSUES_URL}/${issueNumber}`}
           target="_blank"
           rel="noopener noreferrer"
           className="ml-auto text-muted-foreground hover:text-foreground"

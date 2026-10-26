@@ -31,7 +31,8 @@ import { useVectorModelStore } from "./stores/vector-model-store";
 
 installFeedbackLogCapture();
 
-const FEEDBACK_WORKER_FALLBACK = "https://feedback.readany.top";
+// Feedback is local-only in this distribution: no upstream worker is used.
+const FEEDBACK_WORKER_FALLBACK = "";
 const feedbackWorkerUrl = import.meta.env.VITE_FEEDBACK_WORKER_URL?.trim() || FEEDBACK_WORKER_FALLBACK;
 setFeedbackWorkerUrl(feedbackWorkerUrl);
 

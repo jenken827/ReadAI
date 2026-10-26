@@ -3,9 +3,9 @@
  * Works on both desktop and mobile via IPlatformService.fetch().
  */
 
+import { UPDATE_API_URL, versionFromTag } from "../app-identity";
 import type { IPlatformService } from "../services/platform";
 
-const GITHUB_API_URL = "https://api.github.com/repos/codedogQBY/ReadAny/releases/latest";
 const THROTTLE_KEY = "update_last_check_at";
 const THROTTLE_HOURS = 24;
 
@@ -51,7 +51,7 @@ export async function checkForUpdate(
     }
   }
 
-  const response = await platform.fetch(GITHUB_API_URL, {
+  const response = await platform.fetch(UPDATE_API_URL, {
     headers: { Accept: "application/vnd.github.v3+json" },
   });
 
@@ -62,7 +62,12 @@ export async function checkForUpdate(
   const release = await response.json();
   await platform.kvSetItem(THROTTLE_KEY, String(Date.now()));
 
-  const latestVersion = (release.tag_name || "").replace(/^v/, "");
+  // Release tags carry the fork prefix (`readai-v1.3.6`); only the numeric
+  // version takes part in the comparison.
+  const latestVersion = versionFromTag(release.tag_name);
+  if (!latestVersion) {
+    return { hasUpdate: false, currentVersion };
+  }
   const hasUpdate = compareVersions(latestVersion, currentVersion) > 0;
 
   return {

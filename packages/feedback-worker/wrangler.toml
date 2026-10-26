@@ -1,10 +1,10 @@
-name = "readany-feedback-worker"
+name = "readai-feedback-worker"
 main = "src/index.ts"
 compatibility_date = "2026-05-08"
 
 [vars]
-GITHUB_OWNER = "codedogQBY"
-GITHUB_REPO = "ReadAny"
+GITHUB_OWNER = "shifangyuan"
+GITHUB_REPO = "ReadAI"
 # Comma-separated origins. Use "*" for public clients without credentials.
 ALLOWED_ORIGINS = "*"
 RATE_LIMIT_SUBMISSIONS_PER_DAY = "20"

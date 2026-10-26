@@ -38,6 +38,7 @@ import {
 } from "@/styles/theme";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { ISSUES_URL } from "@readany/core/app-identity";
 import { refreshAndCountUnreadFeedback } from "@readany/core/feedback";
 import { readingStatsService } from "@readany/core/stats";
 import type { DailyStats, OverallStats } from "@readany/core/stats";
@@ -484,7 +485,7 @@ export function ProfileScreen() {
           {
             icon: HelpCircleIcon,
             label: t("about.supportCenter", "帮助中心"),
-            url: `https://codedogqby.github.io/ReadAny/${i18n.language === "zh" ? "zh/" : ""}support/`,
+            url: ISSUES_URL,
           },
           { icon: InfoIcon, label: t("settings.about", "关于"), route: "About" as const },
         ],

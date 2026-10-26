@@ -1,24 +1,24 @@
 const APP_VARIANTS = {
   development: {
     key: "development",
-    name: "ReadAny Dev",
-    bundleIdentifier: "com.readany.app.dev",
-    androidPackage: "com.readany.app.dev",
-    scheme: "readany-dev",
+    name: "ReadAI Dev",
+    bundleIdentifier: "com.shifangyuan.readai.dev",
+    androidPackage: "com.shifangyuan.readai.dev",
+    scheme: "readai-dev",
   },
   preview: {
     key: "preview",
-    name: "ReadAny Preview",
-    bundleIdentifier: "com.readany.app.preview",
-    androidPackage: "com.readany.app.preview",
-    scheme: "readany-preview",
+    name: "ReadAI Preview",
+    bundleIdentifier: "com.shifangyuan.readai.preview",
+    androidPackage: "com.shifangyuan.readai.preview",
+    scheme: "readai-preview",
   },
   production: {
     key: "production",
-    name: "ReadAny",
-    bundleIdentifier: "com.readany.app",
-    androidPackage: "com.readany.app",
-    scheme: "readany",
+    name: "ReadAI",
+    bundleIdentifier: "com.shifangyuan.readai",
+    androidPackage: "com.shifangyuan.readai",
+    scheme: "readai",
   },
 };
 

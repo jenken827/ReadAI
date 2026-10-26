@@ -64,12 +64,5 @@
         "EXPO_NO_METRO_WORKSPACE_ROOT": "1"
       }
     }
-  },
-  "submit": {
-    "production": {
-      "ios": {
-        "ascAppId": "6762053134"
-      }
-    }
   }
 }

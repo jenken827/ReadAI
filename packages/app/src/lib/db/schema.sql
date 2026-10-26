@@ -1,4 +1,4 @@
--- ReadAny Database Schema
+-- ReadAI Database Schema
 -- SQLite
 
 CREATE TABLE IF NOT EXISTS books (

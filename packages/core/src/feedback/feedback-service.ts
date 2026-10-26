@@ -5,6 +5,7 @@
  * via a GitHub App installation token. The Worker URL is configurable.
  */
 
+import { ISSUES_URL } from "../app-identity";
 import { getDB } from "../db/db-core";
 import { getPlatformService } from "../services/platform";
 import type {
@@ -441,7 +442,7 @@ export async function submitFeedback(
     const mockNumber = Math.floor(Math.random() * 9000) + 1000;
     result = {
       issueNumber: mockNumber,
-      issueUrl: `https://github.com/codedogQBY/ReadAny/issues/${mockNumber}`,
+      issueUrl: `${ISSUES_URL}/${mockNumber}`,
     };
   }
 

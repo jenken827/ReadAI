@@ -18,6 +18,7 @@ import {
   resetStatus,
   subscribeToUpdates,
 } from "@/lib/updater";
+import { ISSUES_URL, PROJECT_URL } from "@readany/core/app-identity";
 import { getVersion } from "@tauri-apps/api/app";
 import {
   AlertCircle,
@@ -122,10 +123,10 @@ export function AboutSettings() {
       <div className="mb-6 flex flex-col items-center">
         <img
           src="/logo.svg"
-          alt="ReadAny Logo"
+          alt="ReadAI Logo"
           className="mb-4 h-24 w-24 rounded-[22%] drop-shadow-lg"
         />
-        <h1 className="text-2xl font-bold text-foreground">ReadAny</h1>
+        <h1 className="text-2xl font-bold text-foreground">ReadAI</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("settings.aboutDesc")}</p>
       </div>
 
@@ -266,7 +267,7 @@ export function AboutSettings() {
       {/* Links */}
       <div className="w-full max-w-md space-y-2">
         <a
-          href="https://github.com/codedogQBY/ReadAny"
+          href={PROJECT_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-between rounded-lg bg-muted/60 p-3 transition-colors hover:bg-muted"
@@ -279,7 +280,7 @@ export function AboutSettings() {
         </a>
 
         <a
-          href="https://github.com/codedogQBY/ReadAny/issues"
+          href={ISSUES_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-between rounded-lg bg-muted/60 p-3 transition-colors hover:bg-muted"
@@ -294,7 +295,7 @@ export function AboutSettings() {
 
       {/* Copyright */}
       <div className="mt-8 text-center text-xs text-muted-foreground/60">
-        <p>© 2026 codedogQBY. All rights reserved.</p>
+        <p>© 2026 ReadAI contributors · Based on ReadAny (GPL-3.0)</p>
         <p className="mt-1">{t("settings.license")}</p>
       </div>
     </div>

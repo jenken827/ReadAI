@@ -3,6 +3,7 @@
  */
 import { useColors } from "@/styles/theme";
 import type { RootStackParamList } from "@/navigation/RootNavigator";
+import { ISSUES_URL } from "@readany/core/app-identity";
 import { getFeedbackDetail, markFeedbackReplySeen } from "@readany/core/feedback";
 import type { FeedbackComment, FeedbackDetail } from "@readany/core/feedback";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -52,7 +53,7 @@ export default function FeedbackDetailScreen({ navigation, route }: Props) {
         </Text>
         <TouchableOpacity
           onPress={() =>
-            Linking.openURL(`https://github.com/codedogQBY/ReadAny/issues/${issueNumber}`)
+            Linking.openURL(`${ISSUES_URL}/${issueNumber}`)
           }
           style={styles.externalBtn}
         >

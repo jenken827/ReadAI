@@ -583,7 +583,7 @@ export const useTTSStore = create<TTSState>()(
               TrackPlayer.updateMetadataForTrack(idx, {
                 title: chapter || title,
                 artist: title,
-                album: title || "ReadAny",
+                album: title || "ReadAI",
                 ...(artwork ? { artwork } : {}),
               }).catch((err) => console.warn("[TTS] Failed to update track metadata:", err));
             }

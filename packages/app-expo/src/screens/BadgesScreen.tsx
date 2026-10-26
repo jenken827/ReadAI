@@ -820,7 +820,7 @@ const BadgeSharePosterCard = React.forwardRef<View, {
                 letterSpacing: 0.3,
               }}
             >
-              ReadAny
+              ReadAI
             </Text>
           </View>
         </View>

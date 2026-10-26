@@ -537,7 +537,7 @@ describe("simple sync convergence", () => {
         books: {
           records: [
             bookRow({
-              file_path: "file:///data/user/0/com.readany.app/files/books/source-device.epub",
+              file_path: "file:///data/user/0/com.shifangyuan.readai/files/books/source-device.epub",
               sync_status: "local",
             }),
           ],

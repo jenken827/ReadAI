@@ -145,7 +145,7 @@ describe("exportKnowledgeLibrary", () => {
     });
     const content = await readFile(outputPath, "utf8");
 
-    expect(content).toContain("# ReadAny Knowledge Export");
+    expect(content).toContain("# ReadAI Knowledge Export");
     expect(content).toContain("## Alpha");
     expect(content).toContain("Knowledge export keeps context together.");
     expect(exported).toMatchObject({

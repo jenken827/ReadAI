@@ -87,7 +87,7 @@ export function LanSection({
     setLanServerStatus("starting");
     setShowManualIPInput(false);
     try {
-      const deviceName = "ReadAny Mobile";
+      const deviceName = "ReadAI Mobile";
       const server = createLANServer({
         deviceName,
         events: {
@@ -120,7 +120,7 @@ export function LanSection({
     setLanError("");
     setLanServerStatus("starting");
     try {
-      const deviceName = "ReadAny Mobile";
+      const deviceName = "ReadAI Mobile";
       const server = createLANServer({
         deviceName,
         events: {

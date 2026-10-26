@@ -1,5 +1,5 @@
 /**
- * ReadAny Expo App — Root component
+ * ReadAI Expo App — Root component
  *
  * Initialises platform service, i18n, and mounts navigation.
  */
@@ -74,7 +74,8 @@ if (Platform.OS === "ios") {
   LogBox.ignoreLogs([/TurboModuleManager: Timed out waiting for modules to be invalidated/]);
 }
 
-const FEEDBACK_WORKER_FALLBACK = "https://feedback.readany.top";
+// Feedback is local-only in this distribution: no upstream worker is used.
+const FEEDBACK_WORKER_FALLBACK = "";
 const feedbackWorkerUrl =
   process.env.EXPO_PUBLIC_FEEDBACK_WORKER_URL?.trim() || FEEDBACK_WORKER_FALLBACK;
 setFeedbackWorkerUrl(feedbackWorkerUrl);

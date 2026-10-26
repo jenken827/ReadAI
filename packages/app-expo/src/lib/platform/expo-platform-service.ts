@@ -1,3 +1,4 @@
+import { UPDATE_API_URL, versionFromTag } from "@readany/core/app-identity";
 import i18n from "@readany/core/i18n";
 /**
  * ExpoPlatformService — IPlatformService implementation for Expo / React Native.
@@ -598,17 +599,21 @@ export class ExpoPlatformService implements IPlatformService {
 
   async checkUpdate() {
     try {
-      const response = await fetch(
-        "https://api.github.com/repos/codedogQBY/ReadAny/releases/latest",
-      );
+      const response = await fetch(UPDATE_API_URL);
       if (!response.ok) return null;
 
       const release = await response.json();
-      const latestVersion = release.tag_name.replace(/^v/, "");
+      const latestVersion = versionFromTag(release.tag_name);
       const currentVersion = await this.getAppVersion();
+      if (!latestVersion) return null;
 
       if (this._compareVersions(latestVersion, currentVersion) > 0) {
-        const apkAsset = release.assets.find((a: { name: string }) => a.name === "ReadAny.apk");
+        // Release assets are named by build script; accept any arm64 APK so
+        // the asset name can change without breaking in-app updates.
+        const apkAsset = (release.assets || []).find(
+          (a: { name: string }) =>
+            a.name.toLowerCase().endsWith(".apk") && a.name.toLowerCase().includes("arm64"),
+        );
         if (apkAsset) {
           return {
             version: latestVersion,

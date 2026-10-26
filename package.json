@@ -1,5 +1,5 @@
 {
-  "name": "readany",
+  "name": "readai",
   "private": true,
   "license": "GPL-3.0-or-later",
   "scripts": {
@@ -24,10 +24,12 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "version:check": "node scripts/bump-version.js --check",
-    "version:set": "node scripts/bump-version.js"
+    "version:set": "node scripts/bump-version.js",
+    "branding": "node scripts/generate-branding.js"
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.9.0"
+    "@biomejs/biome": "^1.9.0",
+    "sharp": "0.34.5"
   },
   "pnpm": {
     "overrides": {

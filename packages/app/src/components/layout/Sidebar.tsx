@@ -6,6 +6,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAppStore } from "@/stores/app-store";
 import { useLibraryStore } from "@/stores/library-store";
+import { ISSUES_URL } from "@readany/core/app-identity";
 import { refreshAndCountUnreadFeedback } from "@readany/core/feedback";
 import {
   BarChart3,
@@ -44,7 +45,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export function HomeSidebar() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { activeTabId, setActiveTab, addTab } = useAppStore();
   const {
     filter,
@@ -445,7 +446,7 @@ export function HomeSidebar() {
           <span className="text-sm">{t("stats.title")}</span>
         </button>
         <a
-          href={`https://codedogqby.github.io/ReadAny/${i18n.language === "zh" ? "zh/" : ""}support/`}
+          href={ISSUES_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="flex w-full items-center gap-2 rounded-md p-1 py-1 text-left text-muted-foreground text-sm hover:bg-muted hover:text-foreground"

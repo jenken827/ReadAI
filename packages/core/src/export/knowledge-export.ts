@@ -182,7 +182,7 @@ function renderMarkdown(
   const noteCount = books.reduce((sum, item) => sum + item.notes.length, 0);
   const highlightCount = books.reduce((sum, item) => sum + item.highlights.length, 0);
   const lines = [
-    "# ReadAny Knowledge Export",
+    "# ReadAI Knowledge Export",
     "",
     `**Exported:** ${options.exportedAt}`,
     `**Books:** ${options.includeBooks ? books.length : 0}`,

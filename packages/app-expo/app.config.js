@@ -5,7 +5,7 @@ const variant = getAppVariantConfig();
 module.exports = {
   expo: {
     name: variant.name,
-    slug: "readany",
+    slug: "readai",
     version: "1.3.6",
     orientation: "portrait",
     icon: "./assets/icon.png",
@@ -14,7 +14,7 @@ module.exports = {
     splash: {
       image: "./assets/splash-icon.png",
       resizeMode: "contain",
-      backgroundColor: "#05042B",
+      backgroundColor: "#E0F0D7",
     },
     ios: {
       supportsTablet: true,
@@ -23,19 +23,22 @@ module.exports = {
       infoPlist: {
         UIBackgroundModes: ["audio"],
         NSCameraUsageDescription:
-          "ReadAny uses the camera to scan sync and configuration QR codes.",
+          "ReadAI uses the camera to scan sync and configuration QR codes.",
         NSLocalNetworkUsageDescription:
-          "ReadAny uses the local network to connect to sync devices and the development server while debugging.",
+          "ReadAI uses the local network to connect to sync devices and the development server while debugging.",
         ITSAppUsesNonExemptEncryption: false,
       },
     },
     android: {
       adaptiveIcon: {
         foregroundImage: "./assets/adaptive-icon.png",
-        backgroundColor: "#05042B",
+        backgroundColor: "#E0F0D7",
       },
       softwareKeyboardLayoutMode: "resize",
       package: variant.androidPackage,
+      // Monotonic and independent from upstream: major*1000000 + minor*1000 + patch.
+      // Override in release CI when the version moves (tags are namespaced readai-v*).
+      versionCode: Number(process.env.READAI_ANDROID_VERSION_CODE || 1003006),
       permissions: [
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
@@ -72,7 +75,7 @@ module.exports = {
       [
         "expo-image-picker",
         {
-          photosPermission: "ReadAny uses your photo library to choose custom book covers.",
+          photosPermission: "ReadAI uses your photo library to choose custom book covers.",
         },
       ],
       "expo-secure-store",
@@ -84,16 +87,15 @@ module.exports = {
       [
         "expo-camera",
         {
-          cameraPermission: "Allow ReadAny to use your camera to scan sync QR codes.",
+          cameraPermission: "Allow ReadAI to use your camera to scan sync QR codes.",
         },
       ],
     ],
     scheme: variant.scheme,
     extra: {
       appVariant: variant.key,
-      eas: {
-        projectId: "e9c65825-d965-4d58-a3af-46406ee8a9ae",
-      },
+      // No EAS project: this distribution is built locally / in GitHub Actions.
+
     },
   },
 };

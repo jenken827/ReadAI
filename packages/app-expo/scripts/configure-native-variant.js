@@ -3,65 +3,95 @@ const path = require("node:path");
 const { getAppVariantConfig } = require("./app-variant");
 
 const appRoot = path.resolve(__dirname, "..");
-const iosProjectPath = path.join(appRoot, "ios", "ReadAny.xcodeproj", "project.pbxproj");
-const iosInfoPlistPath = path.join(appRoot, "ios", "ReadAny", "Info.plist");
+const iosRoot = path.join(appRoot, "ios");
 
-function replaceAll(content, pattern, replacement) {
+// Native identifiers written by a previous run — upstream (`com.readany.app`)
+// or this fork (`com.shifangyuan.readai`) — are replaced with the variant that
+// is being built, so the script works no matter which variant generated the
+// iOS project.
+const BUNDLE_ID_PATTERN = /com\.(?:readany\.app|shifangyuan\.readai)(?:\.(?:dev|preview))?/g;
+const SCHEME_STRING_PATTERN =
+  /<string>(exp\+)?(?:readany|readai)(?:-(?:dev|preview))?<\/string>/g;
+
+function replaceRequired(content, pattern, replacement, label) {
   pattern.lastIndex = 0;
   if (!pattern.test(content)) {
-    throw new Error(`Unable to apply native variant replacement: ${pattern}`);
+    throw new Error(`Unable to apply native variant replacement (${label}): ${pattern}`);
   }
   pattern.lastIndex = 0;
   return content.replace(pattern, replacement);
 }
 
+function listDirs(dir) {
+  if (!fs.existsSync(dir)) {
+    return [];
+  }
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+}
+
+/** iOS project name follows the app name at prebuild time; discover it. */
+function findXcodeProjectPath() {
+  const project = listDirs(iosRoot).find((name) => name.endsWith(".xcodeproj"));
+  return project ? path.join(iosRoot, project, "project.pbxproj") : null;
+}
+
+/** Info.plist lives in the app target directory (not in Pods / *.xcodeproj). */
+function findInfoPlistPath() {
+  for (const name of listDirs(iosRoot)) {
+    if (name.endsWith(".xcodeproj") || name === "Pods" || name === "build") {
+      continue;
+    }
+    const candidate = path.join(iosRoot, name, "Info.plist");
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
 function syncIosProject(variant) {
-  if (!fs.existsSync(iosProjectPath)) {
+  const projectPath = findXcodeProjectPath();
+  if (!projectPath) {
     return false;
   }
 
-  let project = fs.readFileSync(iosProjectPath, "utf8");
-  project = replaceAll(
+  let project = fs.readFileSync(projectPath, "utf8");
+  project = replaceRequired(
     project,
     /PRODUCT_BUNDLE_IDENTIFIER = ("[^"]+"|[^;]+);/g,
     `PRODUCT_BUNDLE_IDENTIFIER = "${variant.bundleIdentifier}";`,
+    "PRODUCT_BUNDLE_IDENTIFIER",
   );
-  project = replaceAll(
+  project = replaceRequired(
     project,
     /PRODUCT_NAME = ("[^"]+"|[^;]+);/g,
     `PRODUCT_NAME = "${variant.name}";`,
+    "PRODUCT_NAME",
   );
-  fs.writeFileSync(iosProjectPath, project);
+  project = project.replace(BUNDLE_ID_PATTERN, variant.bundleIdentifier);
+  fs.writeFileSync(projectPath, project);
   return true;
 }
 
 function syncIosInfoPlist(variant) {
-  if (!fs.existsSync(iosInfoPlistPath)) {
+  const plistPath = findInfoPlistPath();
+  if (!plistPath) {
     return false;
   }
 
-  let plist = fs.readFileSync(iosInfoPlistPath, "utf8");
-  plist = replaceAll(
+  let plist = fs.readFileSync(plistPath, "utf8");
+  plist = replaceRequired(
     plist,
     /(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]+(<\/string>)/,
     `$1${variant.name}$2`,
+    "CFBundleDisplayName",
   );
-  plist = replaceAll(
-    plist,
-    /<string>readany(?:-(?:dev|preview))?<\/string>/g,
-    `<string>${variant.scheme}</string>`,
-  );
-  plist = replaceAll(
-    plist,
-    /<string>com\.readany\.app(?:\.(?:dev|preview))?<\/string>/g,
-    `<string>${variant.bundleIdentifier}</string>`,
-  );
-  plist = replaceAll(
-    plist,
-    /<string>exp\+readany(?:-(?:dev|preview))?<\/string>/g,
-    `<string>exp+${variant.scheme}</string>`,
-  );
-  fs.writeFileSync(iosInfoPlistPath, plist);
+  plist = plist.replace(SCHEME_STRING_PATTERN, `<string>$1${variant.scheme}</string>`);
+  plist = plist.replace(BUNDLE_ID_PATTERN, variant.bundleIdentifier);
+  fs.writeFileSync(plistPath, plist);
   return true;
 }
 
