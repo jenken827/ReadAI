@@ -59,7 +59,9 @@
     "selectAndCopy": "Appui long sur le texte pour sélectionner et copier",
     "selectBooks": "Sélectionner le contexte de livres",
     "threads": "Conversations",
-    "untitled": "Sans titre"
+    "untitled": "Sans titre",
+    "selectedText": "Texte sélectionné",
+    "removeSelectedText": "Ne plus joindre le texte sélectionné"
   },
   "streaming": {
     "thinking": "Réflexion...",
@@ -72,7 +74,9 @@
     "loadingMindmap": "Chargement de la carte mentale...",
     "toolFailed": "Appel échoué",
     "toolFailedDetail": "L'appel de l'outil a échoué",
-    "aborted": "Génération arrêtée par l'utilisateur"
+    "aborted": "Génération arrêtée par l'utilisateur",
+    "toolNotice": "Recherche arrêtée",
+    "toolNoticeDetail": "Recherche arrêtée prématurément"
   },
   "toolLabels": {
     "ragSearch": "Recherche dans le contenu du livre",

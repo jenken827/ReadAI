@@ -59,7 +59,9 @@
     "selectAndCopy": "長按選取文字複製",
     "selectBooks": "選擇書籍上下文",
     "threads": "對話列表",
-    "untitled": "新對話"
+    "untitled": "新對話",
+    "selectedText": "選取文字",
+    "removeSelectedText": "不再攜帶選取文字"
   },
   "streaming": {
     "thinking": "正在思考...",
@@ -72,7 +74,9 @@
     "loadingMindmap": "載入心智圖...",
     "toolFailed": "呼叫失敗",
     "toolFailedDetail": "工具呼叫失敗",
-    "aborted": "使用者取消了產生"
+    "aborted": "使用者取消了產生",
+    "toolNotice": "已停止搜尋",
+    "toolNoticeDetail": "章節搜尋已停止"
   },
   "toolLabels": {
     "ragSearch": "搜尋書籍內容",

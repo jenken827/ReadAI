@@ -300,18 +300,6 @@
       "badge_midnight-reader_desc": "새벽 3시~5시 사이에 독서"
     },
     "format": {
-      "zeroMinutes": "0분",
-      "minutes": "{{m}}분",
-      "hours": "{{h}}시간",
-      "hoursMinutes": "{{h}}시간 {{m}}분",
-      "compactZero": "0분",
-      "compactMinutes": "{{m}}분",
-      "compactHours": "{{h}}시{{m}}분",
-      "compactHoursOnly": "{{h}}시",
-      "chartZero": "0",
-      "chartMinutes": "{{m}}분",
-      "chartHoursMinutes": "{{h}}시{{m}}분",
-      "chartHoursOnly": "{{h}}시",
       "tenThousandChars": "{{count}}만자",
       "chars": "{{count}}자",
       "charsPerMinute": "{{count}}자/분",

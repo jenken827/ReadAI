@@ -59,7 +59,9 @@
     "selectAndCopy": "Mantén presionado el texto para seleccionar y copiar",
     "selectBooks": "Seleccionar contexto de libros",
     "threads": "Conversaciones",
-    "untitled": "Sin título"
+    "untitled": "Sin título",
+    "selectedText": "Texto seleccionado",
+    "removeSelectedText": "Dejar de adjuntar el texto seleccionado"
   },
   "streaming": {
     "thinking": "Pensando...",
@@ -72,7 +74,9 @@
     "loadingMindmap": "Cargando mapa mental...",
     "toolFailed": "Llamada fallida",
     "toolFailedDetail": "La llamada de herramienta falló",
-    "aborted": "Generación detenida por el usuario"
+    "aborted": "Generación detenida por el usuario",
+    "toolNotice": "Búsqueda detenida",
+    "toolNoticeDetail": "Búsqueda detenida antes de terminar"
   },
   "toolLabels": {
     "ragSearch": "Buscando en el contenido del libro",

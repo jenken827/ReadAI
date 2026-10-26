@@ -138,7 +138,8 @@
     "nextChapter": "下一章",
     "systemVoiceNote": "系統音色請在裝置系統設定中選擇",
     "browserVoiceNote": "系統音色請在裝置系統設定中選擇",
-    "stop": "停止"
+    "stop": "停止",
+    "noTextFound": "目前頁面找不到可朗讀的文字"
   },
   "fonts": {
     "title": "字型",

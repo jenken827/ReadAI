@@ -300,18 +300,6 @@
       "badge_midnight-reader_desc": "午前3時から5時の間に読書した"
     },
     "format": {
-      "zeroMinutes": "0分",
-      "minutes": "{{m}}分",
-      "hours": "{{h}}時間",
-      "hoursMinutes": "{{h}}時間{{m}}分",
-      "compactZero": "0分",
-      "compactMinutes": "{{m}}分",
-      "compactHours": "{{h}}時{{m}}分",
-      "compactHoursOnly": "{{h}}時",
-      "chartZero": "0",
-      "chartMinutes": "{{m}}分",
-      "chartHoursMinutes": "{{h}}時{{m}}分",
-      "chartHoursOnly": "{{h}}時",
       "tenThousandChars": "{{count}}万字",
       "chars": "{{count}}字",
       "charsPerMinute": "{{count}}字/分",

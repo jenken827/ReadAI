@@ -148,7 +148,20 @@
     "detailsSelectedTags": "{{count}} sélectionné(s)",
     "detailsNoTagsSelected": "Aucun tag sélectionné",
     "detailsManagedMetadataNote": "ReadAI conserve ces métadonnées pour l'affichage, la recherche et le nommage de synchronisation. Le fichier original du livre n'est pas modifié.",
-    "bookNotFound": "Livre introuvable"
+    "bookNotFound": "Livre introuvable",
+    "detailsTabDraft": "Brouillon de mise en page",
+    "detailsDraftTitle": "Créer un brouillon de mise en page",
+    "detailsDraftDesc": "Le flux de mise en page EPUB commence ici. Les modifications de l'IA et celles de l'utilisateur partagent le même brouillon, historique, diff, validation et export.",
+    "detailsDraftStep1": "Inspecter",
+    "detailsDraftStep1Desc": "Lire la structure de l'EPUB, le manifest, le spine, les métadonnées et la table des matières.",
+    "detailsDraftStep2": "Modifier",
+    "detailsDraftStep2Desc": "Corriger des chapitres ou des métadonnées dans l'espace de brouillon contrôlé.",
+    "detailsDraftStep3": "Exporter",
+    "detailsDraftStep3Desc": "Valider d'abord, puis exporter un nouvel EPUB sans toucher au fichier d'origine.",
+    "detailsDraftCreate": "Créer le brouillon",
+    "detailsDraftCreating": "Création…",
+    "detailsDraftCreated": "Brouillon créé",
+    "detailsDraftCreateFailed": "Échec de la création du brouillon"
   },
   "home": {
     "library": "Bibliothèque",
@@ -174,6 +187,7 @@
     "vec_queued": "En file d'attente",
     "manageTags": "Gérer les tags",
     "remote": "Téléchargement requis",
-    "downloading": "Téléchargement"
+    "downloading": "Téléchargement",
+    "vec_reindexConfirm": "Ce livre est déjà indexé. Le réindexer réinitialisera les données existantes. Continuer ?"
   }
 }

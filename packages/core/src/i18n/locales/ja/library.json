@@ -148,7 +148,20 @@
     "detailsSelectedTags": "{{count}}件選択中",
     "detailsNoTagsSelected": "タグ未選択",
     "detailsManagedMetadataNote": "ReadAI はこのメタデータをライブラリ表示、検索、同期時の命名に使用します。元の書籍ファイルは変更しません。",
-    "bookNotFound": "書籍が見つかりません"
+    "bookNotFound": "書籍が見つかりません",
+    "detailsTabDraft": "整版ドラフト",
+    "detailsDraftTitle": "整版ドラフトを作成",
+    "detailsDraftDesc": "ここから EPUB の整版フローを開始します。AI の変更とユーザーの編集は同じ draft・history・diff・validate・export の経路を共有します。",
+    "detailsDraftStep1": "構造を確認",
+    "detailsDraftStep1Desc": "EPUB の構造、manifest、spine、メタデータ、目次を読み取ります。",
+    "detailsDraftStep2": "ドラフトを編集",
+    "detailsDraftStep2Desc": "管理された draft workspace で章やメタデータを修正します。",
+    "detailsDraftStep3": "検証して書き出し",
+    "detailsDraftStep3Desc": "先に検証し、元のファイルに触れずに新しい EPUB を書き出します。",
+    "detailsDraftCreate": "ドラフトを作成",
+    "detailsDraftCreating": "作成中…",
+    "detailsDraftCreated": "ドラフトを作成しました",
+    "detailsDraftCreateFailed": "ドラフトの作成に失敗しました"
   },
   "home": {
     "library": "ライブラリ",
@@ -174,6 +187,7 @@
     "vec_queued": "キュー待ち",
     "manageTags": "タグを管理",
     "remote": "ダウンロードが必要",
-    "downloading": "ダウンロード中"
+    "downloading": "ダウンロード中",
+    "vec_reindexConfirm": "この書籍はすでに索引済みです。再索引すると既存のデータはリセットされます。続行しますか？"
   }
 }

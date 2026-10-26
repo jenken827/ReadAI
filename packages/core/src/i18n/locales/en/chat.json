@@ -73,7 +73,9 @@
     "loadingMindmap": "Loading mindmap...",
     "toolFailed": "Call failed",
     "toolFailedDetail": "Tool call failed",
-    "aborted": "Generation stopped by user"
+    "aborted": "Generation stopped by user",
+    "toolNotice": "Search stopped",
+    "toolNoticeDetail": "Search stopped early"
   },
   "toolLabels": {
     "ragSearch": "Searching book content",

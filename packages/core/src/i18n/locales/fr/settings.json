@@ -627,6 +627,8 @@
     "syncLogRefresh": "Actualiser",
     "syncLogCopy": "Tout copier",
     "syncLogCopied": "Journaux copiés : collez-les pour les partager",
-    "syncLogLoadedAt": "Lu à {{time}}"
+    "syncLogLoadedAt": "Lu à {{time}}",
+    "vm_autoVectorizeOnImport": "Vectoriser automatiquement les nouveaux livres",
+    "vm_autoVectorizeOnImportDesc": "Une fois activé, les livres importés ou téléchargés par synchronisation sont mis en file d'attente pour l'indexation. Désactivé par défaut pour éviter une consommation inattendue du modèle."
   }
 }

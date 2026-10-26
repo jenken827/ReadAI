@@ -138,7 +138,8 @@
     "engineDescDashscope": "Alibaba Tongyi · Chino optimizado",
     "engineDescSystem": "Sistema integrado · Gratis",
     "player": "Reproductor TTS",
-    "listeningToBook": "Reproduciendo audiolibro"
+    "listeningToBook": "Reproduciendo audiolibro",
+    "noTextFound": "No se encontró texto legible en esta página"
   },
   "fonts": {
     "title": "Fuentes",

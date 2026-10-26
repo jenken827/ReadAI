@@ -59,7 +59,9 @@
     "selectAndCopy": "텍스트를 길게 눌러 선택하고 복사하세요",
     "selectBooks": "책 컨텍스트 선택",
     "threads": "대화 목록",
-    "untitled": "제목 없음"
+    "untitled": "제목 없음",
+    "selectedText": "선택한 텍스트",
+    "removeSelectedText": "선택한 텍스트를 더 이상 포함하지 않기"
   },
   "streaming": {
     "thinking": "생각 중...",
@@ -72,7 +74,9 @@
     "loadingMindmap": "마인드맵 로딩 중...",
     "toolFailed": "호출 실패",
     "toolFailedDetail": "도구 호출 실패",
-    "aborted": "사용자가 생성을 중단했어요"
+    "aborted": "사용자가 생성을 중단했어요",
+    "toolNotice": "검색 중단",
+    "toolNoticeDetail": "검색을 중단했습니다"
   },
   "toolLabels": {
     "ragSearch": "책 내용 검색 중",

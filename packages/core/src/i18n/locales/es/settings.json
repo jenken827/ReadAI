@@ -627,6 +627,8 @@
     "syncLogRefresh": "Actualizar",
     "syncLogCopy": "Copiar todo",
     "syncLogCopied": "Registros copiados: pégalos para compartir",
-    "syncLogLoadedAt": "Leído a las {{time}}"
+    "syncLogLoadedAt": "Leído a las {{time}}",
+    "vm_autoVectorizeOnImport": "Vectorizar automáticamente los libros nuevos",
+    "vm_autoVectorizeOnImportDesc": "Si se activa, los libros importados o descargados por sincronización se ponen en cola para indexarse automáticamente. Desactivado por defecto para evitar un consumo inesperado del modelo."
   }
 }

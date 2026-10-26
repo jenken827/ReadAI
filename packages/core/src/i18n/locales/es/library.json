@@ -148,7 +148,20 @@
     "detailsSelectedTags": "{{count}} seleccionadas",
     "detailsNoTagsSelected": "Sin etiquetas seleccionadas",
     "detailsManagedMetadataNote": "ReadAI mantiene estos metadatos para mostrar, buscar y nombrar en la sincronización. El archivo original del libro no se modifica.",
-    "bookNotFound": "Libro no encontrado"
+    "bookNotFound": "Libro no encontrado",
+    "detailsTabDraft": "Borrador de maquetación",
+    "detailsDraftTitle": "Crear borrador de maquetación",
+    "detailsDraftDesc": "El flujo de maquetación de EPUB empieza aquí. Las ediciones de la IA y del usuario comparten el mismo borrador, historial, diff, validación y exportación.",
+    "detailsDraftStep1": "Inspeccionar",
+    "detailsDraftStep1Desc": "Lee la estructura del EPUB, el manifest, el spine, los metadatos y el índice.",
+    "detailsDraftStep2": "Editar",
+    "detailsDraftStep2Desc": "Modifica capítulos o metadatos en el espacio de borrador controlado.",
+    "detailsDraftStep3": "Exportar",
+    "detailsDraftStep3Desc": "Valida primero y exporta un EPUB nuevo sin tocar el archivo original.",
+    "detailsDraftCreate": "Crear borrador",
+    "detailsDraftCreating": "Creando…",
+    "detailsDraftCreated": "Borrador creado",
+    "detailsDraftCreateFailed": "No se pudo crear el borrador"
   },
   "home": {
     "library": "Biblioteca",
@@ -174,6 +187,7 @@
     "vec_queued": "En cola",
     "manageTags": "Administrar etiquetas",
     "remote": "Requiere descarga",
-    "downloading": "Descargando"
+    "downloading": "Descargando",
+    "vec_reindexConfirm": "Este libro ya está indexado. Reindexarlo restablecerá los datos existentes. ¿Continuar?"
   }
 }

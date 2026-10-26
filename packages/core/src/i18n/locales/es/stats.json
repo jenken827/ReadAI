@@ -300,18 +300,6 @@
       "badge_midnight-reader_desc": "Leíste entre las 3am y las 5am"
     },
     "format": {
-      "zeroMinutes": "0 min",
-      "minutes": "{{m}} min",
-      "hours": "{{h}} h",
-      "hoursMinutes": "{{h}} h {{m}} min",
-      "compactZero": "0m",
-      "compactMinutes": "{{m}}m",
-      "compactHours": "{{h}}h{{m}}m",
-      "compactHoursOnly": "{{h}}h",
-      "chartZero": "0",
-      "chartMinutes": "{{m}} min",
-      "chartHoursMinutes": "{{h}}h{{m}}m",
-      "chartHoursOnly": "{{h}}h",
       "tenThousandChars": "{{count}}0k car.",
       "chars": "{{count}} car.",
       "charsPerMinute": "{{count}} car./min",
