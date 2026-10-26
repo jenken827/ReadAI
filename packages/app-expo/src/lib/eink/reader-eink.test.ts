@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 const here = dirname(fileURLToPath(import.meta.url));
 const template = readFileSync(resolve(here, "../../../assets/reader/reader.template.html"), "utf8");
 const built = readFileSync(resolve(here, "../../../assets/reader/reader.html"), "utf8");
+const paginator = readFileSync(resolve(here, "../../../../foliate-js/paginator.js"), "utf8");
 
 /**
  * Structural locks for the e-ink presentation inside the WebView.
@@ -97,5 +98,26 @@ describe("mobile reader e-ink presentation", () => {
     ]) {
       expect(built).toContain(needle);
     }
+  });
+
+  it("keeps foliate's section-change fade off the panel", () => {
+    // `#container` carries `transition: opacity 50ms`, so a fade paints a blank
+    // panel and then repaints the content — a white flash per section change.
+    // The guard lives in the vendored paginator and only fires for `eink`, so a
+    // re-vendor that drops it would silently bring the flash back.
+    expect(paginator).toContain("const fade = !this.hasAttribute('eink')");
+    expect(paginator).toMatch(/if \(fade\) this\.#container\.style\.opacity = '0'/);
+    expect(paginator).toMatch(/if \(fade\) this\.#container\.style\.opacity = '1'/);
+    expect(paginator).toMatch(
+      /const blank = \(!this\.scrolled \|\| this\.noContinuousScroll\) && !this\.hasAttribute\('eink'\)/,
+    );
+    // The desktop reader never sets `eink`, so it keeps the fade.
+    expect(paginator).not.toMatch(/hasAttribute\('eink'\)\) \{\s*\n\s*this\.#container/);
+    // The bundle is what actually ships, so check it was rebuilt from the source
+    // above — a forgotten `build:reader` would leave the flash in place.
+    // esbuild renames locals but keeps the member call, so match that.
+    expect(built.match(/!this\.hasAttribute\("eink"\)/g) ?? []).not.toHaveLength(0);
+    expect(built).toMatch(/!this\.hasAttribute\("eink"\)[;,]?\w+&&\(/);
+    expect(built).toMatch(/&&!this\.hasAttribute\("eink"\)/);
   });
 });

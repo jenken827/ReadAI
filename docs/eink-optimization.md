@@ -177,10 +177,22 @@ html[data-eink='true'] a { text-decoration: underline !important; }
 |---|---|---|
 | 阅读器工具栏/底部坞自动隐藏 | 180ms 位移过渡 | `setValue` 直接落位 |
 | 阅读器各弹层（设置 / 目录 / 笔记 / 页笔记 / 翻译 / 划词 / 章节翻译 / 音色 / TTS） | `animationType="slide"`（或 `fade`） | `"none"`，一次画完 |
+| **章节切换** | foliate 把整屏淡出再淡入（`#container` 有 `transition: opacity 50ms`） | 不淡，一次性揭示（见下） |
 | 进度条滑块 | 拖动时弹簧放大 1.5× | 直接改尺寸 |
 | 书签飘带 | 弹簧滑入 | 直接到位 |
 | 拉书签回弹 | 180ms 复位 | 直接复位（该手势在墨水屏下本就不过桥） |
 | 笔记跳转高亮 | 闪 3 次（每次 = 加/删标注两次重绘） | 闪 1 次 |
+
+章节切换那一项**必须改 `packages/foliate-js`**：`#container` 在 closed shadow root
+里，模板的样式够不到。做法是用 foliate 自己的 `eink` 属性当守卫，跳过两处淡入淡出：
+
+- `#display()`（首次载入 / 书写方向变化）：`const fade = !this.hasAttribute('eink')`；
+- 复用已加载视图那条路径：`const blank = (!this.scrolled || this.noContinuousScroll)
+  && !this.hasAttribute('eink')`（原来那句注释已经说了滚动模式为什么不淡，
+  墨水屏是同一个理由——淡出就是**整屏白闪**）。
+
+桌面端从不设 `eink`，所以桌面端行为一行没变；这条守卫由
+`src/lib/eink/reader-eink.test.ts` 盯着，同时校验 `reader.html` 确实重新打包过。
 
 `useEinkModalAnimation()` 是弹层的统一入口；它和 `useEink()` 都读**合并结果**，
 所以设置里手动开关能立即生效（也就能在普通手机上预览）。
@@ -243,8 +255,9 @@ foliate 的 `Overlayer.highlight` 与模板自己的 `drawTTSHighlight` 本来�
 - `ink` 主题**不进** `PDF_THEME_FILTERS`。那张表只有 `dark` / `sepia` 两项，
   作用是让白纸页面匹配深色外壳；墨水屏本来就是白底，`!filter` 分支让页面
   原样渲染（不反色，也省掉一次全屏重绘）；
-- 滚动容器自身的过渡（`#container { transition: opacity 50ms }`）在 foliate 的
-  **closed shadow root** 里，外部样式表够不到，因此不做——见第八节。
+- 滚动模式本来就不淡（复用已加载视图那条路径里，作者已经为滚动模式关掉了淡入淡出，
+  理由正是"淡出会造成整屏白闪"）。纵向排版 / PDF 走的就是这条路径，所以章节切换的
+  白闪只在**分页模式**下发生，修法见 7.1。
 
 ---
 
@@ -310,9 +323,11 @@ foliate 的 `Overlayer.highlight` 与模板自己的 `drawTTSHighlight` 本来�
   而移动端从不设置 `animated`。所以"翻页瞬时"本来就成立，`eink` 只是把这件事
   写明确；**不要把它当成唯一的保障**，也不要因为设了它就以为拖拽/回弹一定关掉了。
 - **foliate 的 shadow root 是 `mode: 'closed'`**。`renderer.shadowRoot` 从外面读是
-  `null`，分页器内部的样式（例如 `#container` 的 50ms 透明度过渡、空白页淡入淡出）
-  **无法从模板覆盖**。想在那一层做任何事，只能改 `packages/foliate-js`——
-  而那会同时影响桌面端，代价不对等，所以选择不做。
+  `null`，分页器内部的样式（例如 `#container` 的 50ms 透明度过渡）**无法从模板覆盖**。
+  要动那一层只能改 `packages/foliate-js`，所以改之前先确认两件事：桌面端会不会受影响、
+  这个改动是不是非做不可。章节切换的淡入淡出就是这种情况——它是**每换一章白屏闪一下**，
+  属于必须做的，于是用 foliate 自己的 `eink` 属性（只有移动端会设）当守卫，
+  桌面端一行行为都没变。
 - **`data-eink` 要写在 `documentElement` 上**。自定义属性靠继承传进正文，
   写在 `body` 上虽然 `html[...]` 选择器也能命中（因为 `html` 是根元素），
   但 `--overlayer-*` 这类要往下继承的变量必须落在根上才不会被中间层覆盖。

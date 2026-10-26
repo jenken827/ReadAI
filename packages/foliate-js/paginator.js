@@ -2586,7 +2586,13 @@ export class Paginator extends HTMLElement {
     }
     async #display(promise) {
         this.#stabilizing = true
-        this.#container.style.opacity = '0'
+        // E-ink: `#container` carries `transition: opacity 50ms`, so fading out
+        // and back in paints a blank panel and then repaints the content. On a
+        // display that needs ~200ms per update that reads as a white flash on
+        // every section change, so reveal in a single pass instead. Only the
+        // mobile reader sets `eink`, so this leaves paginated desktop alone.
+        const fade = !this.hasAttribute('eink')
+        if (fade) this.#container.style.opacity = '0'
         const { index, src, data, anchor, onLoad, select } = await promise
         this.#primaryIndex = index
         this.#syncA11y()
@@ -2642,7 +2648,7 @@ export class Paginator extends HTMLElement {
         await this.scrollToAnchor(resolvedAnchor, select)
         if (hasFocus) this.focusView()
         // Reveal content now that primary section is positioned
-        this.#container.style.opacity = '1'
+        if (fade) this.#container.style.opacity = '1'
         this.#rendered = true
         // Emit stabilized so listeners can react, but keep #stabilizing
         // true until fill completes to prevent the debounced scroll
@@ -2825,7 +2831,8 @@ export class Paginator extends HTMLElement {
             // produced a hard blank-screen flash on adjacent navigation
             // (readest/readest#4112 follow-up). Paginated mode and discrete
             // no-continuous-scroll still fade to hide the page reposition.
-            const blank = !this.scrolled || this.noContinuousScroll
+            // E-ink never fades for the same reason (see `#display`).
+            const blank = (!this.scrolled || this.noContinuousScroll) && !this.hasAttribute('eink')
             if (blank) this.#container.style.opacity = '0'
             const hasFocus = this.#primaryView?.document?.hasFocus()
             this.#primaryIndex = index
