@@ -325,10 +325,11 @@ App 切后台、阅读页被弹层盖住——前者正是 `AppState` 报的，�
 - **在真机验证全刷**：`EinkRefreshController` 的三条反射路径只在部分机型上确认过，
   汉王（大概率 Rockchip）需要真机跑一遍并看日志
   （过滤 tag `ReadAnyEink`），据此判断走的是哪条路径。
-- **foliate 的 `eink` 属性在当前配置下是空转的**。它只在
-  `paginator.js` 的四处生效，而四处都串在 `this.hasAttribute('animated')` 之后，
-  而移动端从不设置 `animated`。所以"翻页瞬时"本来就成立，`eink` 只是把这件事
-  写明确；**不要把它当成唯一的保障**，也不要因为设了它就以为拖拽/回弹一定关掉了。
+- **foliate 的 `eink` 属性在"翻页动效"这件事上是空转的**。它在那几处都串在
+  `this.hasAttribute('animated')` 之后，而移动端从不设置 `animated`，所以
+  "翻页瞬时"本来就成立，`eink` 只是把这件事写明确；**不要把它当成唯一的保障**，
+  也不要因为设了它就以为拖拽/回弹一定关掉了。它真正起作用的地方是 7.1 里那个
+  章节切换的淡入淡出守卫（`!this.hasAttribute('eink')`）。
 - **foliate 的 shadow root 是 `mode: 'closed'`**。`renderer.shadowRoot` 从外面读是
   `null`，分页器内部的样式（例如 `#container` 的 50ms 透明度过渡）**无法从模板覆盖**。
   要动那一层只能改 `packages/foliate-js`，所以改之前先确认两件事：桌面端会不会受影响、
