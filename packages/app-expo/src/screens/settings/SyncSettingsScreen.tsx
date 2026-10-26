@@ -1,4 +1,5 @@
 import { KeyboardAwareScrollView } from "@/components/ui/KeyboardAwareScrollView";
+import { useEink } from "@/hooks/use-eink";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { getPlatformService } from "@readany/core/services";
 import { useSyncStore } from "@readany/core/stores";
@@ -105,11 +106,14 @@ export default function SyncSettingsScreen() {
 
   const isBusy = status !== "idle" && status !== "error";
   const isLanContext = selectedBackend === "lan" || backendType === "lan";
+  // A pulsing opacity is a continuous full-element repaint — on e-ink the phase
+  // label alone conveys the same progress without smearing.
+  const eink = useEink();
 
   // Pulse animation for indeterminate progress (database phase)
   const pulseAnim = useRef(new Animated.Value(0.4)).current;
   useEffect(() => {
-    if (isBusy && progress?.phase === "database") {
+    if (isBusy && progress?.phase === "database" && !eink) {
       const animation = Animated.loop(
         Animated.sequence([
           Animated.timing(pulseAnim, { toValue: 1, duration: 800, useNativeDriver: true }),
@@ -120,7 +124,7 @@ export default function SyncSettingsScreen() {
       return () => animation.stop();
     }
     pulseAnim.setValue(0.4);
-  }, [isBusy, progress?.phase, pulseAnim]);
+  }, [isBusy, progress?.phase, pulseAnim, eink]);
 
   useEffect(() => {
     loadConfig();

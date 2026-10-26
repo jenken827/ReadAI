@@ -270,6 +270,7 @@ export function useReaderBridge(callbacks: ReaderBridgeCallbacks) {
       useBookFonts?: boolean;
       viewMode?: string;
       paginatedLayout?: "single" | "double";
+      eink?: boolean;
       customFontFaceCSS?: string;
       customFontFamily?: string;
     }) => {
@@ -285,7 +286,7 @@ export function useReaderBridge(callbacks: ReaderBridgeCallbacks) {
       foreground: string;
       muted: string;
       primary?: string;
-      themeMode?: "light" | "dark" | "sepia";
+      themeMode?: "light" | "dark" | "sepia" | "ink";
     }) => {
       const msg = JSON.stringify({ type: "setThemeColors", colors, themeMode: colors.themeMode });
       inject(`handleCommand(${msg})`);

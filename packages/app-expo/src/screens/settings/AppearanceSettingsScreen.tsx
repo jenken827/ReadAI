@@ -1,8 +1,12 @@
-import { BookOpenIcon, CheckIcon, ChevronDownIcon, MoonIcon, SunIcon } from "@/components/ui/Icon";
+import { BookOpenIcon, CheckIcon, ChevronDownIcon, MoonIcon, ScrollTextIcon, SunIcon } from "@/components/ui/Icon";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
+import { isEinkHardware } from "@/lib/eink/hardware";
+import { useSettingsStore } from "@/stores/settings-store";
 import { useTheme } from "@/styles/ThemeContext";
 import type { ThemeMode } from "@/styles/ThemeContext";
 import { fontSize, fontWeight, radius, spacing } from "@/styles/theme";
+import { changeAndPersistLanguage } from "@readany/core/i18n";
+import type { EinkMode } from "@readany/core/types";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -21,6 +25,14 @@ const THEMES: { id: ThemeMode; labelKey: string; fallback: string; Icon: typeof 
   { id: "light", labelKey: "settings.light", fallback: "Light", Icon: SunIcon },
   { id: "dark", labelKey: "settings.dark", fallback: "Dark", Icon: MoonIcon },
   { id: "sepia", labelKey: "settings.sepia", fallback: "Sepia", Icon: BookOpenIcon },
+  { id: "ink", labelKey: "settings.ink", fallback: "Ink", Icon: ScrollTextIcon },
+];
+
+/** E-ink presentation preference. Absent / "auto" follows the device probe. */
+const EINK_MODES: { id: NonNullable<EinkMode>; labelKey: string; fallback: string }[] = [
+  { id: "auto", labelKey: "settings.einkAuto", fallback: "Auto" },
+  { id: "on", labelKey: "settings.einkOn", fallback: "On" },
+  { id: "off", labelKey: "settings.einkOff", fallback: "Off" },
 ];
 
 const LANGUAGES = [
@@ -56,6 +68,10 @@ export default function AppearanceSettingsScreen() {
   }, []);
 
   const currentLangLabel = LANGUAGES.find((l) => l.code === lang)?.label || lang;
+
+  const einkMode = useSettingsStore((s) => s.readSettings.einkMode ?? "auto");
+  const updateReadSettings = useSettingsStore((s) => s.updateReadSettings);
+  const [einkDetected] = useState(() => isEinkHardware());
 
   const s = makeStyles(colors);
 
@@ -109,6 +125,44 @@ export default function AppearanceSettingsScreen() {
                 );
               })}
             </View>
+          </View>
+
+          {/* E-ink presentation */}
+          <View style={s.section}>
+            <Text style={[s.sectionTitle, { color: colors.mutedForeground }]}>
+              {t("settings.einkMode", "墨水屏模式")}
+            </Text>
+            <View style={s.segment}>
+              {EINK_MODES.map((item) => {
+                const active = einkMode === item.id;
+                return (
+                  <TouchableOpacity
+                    key={item.id}
+                    style={[
+                      s.segmentItem,
+                      { borderColor: colors.border },
+                      active && { backgroundColor: colors.primary, borderColor: colors.primary },
+                    ]}
+                    onPress={() => updateReadSettings({ einkMode: item.id })}
+                    activeOpacity={0.7}
+                  >
+                    <Text
+                      style={[
+                        s.segmentText,
+                        { color: active ? colors.primaryForeground : colors.foreground },
+                      ]}
+                    >
+                      {t(item.labelKey, item.fallback)}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            <Text style={[s.sectionHint, { color: colors.mutedForeground }]}>
+              {einkDetected
+                ? t("settings.einkDetected", "已识别为墨水屏：关闭动画与阴影，并使用高对比黑白主题")
+                : t("settings.einkNotDetected", "未识别到墨水屏，可手动开启以预览墨水屏模式")}
+            </Text>
           </View>
 
           {/* Language — single row, tap to open bottom sheet */}
@@ -214,6 +268,17 @@ function makeStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     themeLabel: { fontSize: fontSize.sm },
     checkBadge: { position: "absolute", top: 8, right: 8 },
     checkMark: { fontSize: 14 },
+    segment: { flexDirection: "row", gap: 8 },
+    segmentItem: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: 12,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+    },
+    segmentText: { fontSize: fontSize.sm, fontWeight: fontWeight.medium },
+    sectionHint: { fontSize: fontSize.xs, lineHeight: 18, marginTop: 8 },
     langRow: {
       flexDirection: "row",
       alignItems: "center",

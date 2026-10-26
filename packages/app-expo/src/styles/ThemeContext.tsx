@@ -1,3 +1,4 @@
+import { isEinkHardware } from "@/lib/eink/hardware";
 import * as SecureStore from "expo-secure-store";
 /**
  * ThemeContext — provides light / dark / sepia theme support matching Tauri mobile.
@@ -7,7 +8,7 @@ import * as SecureStore from "expo-secure-store";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-export type ThemeMode = "light" | "dark" | "sepia";
+export type ThemeMode = "light" | "dark" | "sepia" | "ink";
 
 export interface ThemeColors {
   background: string;
@@ -139,10 +140,56 @@ const sepiaColors: ThemeColors = {
   stone500: "#78716c",
 };
 
+/**
+ * Ink theme — for e-ink panels.
+ *
+ * E-paper renders 16 greys and no hue, and its contrast drops badly without a
+ * backlight, so this palette keeps every foreground at or near pure black and
+ * collapses the accents and highlights into greys. Anything that would rely on
+ * colour to carry meaning (destructive, accents, highlight swatches) becomes
+ * ink weight or a border instead — see the e-ink styling in the reader.
+ */
+const inkColors: ThemeColors = {
+  background: "#ffffff",
+  foreground: "#000000",
+  card: "#ffffff",
+  cardForeground: "#000000",
+  muted: "#f0f0f0",
+  // Decorative greys read as "washed out" on e-paper, so stay much darker than
+  // the colour themes' #7c7c82.
+  mutedForeground: "#333333",
+  border: "#000000",
+  primary: "#000000",
+  primaryForeground: "#ffffff",
+  destructive: "#000000",
+  destructiveForeground: "#ffffff",
+  accent: "#e8e8e8",
+  accentForeground: "#000000",
+  indigo: "#000000",
+  emerald: "#000000",
+  amber: "#000000",
+  blue: "#000000",
+  violet: "#000000",
+  // Highlight swatches become greyscale steps: e-paper shows every hue as the
+  // same grey anyway, so the picker should not promise colour.
+  highlightYellow: "#e6e6e6",
+  highlightGreen: "#d0d0d0",
+  highlightBlue: "#b8b8b8",
+  highlightPink: "#a0a0a0",
+  highlightPurple: "#888888",
+  // Fallback cover tints.
+  stone100: "#f5f5f5",
+  stone200: "#e7e7e7",
+  stone300: "#d6d6d6",
+  stone400: "#a8a8a8",
+  stone500: "#787878",
+};
+
 const THEME_MAP: Record<ThemeMode, ThemeColors> = {
   light: lightColors,
   dark: darkColors,
   sepia: sepiaColors,
+  ink: inkColors,
 };
 
 const STORAGE_KEY = "readany-theme";
@@ -163,16 +210,25 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 export function ThemeProvider({
   children,
-  initialMode = "sepia",
+  initialMode,
 }: {
   children: ReactNode;
   initialMode?: ThemeMode;
 }) {
-  const [mode, setModeState] = useState<ThemeMode>(initialMode);
+  // E-ink panels start on the ink palette; an explicit choice the reader made
+  // earlier still wins once SecureStore answers.
+  const [mode, setModeState] = useState<ThemeMode>(
+    () => initialMode ?? (isEinkHardware() ? "ink" : "sepia"),
+  );
 
   useEffect(() => {
     SecureStore.getItemAsync(STORAGE_KEY).then((saved) => {
-      if (saved === "light" || saved === "dark" || saved === "sepia") {
+      if (
+        saved === "light" ||
+        saved === "dark" ||
+        saved === "sepia" ||
+        saved === "ink"
+      ) {
         setModeState(saved);
       }
     });
@@ -201,4 +257,4 @@ export function useTheme(): ThemeContextValue {
  * Helper: get the initial theme synchronously for static styles.
  * Components that need reactive theme should use useTheme() instead.
  */
-export { lightColors, darkColors, sepiaColors, THEME_MAP };
+export { lightColors, darkColors, sepiaColors, inkColors, THEME_MAP };

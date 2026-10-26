@@ -66,6 +66,12 @@ export interface BookGroup {
 export type ViewMode = "paginated" | "scroll";
 export type PaginatedLayout = "single" | "double";
 
+/**
+ * How the e-ink presentation is chosen. "auto" trusts the OS-level device
+ * detection; "on" / "off" force it for readers that detection gets wrong.
+ */
+export type EinkMode = "auto" | "on" | "off";
+
 /** Font theme preset */
 export interface FontTheme {
   id: string;
@@ -103,6 +109,14 @@ export interface ReadSettings extends ViewSettings {
    * existing persisted settings deserialize cleanly.
    */
   followSystemFontScale?: boolean;
+  /**
+   * Mobile-only. Which device this copy of the app is running on decides how the
+   * e-ink presentation is chosen; the setting is local to the device and is not
+   * part of any cloud sync, so a phone and an e-ink reader sharing an account
+   * keep their own answer. Optional so existing persisted settings deserialize
+   * cleanly (absent means "auto").
+   */
+  einkMode?: EinkMode;
 }
 
 export type SortField = "title" | "author" | "addedAt" | "lastOpenedAt" | "progress";

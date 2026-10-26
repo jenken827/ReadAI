@@ -8,6 +8,7 @@
  * 4. App name fades in below
  * 5. Everything fades out to reveal the app
  */
+import { useEink } from "@/hooks/use-eink";
 import { useCallback, useEffect } from "react";
 import { Dimensions, Image, StyleSheet, View } from "react-native";
 import Animated, {
@@ -33,6 +34,7 @@ interface Props {
 }
 
 export function AnimatedSplash({ onFinish }: Props) {
+  const eink = useEink();
   // ─── Shared values ───
   const ghostY = useSharedValue(60);
   const ghostOpacity = useSharedValue(0);
@@ -46,6 +48,15 @@ export function AnimatedSplash({ onFinish }: Props) {
   }, [onFinish]);
 
   useEffect(() => {
+    // E-ink: the looping float and tilt are continuous repaints on a panel that
+    // needs ~200ms per update, and this dark splash is a long black flash
+    // between the native splash and the library. Nothing here is worth that, so
+    // hand off immediately.
+    if (eink) {
+      handleFinish();
+      return;
+    }
+
     // 1. Logo floats up and fades in quickly; keep the brand moment, but don't
     // make returning users wait on startup.
     ghostOpacity.value = withTiming(1, { duration: 360 });
@@ -92,7 +103,7 @@ export function AnimatedSplash({ onFinish }: Props) {
       cancelAnimation(ghostFloat);
       cancelAnimation(bookTilt);
     };
-  }, []);
+  }, [eink]);
 
   // ─── Animated styles ───
 
@@ -117,6 +128,10 @@ export function AnimatedSplash({ onFinish }: Props) {
       },
     ],
   }));
+
+  // Rendered only on non-e-ink devices (see the effect above, which hands off
+  // immediately there). Kept after every hook so hook order stays stable.
+  if (eink) return null;
 
   return (
     <Animated.View style={[styles.container, containerStyle]}>

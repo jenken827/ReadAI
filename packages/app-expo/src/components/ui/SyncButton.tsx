@@ -1,4 +1,5 @@
 import { RefreshCwIcon } from "@/components/ui/Icon";
+import { useEink } from "@/hooks/use-eink";
 import { useSyncStore } from "@readany/core/stores";
 import { useCallback, useEffect, useRef } from "react";
 import { Animated, Easing, TouchableOpacity } from "react-native";
@@ -18,6 +19,9 @@ export function SyncButton({ size = 20, color }: SyncButtonProps) {
   const spinRef = useRef<Animated.CompositeAnimation | null>(null);
 
   const isBusy = status !== "idle" && status !== "error";
+  // Continuous rotation is a continuous repaint; on e-ink the resting icon plus
+  // the surrounding busy state already communicate what is happening.
+  const eink = useEink();
 
   useEffect(() => {
     if (!backendType) {
@@ -26,7 +30,7 @@ export function SyncButton({ size = 20, color }: SyncButtonProps) {
   }, [backendType, loadConfig]);
 
   useEffect(() => {
-    if (isBusy) {
+    if (isBusy && !eink) {
       spinAnim.setValue(0);
       const anim = Animated.loop(
         Animated.timing(spinAnim, {
@@ -42,7 +46,7 @@ export function SyncButton({ size = 20, color }: SyncButtonProps) {
       spinRef.current?.stop();
       spinAnim.setValue(0);
     }
-  }, [isBusy, spinAnim]);
+  }, [isBusy, eink, spinAnim]);
 
   const handlePress = useCallback(() => {
     if (isBusy) return;

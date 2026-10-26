@@ -7,6 +7,7 @@ import {
   ScrollTextIcon,
   SquareIcon,
 } from "@/components/ui/Icon";
+import { useEink } from "@/hooks/use-eink";
 import { pushRoute } from "@/lib/navigationRef";
 import { useReaderStore } from "@/stores/reader-store";
 import { useTTSStore } from "@/stores";
@@ -113,10 +114,12 @@ export function TTSMiniPlayer({ visible, onClose, anchorLayout }: TTSMiniPlayerP
     [config.rate, updateConfig],
   );
 
-  // Pulse animation for the headphones icon when playing
+  // Pulse animation for the headphones icon when playing. Suppressed on e-ink:
+  // a 600ms scale loop repaints the whole player continuously.
+  const eink = useEink();
   const pulseAnim = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    if (playState === "playing") {
+    if (playState === "playing" && !eink) {
       const anim = Animated.loop(
         Animated.sequence([
           Animated.timing(pulseAnim, { toValue: 1.15, duration: 600, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
@@ -127,7 +130,7 @@ export function TTSMiniPlayer({ visible, onClose, anchorLayout }: TTSMiniPlayerP
       return () => anim.stop();
     }
     pulseAnim.setValue(1);
-  }, [playState, pulseAnim]);
+  }, [playState, pulseAnim, eink]);
 
   const statusText =
     playState === "loading" ? t("tts.loading")

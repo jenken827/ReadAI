@@ -1,4 +1,5 @@
 import { CheckIcon, ClockIcon, Loader2Icon, MoreVerticalIcon } from "@/components/ui/Icon";
+import { useEink } from "@/hooks/use-eink";
 import { useColors } from "@/styles/theme";
 import { getPlatformService } from "@readany/core/services";
 /**
@@ -22,9 +23,14 @@ import { BookCardActionSheet } from "./BookCardActionSheet";
 import { makeStyles } from "./book-card-styles";
 
 const AnimatedLoader = () => {
+  // E-ink repaints in the order of 200ms, so a one-second spin reads as a
+  // smeared ring and keeps the panel controller busy for no information gain.
+  // The static loader still says "working".
+  const eink = useEink();
   const spinValue = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    if (eink) return;
     Animated.loop(
       Animated.timing(spinValue, {
         toValue: 1,
@@ -33,7 +39,7 @@ const AnimatedLoader = () => {
         useNativeDriver: true,
       }),
     ).start();
-  }, [spinValue]);
+  }, [spinValue, eink]);
 
   const spin = spinValue.interpolate({
     inputRange: [0, 1],
@@ -41,7 +47,7 @@ const AnimatedLoader = () => {
   });
 
   return (
-    <Animated.View style={{ transform: [{ rotate: spin }] }}>
+    <Animated.View style={eink ? undefined : { transform: [{ rotate: spin }] }}>
       <Loader2Icon size={24} color="#fff" />
     </Animated.View>
   );

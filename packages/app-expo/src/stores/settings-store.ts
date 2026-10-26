@@ -10,6 +10,7 @@ import {
   providerSupportsExactRequestUrl,
 } from "@readany/core/utils/api";
 import { create } from "zustand";
+import { isEinkHardware } from "@/lib/eink/hardware";
 import { deleteSecure, loadSecure, saveSecure, withPersist } from "./persist";
 
 export interface SettingsState {
@@ -43,7 +44,7 @@ export interface SettingsState {
   loadApiKeys: () => Promise<void>;
 }
 
-const defaultReadSettings: ReadSettings = {
+const baseReadSettings: ReadSettings = {
   fontSize: 16,
   lineHeight: 1.6,
   fontTheme: "classic",
@@ -56,6 +57,35 @@ const defaultReadSettings: ReadSettings = {
   showBottomTimeBattery: true,
   volumeButtonsPageTurn: false,
   defaultHighlightColor: "yellow",
+  einkMode: "auto",
+};
+
+/**
+ * Extra defaults applied when the device reports an e-ink panel.
+ *
+ * These are defaults, not a lock: the appearance switch can still turn the
+ * e-ink presentation off, and every value stays editable afterwards. Keyed off
+ * the hardware probe rather than the resolved preference so that reading
+ * defaults stay sane even if the reader turns the presentation off.
+ */
+const einkReadDefaults: Partial<ReadSettings> = isEinkHardware()
+  ? {
+      // Small type turns thin and fuzzy on e-paper, so start a step larger.
+      fontSize: 20,
+      lineHeight: 1.7,
+      // A two-page spread is cramped on a 6-8" panel and costs page turns.
+      paginatedLayout: "single",
+      pageMargin: 28,
+      // Most readers have physical page keys.
+      volumeButtonsPageTurn: true,
+      // A footer clock repaints the panel on every tick.
+      showBottomTimeBattery: false,
+    }
+  : {};
+
+const defaultReadSettings: ReadSettings = {
+  ...baseReadSettings,
+  ...einkReadDefaults,
 };
 
 const defaultTranslationConfig: TranslationConfig = {

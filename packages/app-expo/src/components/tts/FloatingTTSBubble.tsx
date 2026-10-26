@@ -6,6 +6,7 @@
  */
 import { useTTSStore } from "@/stores";
 import { HeadphonesIcon } from "@/components/ui/Icon";
+import { useEink } from "@/hooks/use-eink";
 import { useColors } from "@/styles/theme";
 import { TTSMiniPlayer } from "./TTSMiniPlayer";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -70,12 +71,14 @@ export function FloatingTTSBubble() {
     return () => { pan.removeListener(id); };
   }, [pan]);
 
-  // Ripple pulse rings — only when playing
+  // Ripple pulse rings — only when playing, and never on e-ink: two infinite
+  // 1.6s scale+fade loops smear across the whole bubble.
+  const eink = useEink();
   const ring1 = useRef(new Animated.Value(0)).current;
   const ring2 = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (playState === "playing") {
+    if (playState === "playing" && !eink) {
       const makeRipple = (anim: Animated.Value, delay: number) =>
         Animated.loop(
           Animated.sequence([
@@ -92,7 +95,7 @@ export function FloatingTTSBubble() {
     }
     ring1.setValue(0);
     ring2.setValue(0);
-  }, [playState, ring1, ring2]);
+  }, [playState, ring1, ring2, eink]);
 
   const makeRingStyle = (anim: Animated.Value) => ({
     transform: [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [1, 2.0] }) }],

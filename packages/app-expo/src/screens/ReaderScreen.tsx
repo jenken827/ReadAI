@@ -20,6 +20,7 @@ import {
 import { SyncButton } from "@/components/ui/SyncButton";
 import { useReaderBridge } from "@/hooks/use-reader-bridge";
 import type { RelocateEvent, SelectionEvent, VisibleTTSSegment } from "@/hooks/use-reader-bridge";
+import { useEink } from "@/hooks/use-eink";
 import { startFileServer, stopFileServer } from "@/lib/reader/local-file-server";
 import type { RootStackParamList } from "@/navigation/RootNavigator";
 import {
@@ -562,6 +563,9 @@ export function ReaderScreen({ route, navigation }: Props) {
     }
   }, [showControls, toolbarAnim]);
 
+  // Resolved e-ink presentation (device probe or the reader's manual override).
+  const eink = useEink();
+
   // Reader bridge
   const bridge = useReaderBridge({
     onReady: () => {
@@ -595,6 +599,8 @@ export function ReaderScreen({ route, navigation }: Props) {
         useBookFonts: settings.useBookFonts,
         viewMode: settings.viewMode,
         paginatedLayout: settings.paginatedLayout,
+        smoothReading: settings.smoothReading === true,
+        eink,
         customFontFaceCSS: fontCSS,
         customFontFamily: fontFamily ?? "",
       });
@@ -878,6 +884,12 @@ export function ReaderScreen({ route, navigation }: Props) {
     },
   });
 
+  // Push the mode on its own when it changes under a mounted reader, so the
+  // WebView does not have to wait for an unrelated settings change to catch up.
+  useEffect(() => {
+    bridge.applySettings({ eink });
+  }, [bridge, eink]);
+
   useEffect(() => {
     noteTooltipVisibleRef.current = !!noteTooltip;
   }, [noteTooltip]);
@@ -984,11 +996,12 @@ export function ReaderScreen({ route, navigation }: Props) {
       bridge.applySettings({
         ...merged,
         fontSize: computeEffectiveFontSize(merged.fontSize, merged.followSystemFontScale),
+        eink,
         customFontFaceCSS: fontCSS,
         customFontFamily: fontFamily ?? "",
       });
     },
-    [bridge, updateReadSettings, computeEffectiveFontSize],
+    [bridge, updateReadSettings, computeEffectiveFontSize, eink],
   );
 
   // Selection popover handlers
@@ -1328,11 +1341,17 @@ export function ReaderScreen({ route, navigation }: Props) {
     };
   }, [bookId, currentCfi, goToCFISafely, loading, navigation, openTTS, webViewReady]);
 
+  // A native spinner is a continuous animation, which e-ink renders as a
+  // smeared ring; the accompanying labels carry the meaning on their own.
+  const loadingSpinner = eink ? null : (
+    <ActivityIndicator size="large" color={colors.primary} />
+  );
+
   if (loading && !webViewReady && !readerHtmlUri) {
     return (
       <SafeAreaView style={[s.container, { backgroundColor: colors.background }]}>
         <View style={s.loadingWrap}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          {loadingSpinner}
           <Text style={s.loadingText}>{t("reader.loading", "正在加载...")}</Text>
         </View>
       </SafeAreaView>
@@ -1386,7 +1405,7 @@ export function ReaderScreen({ route, navigation }: Props) {
     return (
       <View style={s.container}>
         <View style={s.loadingWrap}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          {loadingSpinner}
           <Text style={s.loadingText}>{t("reader.loading", "加载阅读器...")}</Text>
         </View>
       </View>
@@ -1506,7 +1525,9 @@ export function ReaderScreen({ route, navigation }: Props) {
         {/* Loading overlay */}
         {loading && (
           <View style={s.loadingOverlay}>
-            <ActivityIndicator size="large" color={colors.primary} />
+            {loadingSpinner ?? (
+              <Text style={s.loadingText}>{t("reader.loading", "正在加载...")}</Text>
+            )}
           </View>
         )}
 

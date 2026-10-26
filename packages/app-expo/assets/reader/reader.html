@@ -146,6 +146,44 @@
     ::selection {
       background: rgba(250, 204, 21, 0.4) !important;
     }
+
+    /* ── E-ink ─────────────────────────────────────────────────────────────
+       The reader writes data-eink on this document and on every book iframe.
+       E-paper renders 16 greys and cannot show a translucent wash, and its
+       refresh is slow enough that motion and soft shadows read as smearing.
+       Hierarchy therefore comes from solid fills and 1px borders. */
+    :root[data-eink='true'] #pull-bookmark-indicator,
+    :root[data-eink='true'] #pull-bookmark-indicator .pill {
+      transition: none;
+    }
+
+    :root[data-eink='true'] #pull-bookmark-indicator .pill,
+    :root[data-eink='true'] #pull-bookmark-indicator[data-armed="true"] .pill {
+      background: var(--fg, #000);
+      color: var(--bg, #fff);
+      border: 1px solid var(--fg, #000);
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    :root[data-eink='true'] #footnote-tip {
+      border-color: var(--fg, #000);
+      box-shadow: none;
+    }
+
+    /* A spinner is continuous repainting on a panel that needs ~200ms per
+       update. Keep the ring as a still shape; the label carries the meaning. */
+    :root[data-eink='true'] .spinner {
+      animation: none;
+      border-color: var(--fg, #000);
+    }
+
+    /* A translucent highlight is invisible in greyscale — invert instead. */
+    :root[data-eink='true'] ::selection {
+      background: var(--fg, #000) !important;
+      color: var(--bg, #fff) !important;
+    }
   </style>
 </head>
 
@@ -337,6 +375,39 @@
       const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 720;
       const viewportWidth = window.innerWidth || document.documentElement.clientWidth || 393;
       return Math.ceil(Math.max(720, viewportHeight, viewportWidth));
+
+    // ── E-ink presentation ───────────────────────────────────────────────
+    // `currentEinkMode` mirrors the host's device preference. It drives two
+    // things: foliate's own `eink` attribute on the renderer, which drops the
+    // drag-to-follow, snap-back and animated-scroll paths so a turn is a plain
+    // whole-page replacement, and a `data-eink` attribute on every document
+    // (this one and each book iframe) so the stylesheets can branch on screen
+    // type. Both attribute values are always written, so `[data-eink='false']`
+    // can carry the non-e-ink half of a shared rule.
+    let currentEinkMode = false;
+
+    function applyEinkToRenderer(renderer) {
+      if (!renderer) return;
+      if (currentEinkMode) renderer.setAttribute('eink', '');
+      else renderer.removeAttribute('eink');
+    }
+
+    function applyEinkToDoc(doc) {
+      if (!doc || !doc.documentElement) return;
+      doc.documentElement.setAttribute('data-eink', currentEinkMode ? 'true' : 'false');
+    }
+
+    function applyEinkEverywhere() {
+      applyEinkToDoc(document);
+      if (view && view.renderer) applyEinkToRenderer(view.renderer);
+      for (const content of getRendererContents()) applyEinkToDoc(content.doc);
+    }
+
+    function setEinkMode(enabled) {
+      const next = enabled === true;
+      if (next === currentEinkMode) return;
+      currentEinkMode = next;
+      applyEinkEverywhere();
     }
 
     function applyMobileReflowRendererSizing(renderer) {
@@ -348,6 +419,9 @@
 
     function applyRendererFlowMode(renderer) {
       if (!renderer || !view) return;
+      // Re-asserted on every flow-mode change: switching between paginated and
+      // scrolled replaces the renderer element, and with it the attribute.
+      applyEinkToRenderer(renderer);
 
       if (view.isFixedLayout) {
         // Fixed layout (PDF/CBZ) supports the same view-mode switch as
@@ -592,7 +666,14 @@
           `translate(-50%, ${Math.min(24, -12 + easedOffset * 0.68)}px) scale(${0.96 + Math.min(0.08, pullOffset / 360)})`;
       }
       setReaderTranslateY(easedOffset, false);
-      postToRN('bookmarkPull', { offset: easedOffset, armed, active: pullOffset > 0 });
+      // The host translates the whole WebView stage in step with these
+      // messages. On e-ink that turns one pull gesture into a stream of
+      // full-screen repaints, which is exactly the smear we are avoiding — so
+      // keep the local pill as the only feedback and let the release path
+      // (resetPullBookmarkUI) put the stage back.
+      if (!currentEinkMode) {
+        postToRN('bookmarkPull', { offset: easedOffset, armed, active: pullOffset > 0 });
+      }
     }
 
     function resetPullBookmarkUI(animated) {
@@ -1862,6 +1943,9 @@
 
     // ─── Settings ───
     function applySettings(settings) {
+      // Applied before the renderer guard below: the preference has to stick
+      // even when settings arrive before the book has finished rendering.
+      if (settings && settings.eink !== undefined) setEinkMode(settings.eink === true);
       if (!view || !view.renderer) return;
       const renderer = view.renderer;
       // PDF pages are fixed-layout canvases. Reader font, line-height, custom
@@ -2483,6 +2567,7 @@ a { color: ${primary} !important; }
     }
 
     function applyDocStyles(doc) {
+      applyEinkToDoc(doc);
       if (currentBookIsPdf) {
         const styleId = '__readany_pdf_styles__';
         let style = doc.getElementById(styleId);
