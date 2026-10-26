@@ -53,6 +53,8 @@ let _flushTimer: ReturnType<typeof setInterval> | null = null;
 let _logCaptureCleanup: (() => void) | null = null;
 let _logDirReady = false;
 let _logDirPath = "";
+/** Last day (UTC date string) cleanup ran for — so a long-running app still cleans. */
+let _lastCleanupDay = "";
 
 function getTodayDateStr(): string {
   return new Date().toISOString().slice(0, 10); // "2026-05-08"
@@ -149,108 +151,6 @@ async function cleanOldLogsByDateProbe(
 }
 
 /**
- * A log file on disk, as offered by the logs page.
- */
-export interface LogFileEntry {
-  /** File name, e.g. "app-2026-09-27.log". */
-  name: string;
-  /** Date parsed from the name (YYYY-MM-DD); null when the name carries none. */
-  date: string | null;
-  /** Whether this is the file the running process writes to. */
-  isToday: boolean;
-}
-
-/** Absolute path of the directory holding the log files. */
-export async function getLogDirectoryPath(): Promise<string> {
-  await ensureLogDir();
-  return _logDirPath;
-}
-
-/**
- * List every log file in the log directory, newest first.
- *
- * This backs a page that shows logs verbatim, so nothing is hidden here: rotated
- * and legacy names (`app-2026-09-05.1.log`, `readany-….log`) and undated `.log`
- * files are all included, and the newest line of defence against "why is this old
- * file still here?" is simply being able to see it. Non-`.log` files are ignored.
- */
-export async function listLogFiles(): Promise<LogFileEntry[]> {
-  const platform = getPlatformService();
-  // Don't lose the lines buffered in the last few seconds.
-  await flushLogs();
-  const dir = await ensureLogDir();
-
-  let names: string[] = [];
-  const listDir = platform.readDir?.bind(platform);
-  if (listDir) {
-    try {
-      names = await listDir(dir);
-    } catch (error) {
-      console.warn(`[Logs] cannot list ${dir}, falling back to date probing:`, error);
-    }
-  }
-  if (names.length === 0) {
-    // No readDir (older platform shims) or an empty listing: probe plausible names.
-    const now = Date.now();
-    for (let i = 0; i <= 30; i++) {
-      const dateStr = new Date(now - i * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-      const path = await platform.joinPath(dir, `app-${dateStr}.log`);
-      try {
-        if (await platform.exists(path)) names.push(`app-${dateStr}.log`);
-      } catch {
-        // Ignore: a missing file is the normal case.
-      }
-    }
-  }
-
-  const today = getTodayDateStr();
-  return names
-    .filter((name) => name.toLowerCase().endsWith(".log"))
-    .map((name) => {
-      const date = logFileDate(name);
-      return { name, date, isToday: date === today };
-    })
-    .sort((a, b) => {
-      const byDate = (b.date ?? "").localeCompare(a.date ?? "");
-      return byDate !== 0 ? byDate : b.name.localeCompare(a.name);
-    });
-}
-
-/**
- * Read one log file verbatim: no line filtering, no truncation, no redaction.
- *
- * `collectLogs()` exists for *sharing* logs (sanitized + tail-truncated); this is
- * for looking at them locally, where the user asked for the raw file.
- */
-export async function readLogFile(name: string): Promise<string> {
-  const platform = getPlatformService();
-  await flushLogs();
-  // Only allow a bare file name: the path is built from the log dir, so anything
-  // carrying a separator could reach outside it.
-  const bare = name.trim();
-  if (!bare || /[\\/]/.test(bare) || bare === "." || bare === "..") {
-    throw new Error(`Invalid log file name: ${name}`);
-  }
-  const dir = await getLogDirectoryPath();
-  return platform.readTextFile(await platform.joinPath(dir, bare));
-}
-
-/**
- * Split a log file's text into display lines.
- *
- * Log files end with a newline, so the naive split leaves a trailing empty string;
- * that is dropped here, otherwise reversing would surface a blank first line. With
- * `newestFirst` the newest line comes first, which is what you want when watching a
- * growing log: the interesting end is at the top instead of a scroll away.
- */
-export function logDisplayLines(text: string, options?: { newestFirst?: boolean }): string[] {
-  if (!text) return [];
-  const lines = text.split("\n");
-  if (lines[lines.length - 1] === "") lines.pop();
-  return options?.newestFirst ? lines.reverse() : lines;
-}
-
-/**
  * Delete log files older than LOG_MAX_DAYS.
  *
  * Enumerates the directory instead of probing a fixed set of date offsets. The
@@ -269,23 +169,48 @@ export async function cleanOldLogs(): Promise<void> {
     // survived a 7-day retention policy.
     const platform = await waitForPlatformService();
     const dir = await ensureLogDir();
-    const now = Date.now();
+    const cutoff = new Date(Date.now() - LOG_MAX_DAYS * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
 
-    // Try to delete old files by iterating possible old dates (7-30 days ago)
-    for (let i = LOG_MAX_DAYS; i < 30; i++) {
-      const d = new Date(now - i * 24 * 60 * 60 * 1000);
-      const dateStr = d.toISOString().slice(0, 10);
-      const oldFile = await platform.joinPath(dir, `app-${dateStr}.log`);
+    const listDir = platform.readDir?.bind(platform);
+    if (!listDir) {
+      await cleanOldLogsByDateProbe(platform, dir);
+      return;
+    }
+
+    let names: string[];
+    try {
+      names = await listDir(dir);
+    } catch (error) {
+      console.warn(`[Logs] cleanup: cannot list ${dir}, falling back to date probe:`, error);
+      await cleanOldLogsByDateProbe(platform, dir);
+      return;
+    }
+
+    let deleted = 0;
+    let kept = 0;
+    let failed = 0;
+    for (const name of names) {
+      const date = logFileDate(name);
+      if (date === null || date >= cutoff) {
+        kept++;
+        continue;
+      }
       try {
-        if (await platform.exists(oldFile)) {
-          await platform.deleteFile(oldFile);
-        }
-      } catch {
-        // Ignore
+        await platform.deleteFile(await platform.joinPath(dir, name));
+        deleted++;
+      } catch (error) {
+        failed++;
+        console.warn(`[Logs] cleanup: failed to delete ${name}:`, error);
       }
     }
-  } catch {
+    console.log(
+      `[Logs] cleanup: deleted ${deleted}, kept ${kept}, failed ${failed} (cutoff ${cutoff})`,
+    );
+  } catch (error) {
     // Non-fatal
+    console.warn("[Logs] cleanup failed:", error);
   }
 }
 
@@ -504,9 +429,17 @@ export function installFeedbackLogCapture(): () => void {
   // Start periodic flush timer
   _flushTimer = setInterval(() => {
     flushLogs().catch(() => {});
+    // Cleanup runs on startup, but apps stay open for days: re-run it when the
+    // day flips so old files cannot pile up until the next restart.
+    const today = getTodayDateStr();
+    if (today !== _lastCleanupDay) {
+      _lastCleanupDay = today;
+      cleanOldLogs().catch(() => {});
+    }
   }, LOG_FLUSH_INTERVAL_MS);
 
   // Clean old logs on startup (fire-and-forget)
+  _lastCleanupDay = getTodayDateStr();
   cleanOldLogs().catch(() => {});
 
   _logCaptureCleanup = () => {

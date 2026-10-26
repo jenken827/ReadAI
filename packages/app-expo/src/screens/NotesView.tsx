@@ -296,7 +296,9 @@ export function NotesView({
     [selectedBook, books, t],
   );
 
-  const totalHighlights = stats?.totalHighlights ?? 0;
+  // `highlightsOnly` counts rows WITHOUT a note: highlights and notes are the same
+  // rows, so `COUNT(*)` double-counted every note.
+  const highlightsOnly = stats?.highlightsOnly ?? 0;
   const totalNotes = stats?.highlightsWithNotes ?? 0;
   const totalBooks = stats?.totalBooks ?? 0;
 
@@ -539,7 +541,7 @@ export function NotesView({
         <View style={s.statsRow}>
           <View style={s.statBadge}>
             <HighlighterIcon size={14} color={colors.amber} />
-            <Text style={s.statValue}>{totalHighlights}</Text>
+            <Text style={s.statValue}>{highlightsOnly}</Text>
             <Text style={s.statLabel}>{t("notebook.highlightsSection", "高亮")}</Text>
           </View>
           <View style={s.statBadge}>
