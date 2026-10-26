@@ -154,7 +154,11 @@ export default function LogsScreen() {
               "直接查看 App 日志文件原文：全部级别、全部行，不筛选也不截断。只读，不改动任何数据。",
           })}
         </Text>
-        {logDir ? <Text style={s.dir}>{logDir}</Text> : null}
+        {logDir ? (
+          <Text selectable style={s.dir}>
+            {logDir}
+          </Text>
+        ) : null}
 
         <View style={s.btnRow}>
           <TouchableOpacity
@@ -244,7 +248,16 @@ export default function LogsScreen() {
           </Text>
         ) : null}
 
-        {visibleText.length > 0 ? <Text style={s.logText}>{visibleText}</Text> : null}
+        {/* `selectable` turns the body into native selectable text (Android:
+            setTextIsSelectable). Without it the only way out of this screen was
+            复制全部, i.e. the whole file — no way to grab the few lines a bug report
+            needs. Long-press selects a word, the handles extend the range, and the
+            system toolbar copies the selection. */}
+        {visibleText.length > 0 ? (
+          <Text selectable style={s.logText}>
+            {visibleText}
+          </Text>
+        ) : null}
 
         {loadedAt !== null ? (
           <Text style={s.status}>

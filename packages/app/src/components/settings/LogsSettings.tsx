@@ -121,7 +121,9 @@ export function LogsSettings() {
           })}
         </p>
         {logDir && (
-          <p className="mt-1 break-all font-mono text-[10px] text-muted-foreground">{logDir}</p>
+          <p className="mt-1 select-text break-all font-mono text-[10px] text-muted-foreground">
+            {logDir}
+          </p>
         )}
       </div>
 
@@ -208,8 +210,11 @@ export function LogsSettings() {
         </p>
       )}
 
+      {/* `select-text` is not decoration: `body` sets `user-select: none` app-wide, so
+          without it the log body could only be taken as a whole via 复制全部 — no way
+          to pick out the two or three lines a bug report needs. */}
       {visibleText.length > 0 && (
-        <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-all rounded-md border border-border bg-background p-3 font-mono text-[10px] leading-4 text-foreground">
+        <pre className="max-h-[60vh] select-text overflow-auto whitespace-pre-wrap break-all rounded-md border border-border bg-background p-3 font-mono text-[10px] leading-4 text-foreground">
           {visibleText}
         </pre>
       )}
