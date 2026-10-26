@@ -58,6 +58,7 @@ const baseReadSettings: ReadSettings = {
   volumeButtonsPageTurn: false,
   defaultHighlightColor: "yellow",
   einkMode: "auto",
+  keepAwakeWhileReading: false,
 };
 
 /**
@@ -80,6 +81,8 @@ const einkReadDefaults: Partial<ReadSettings> = isEinkHardware()
       volumeButtonsPageTurn: true,
       // A footer clock repaints the panel on every tick.
       showBottomTimeBattery: false,
+      // E-paper devices time out quickly and then lose the page you were on.
+      keepAwakeWhileReading: true,
     }
   : {};
 

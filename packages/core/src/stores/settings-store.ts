@@ -58,6 +58,7 @@ const defaultReadSettings: ReadSettings = {
   volumeButtonsPageTurn: false,
   defaultHighlightColor: "yellow",
   followSystemFontScale: false,
+  keepAwakeWhileReading: false,
 };
 
 const defaultTranslationConfig: TranslationConfig = {

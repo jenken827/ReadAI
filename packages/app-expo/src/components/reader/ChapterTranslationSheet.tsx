@@ -9,6 +9,7 @@
  */
 
 import { CheckIcon, EyeIcon, EyeOffIcon, LanguagesIcon, Trash2Icon, XIcon } from "@/components/ui/Icon";
+import { useEinkModalAnimation } from "@/hooks/use-eink";
 import type { ChapterTranslationState } from "@readany/core/hooks";
 import { useSettingsStore } from "@/stores";
 import type { TranslationTargetLang } from "@readany/core/types/translation";
@@ -40,6 +41,7 @@ export function ChapterTranslationSheet({
   onReset,
 }: ChapterTranslationSheetProps) {
   const { t } = useTranslation();
+  const modalAnimation = useEinkModalAnimation();
   const colors = useColors();
   const s = makeStyles(colors);
   const defaultLang = useSettingsStore((ss) => ss.translationConfig.targetLang);
@@ -79,7 +81,7 @@ export function ChapterTranslationSheet({
           <Modal
             visible={showLangPicker}
             transparent
-            animationType="fade"
+            animationType={modalAnimation}
             onRequestClose={() => setShowLangPicker(false)}
           >
             <Pressable style={s.langModalOverlay} onPress={() => setShowLangPicker(false)}>
@@ -231,7 +233,7 @@ export function ChapterTranslationSheet({
           <Modal
             visible={showLangPicker}
             transparent
-            animationType="fade"
+            animationType={modalAnimation}
             onRequestClose={() => setShowLangPicker(false)}
           >
             <Pressable style={s.langModalOverlay} onPress={() => setShowLangPicker(false)}>
@@ -307,7 +309,7 @@ export function ChapterTranslationSheet({
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType={modalAnimation}
       onRequestClose={onClose}
     >
       <Pressable style={s.overlay} onPress={onClose}>

@@ -1,3 +1,4 @@
+import { useEink } from "@/hooks/use-eink";
 import { useColors } from "@/styles/theme";
 import { useEffect, useRef } from "react";
 import { Animated, StyleSheet } from "react-native";
@@ -14,16 +15,23 @@ interface BookmarkRibbonProps {
  */
 export function BookmarkRibbon({ visible, topOffset = 0 }: BookmarkRibbonProps) {
   const colors = useColors();
+  const eink = useEink();
   const anim = useRef(new Animated.Value(visible ? 1 : 0)).current;
 
   useEffect(() => {
+    const toValue = visible ? 1 : 0;
+    // Springing the ribbon in slides it over the page a frame at a time.
+    if (eink) {
+      anim.setValue(toValue);
+      return;
+    }
     Animated.spring(anim, {
-      toValue: visible ? 1 : 0,
+      toValue,
       useNativeDriver: true,
       tension: 80,
       friction: 10,
     }).start();
-  }, [visible, anim]);
+  }, [visible, anim, eink]);
 
   const opacity = anim;
   const translateY = anim.interpolate({

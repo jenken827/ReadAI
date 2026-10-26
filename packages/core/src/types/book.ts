@@ -117,6 +117,13 @@ export interface ReadSettings extends ViewSettings {
    * cleanly (absent means "auto").
    */
   einkMode?: EinkMode;
+  /**
+   * Keep the screen awake while the reader is open. Defaults on for e-ink
+   * hardware, where the panel's own power management plus a short system
+   * timeout makes the page disappear mid-sentence. Optional so existing
+   * persisted settings deserialize cleanly (absent means off).
+   */
+  keepAwakeWhileReading?: boolean;
 }
 
 export type SortField = "title" | "author" | "addedAt" | "lastOpenedAt" | "progress";

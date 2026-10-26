@@ -2,6 +2,7 @@
  * ReaderSettingsPanel — bottom-sheet modal for reading display settings.
  */
 import { XIcon } from "@/components/ui/Icon";
+import { useEinkModalAnimation } from "@/hooks/use-eink";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { useColors } from "@/styles/theme";
 import type { ReadSettings } from "@readany/core/types";
@@ -23,6 +24,7 @@ interface Props {
 }
 
 export function ReaderSettingsPanel({ visible, readSettings, bookId, onClose, onUpdateSetting, onRubyModeChange }: Props) {
+  const modalAnimation = useEinkModalAnimation();
   const colors = useColors();
   const s = makeStyles(colors);
   const insets = useSafeAreaInsets();
@@ -49,7 +51,7 @@ export function ReaderSettingsPanel({ visible, readSettings, bookId, onClose, on
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType={modalAnimation}
       onRequestClose={onClose}
     >
       <Pressable style={s.modalBackdrop} onPress={onClose} />

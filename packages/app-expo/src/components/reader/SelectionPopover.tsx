@@ -9,6 +9,7 @@ import {
   XIcon,
 } from "@/components/ui/Icon";
 import { RichTextEditor } from "@/components/ui/RichTextEditor";
+import { useEinkModalAnimation } from "@/hooks/use-eink";
 import type { SelectionEvent } from "@/hooks/use-reader-bridge";
 import { radius, spacing, useColors, withOpacity } from "@/styles/theme";
 import type { ThemeColors } from "@/styles/theme";
@@ -75,6 +76,7 @@ export function SelectionPopover({
   defaultColor = "yellow",
 }: Props) {
   const { t } = useTranslation();
+  const modalAnimation = useEinkModalAnimation();
   const colors = useColors();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const s = useMemo(() => makeStyles(colors), [colors]);
@@ -277,7 +279,7 @@ export function SelectionPopover({
       <Modal
         visible={showNoteModal}
         transparent
-        animationType="slide"
+        animationType={modalAnimation}
         onRequestClose={() => setShowNoteModal(false)}
       >
         <KeyboardAvoidingView

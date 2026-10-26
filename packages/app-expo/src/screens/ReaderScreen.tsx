@@ -21,6 +21,7 @@ import { SyncButton } from "@/components/ui/SyncButton";
 import { useReaderBridge } from "@/hooks/use-reader-bridge";
 import type { RelocateEvent, SelectionEvent, VisibleTTSSegment } from "@/hooks/use-reader-bridge";
 import { useEink } from "@/hooks/use-eink";
+import { setEinkKeepAwake } from "@/lib/eink/hardware";
 import { startFileServer, stopFileServer } from "@/lib/reader/local-file-server";
 import type { RootStackParamList } from "@/navigation/RootNavigator";
 import {
@@ -513,11 +514,15 @@ export function ReaderScreen({ route, navigation }: Props) {
   const isFocused = useIsFocused();
   const [appActive, setAppActive] = useState(true);
   useEffect(() => {
-    const sub = AppState.addEventListener("change", (s: AppStateStatus) =>
-      setAppActive(s === "active"),
-    );
+    const sub = AppState.addEventListener("change", (s: AppStateStatus) => {
+      setAppActive(s === "active");
+      // Leaving the foreground freezes timers, so a page turn made just before
+      // the app is backgrounded (or killed) would never reach the throttle's
+      // trailing call. Write it out now.
+      if (s !== "active") throttledSaveProgress.flush();
+    });
     return () => sub.remove();
-  }, []);
+  }, [throttledSaveProgress]);
 
   // Load reader HTML asset
   useEffect(() => {
@@ -538,33 +543,55 @@ export function ReaderScreen({ route, navigation }: Props) {
     loadAsset();
   }, []);
 
+  // Resolved e-ink presentation (device probe or the reader's manual override).
+  // Declared before the toolbar helpers below because they need it.
+  const eink = useEink();
+
+  // Screen timeout while reading. The native side sets the window's
+  // FLAG_KEEP_SCREEN_ON, so it is released with the activity even if this
+  // effect's cleanup is skipped.
+  const keepAwakeWhileReading = readSettings.keepAwakeWhileReading ?? false;
+  useEffect(() => {
+    if (!keepAwakeWhileReading) return;
+    setEinkKeepAwake(true);
+    return () => {
+      setEinkKeepAwake(false);
+    };
+  }, [keepAwakeWhileReading]);
+
   // Controls toggle — declared before bridge so onTap can reference it without TS error
+  const setToolbarOffset = useCallback(
+    (hidden: boolean) => {
+      const toValue = hidden ? TOOLBAR_HIDE_OFFSET : 0;
+      // The chrome slides in over the page. On e-ink every intermediate frame
+      // costs a panel update, so jump straight to the final position instead.
+      if (eink) {
+        toolbarAnim.setValue(toValue);
+        return;
+      }
+      Animated.timing(toolbarAnim, {
+        toValue,
+        duration: 180,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start();
+    },
+    [eink, toolbarAnim],
+  );
+
   const toggleControls = useCallback(() => {
     const willShow = !showControls;
     setShowControls(willShow);
-    Animated.timing(toolbarAnim, {
-      toValue: willShow ? 0 : TOOLBAR_HIDE_OFFSET,
-      duration: 180,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
+    setToolbarOffset(!willShow);
 
     if (willShow) {
       if (controlsTimer.current) clearTimeout(controlsTimer.current);
       controlsTimer.current = setTimeout(() => {
         setShowControls(false);
-        Animated.timing(toolbarAnim, {
-          toValue: TOOLBAR_HIDE_OFFSET,
-          duration: 180,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }).start();
+        setToolbarOffset(true);
       }, CONTROLS_TIMEOUT);
     }
-  }, [showControls, toolbarAnim]);
-
-  // Resolved e-ink presentation (device probe or the reader's manual override).
-  const eink = useEink();
+  }, [showControls, setToolbarOffset]);
 
   // Reader bridge
   const bridge = useReaderBridge({
@@ -827,6 +854,13 @@ export function ReaderScreen({ route, navigation }: Props) {
         return;
       }
 
+      // Settling the page back after a pull moves the whole sheet; on e-ink
+      // (where the gesture is not even bridged out of the WebView) put it back
+      // in one step.
+      if (eink) {
+        readerPullAnim.setValue(0);
+        return;
+      }
       Animated.timing(readerPullAnim, {
         toValue: 0,
         duration: 180,
@@ -1306,16 +1340,20 @@ export function ReaderScreen({ route, navigation }: Props) {
     navigation.setParams({ bookId, cfi: undefined, highlight: undefined });
 
     if (shouldHighlight) {
+      // Each flash is add-annotation + delete-annotation, i.e. two full overlay
+      // repaints per cycle. Three cycles is a strobe on an ordinary screen and a
+      // smear on e-ink, where one inverted block is already unmissable.
+      const flashes = eink ? 1 : 3;
       let flashCount = 0;
       const doFlash = () => {
-        if (flashCount >= 3) return;
+        if (flashCount >= flashes) return;
         bridge.flashHighlight(cfi, "orange", 500);
         flashCount++;
-        if (flashCount < 3) setTimeout(doFlash, 600);
+        if (flashCount < flashes) setTimeout(doFlash, 600);
       };
       setTimeout(doFlash, 100);
     }
-  }, [webViewReady, loading, cfi, shouldHighlight, goToCFISafely, navigation, bookId]);
+  }, [webViewReady, loading, cfi, shouldHighlight, goToCFISafely, navigation, bookId, eink]);
 
   // Open TTS lyrics page when navigating from notification
   useEffect(() => {
@@ -1893,12 +1931,7 @@ export function ReaderScreen({ route, navigation }: Props) {
                 onPress={() => {
                   setShowSearch(true);
                   setShowControls(false);
-                  Animated.timing(toolbarAnim, {
-                    toValue: TOOLBAR_HIDE_OFFSET,
-                    duration: 180,
-                    easing: Easing.out(Easing.cubic),
-                    useNativeDriver: true,
-                  }).start();
+                  setToolbarOffset(true);
                 }}
               >
                 <SearchIcon size={bottomDockIconSize} color={colors.foreground} />
@@ -1990,12 +2023,7 @@ export function ReaderScreen({ route, navigation }: Props) {
                 setShowSearch(false);
                 search.clearSearch();
                 setShowControls(true);
-                Animated.timing(toolbarAnim, {
-                  toValue: 0,
-                  duration: 180,
-                  easing: Easing.out(Easing.cubic),
-                  useNativeDriver: true,
-                }).start();
+                setToolbarOffset(false);
               }}
             >
               <XIcon size={16} color={colors.mutedForeground} />

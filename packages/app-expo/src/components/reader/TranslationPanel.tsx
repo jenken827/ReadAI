@@ -1,4 +1,5 @@
 import { CheckIcon, ChevronDownIcon, XIcon } from "@/components/ui/Icon";
+import { useEinkModalAnimation } from "@/hooks/use-eink";
 import { useSettingsStore } from "@/stores";
 import { type ThemeColors, fontSize, fontWeight, radius, useColors } from "@/styles/theme";
 import {
@@ -34,6 +35,7 @@ interface TranslationPanelProps {
 
 export function TranslationPanel({ text, onClose }: TranslationPanelProps) {
   const { t } = useTranslation();
+  const modalAnimation = useEinkModalAnimation();
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const s = makeStyles(colors);
@@ -154,7 +156,7 @@ export function TranslationPanel({ text, onClose }: TranslationPanelProps) {
         );
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible transparent animationType={modalAnimation} onRequestClose={onClose}>
       <Pressable style={s.backdrop} onPress={onClose} />
       <View style={[s.container, { paddingBottom: insets.bottom || 16 }]}>
         <View style={s.handle} />

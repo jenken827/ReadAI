@@ -4,6 +4,7 @@
  * Uses pageX (absolute screen coordinates) for reliable tracking on iOS.
  * Debounces seek at 100ms, with cooldown to prevent snap-back.
  */
+import { useEink } from "@/hooks/use-eink";
 import React, { useCallback, useRef, useState } from "react";
 import { Animated, PanResponder, StyleSheet, Text, View } from "react-native";
 
@@ -43,6 +44,20 @@ export function ReadingProgressSlider({
   const cooldownRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trackViewRef = useRef<View>(null);
 
+  // A spring on the thumb is a repaint per frame; on e-ink the thumb just
+  // changes size once. Kept in a ref because the PanResponder below captures
+  // this scope on first render.
+  const eink = useEink();
+  const einkRef = useRef(eink);
+  einkRef.current = eink;
+  const setThumbScale = (toValue: number) => {
+    if (einkRef.current) {
+      thumbScale.setValue(toValue);
+      return;
+    }
+    Animated.spring(thumbScale, { toValue, useNativeDriver: true, friction: 8 }).start();
+  };
+
   // Refs for callbacks to avoid stale closures in PanResponder
   const onSeekRef = useRef(onSeek);
   onSeekRef.current = onSeek;
@@ -78,7 +93,7 @@ export function ReadingProgressSlider({
         const fraction = fractionFromPageX(evt.nativeEvent.pageX);
         setLocalProgress(fraction);
         onDragStartRef.current?.();
-        Animated.spring(thumbScale, { toValue: 1.5, useNativeDriver: true, friction: 8 }).start();
+        setThumbScale(1.5);
         // Debounced seek for the initial tap
         if (debounceRef.current) clearTimeout(debounceRef.current);
         debounceRef.current = setTimeout(() => {
@@ -95,7 +110,7 @@ export function ReadingProgressSlider({
       },
       onPanResponderRelease: (evt) => {
         const fraction = fractionFromPageX(evt.nativeEvent.pageX);
-        Animated.spring(thumbScale, { toValue: 1, useNativeDriver: true, friction: 8 }).start();
+        setThumbScale(1);
         if (debounceRef.current) clearTimeout(debounceRef.current);
         setLocalProgress(fraction);
         onSeekRef.current(fraction);
@@ -107,7 +122,7 @@ export function ReadingProgressSlider({
         }, 600);
       },
       onPanResponderTerminate: () => {
-        Animated.spring(thumbScale, { toValue: 1, useNativeDriver: true, friction: 8 }).start();
+        setThumbScale(1);
         onDragEndRef.current?.();
         cooldownRef.current = setTimeout(() => {
           cooldownRef.current = null;

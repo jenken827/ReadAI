@@ -1,4 +1,5 @@
 import { useColors, radius } from "@/styles/theme";
+import { useEinkModalAnimation } from "@/hooks/use-eink";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import {
   DEFAULT_SYSTEM_VOICE_VALUE,
@@ -42,6 +43,7 @@ export function VoicePickerModal({
   onClose,
   onUpdateConfig,
 }: VoicePickerModalProps) {
+  const modalAnimation = useEinkModalAnimation();
   const colors = useColors();
   const s = makeStyles(colors);
   const layout = useResponsiveLayout();
@@ -67,7 +69,7 @@ export function VoicePickerModal({
   return (
     <Modal
       visible={visible}
-      animationType="slide"
+      animationType={modalAnimation}
       transparent
       onRequestClose={onClose}
     >

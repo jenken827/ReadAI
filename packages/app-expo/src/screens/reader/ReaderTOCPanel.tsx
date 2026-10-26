@@ -7,6 +7,7 @@ import {
   Trash2Icon,
   XIcon,
 } from "@/components/ui/Icon";
+import { useEinkModalAnimation } from "@/hooks/use-eink";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { useColors } from "@/styles/theme";
 import { fontSize } from "@/styles/theme";
@@ -53,6 +54,7 @@ export function ReaderTOCPanel({
   onGoToBookmark,
   onDeleteBookmark,
 }: Props) {
+  const modalAnimation = useEinkModalAnimation();
   const colors = useColors();
   const s = makeStyles(colors);
   const insets = useSafeAreaInsets();
@@ -63,7 +65,7 @@ export function ReaderTOCPanel({
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType={modalAnimation}
       onRequestClose={onClose}
     >
       <Pressable style={s.modalBackdrop} onPress={onClose} />

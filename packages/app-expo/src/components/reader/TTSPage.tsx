@@ -11,6 +11,7 @@ import {
   SkipForwardIcon,
   SquareIcon,
 } from "@/components/ui/Icon";
+import { useEinkModalAnimation } from "@/hooks/use-eink";
 import { useColors, radius } from "@/styles/theme";
 import {
   buildNarrationPreview,
@@ -128,6 +129,7 @@ export function TTSPage({
   onPrevChapter,
   onNextChapter,
 }: TTSPageProps) {
+  const modalAnimation = useEinkModalAnimation();
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -839,7 +841,7 @@ export function TTSPage({
   return (
     <Modal
       visible={visible}
-      animationType="slide"
+      animationType={modalAnimation}
       presentationStyle="fullScreen"
       statusBarTranslucent={Platform.OS === "android"}
       navigationBarTranslucent={Platform.OS === "android"}

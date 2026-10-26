@@ -420,6 +420,15 @@
     const EINK_DOC_CSS = `
       html[data-eink='true'] ::selection { background: #000 !important; color: #fff !important; }
       html[data-eink='true'] a { text-decoration: underline !important; }
+      /* Highlight blocks invert what is underneath them instead of tinting it:
+         a translucent wash reads as "no highlight at all" in greyscale. The
+         overlay fills with opaque white on e-ink (see the draw-annotation
+         handler), so `difference` turns a highlight into a clean inverted
+         block — white text on black. */
+      html[data-eink='true'] {
+        --overlayer-highlight-opacity: 1;
+        --overlayer-highlight-blend-mode: difference;
+      }
     `;
 
     function applyMobileReflowRendererSizing(renderer) {
@@ -1761,7 +1770,13 @@
             violet: 'rgba(167, 139, 250, 0.4)',
             orange: 'rgba(251, 146, 60, 0.5)',
           };
-          
+          // E-ink draws highlights with `difference` (see EINK_DOC_CSS), so the
+          // fill must be opaque white. Note this also erases the colour choice —
+          // on a greyscale panel the colours were never distinguishable anyway.
+          const highlightColor = currentEinkMode
+            ? '#ffffff'
+            : (colorMap[color] || colorMap.yellow);
+
           if (annotation.type === 'tts-highlight') {
             postToRN('debug', {
               message: `[ttsHighlight] draw-annotation ${JSON.stringify({
@@ -1770,13 +1785,16 @@
                 text: range && typeof range.toString === 'function' ? range.toString().slice(0, 48) : '',
               })}`,
             });
-            draw(Overlayer.highlight, { color: resolveTTSHighlightColor(annotation.color) });
-            draw(drawTTSHighlight, { color: resolveTTSHighlightColor(annotation.color) });
+            const ttsColor = currentEinkMode ? '#ffffff' : resolveTTSHighlightColor(annotation.color);
+            draw(Overlayer.highlight, { color: ttsColor });
+            draw(drawTTSHighlight, { color: ttsColor });
           } else if (annotation.note) {
             console.log('[draw-annotation] has note:', annotation.note);
             // Draw both highlight and squiggly underline for notes
-            draw(Overlayer.highlight, { color: colorMap[color] || colorMap.yellow });
-            draw(Overlayer.squiggly, { color: '#000000', width: 1.5 });
+            draw(Overlayer.highlight, { color: highlightColor });
+            // The squiggle sits on top of the inverted block, so it has to be
+            // white there to stay visible.
+            draw(Overlayer.squiggly, { color: currentEinkMode ? '#ffffff' : '#000000', width: 1.5 });
             // Register for long-press tooltip
             if (doc && range && annotation.value) {
               registerAnnotationRange(doc, annotation.value, range);
@@ -1784,7 +1802,7 @@
               console.log('[draw-annotation] registered note range for:', annotation.value);
             }
           } else {
-            draw(Overlayer.highlight, { color: colorMap[color] || colorMap.yellow });
+            draw(Overlayer.highlight, { color: highlightColor });
             if (doc && range && isUserTapAnnotation(annotation)) {
               registerAnnotationRange(doc, annotation.value, range);
             } else if (doc && annotation.value) {

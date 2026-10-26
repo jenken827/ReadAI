@@ -14,3 +14,15 @@ export function useEink(): boolean {
   const mode = useSettingsStore((s) => s.readSettings.einkMode);
   return useMemo(() => resolveEinkEnabled(mode), [mode]);
 }
+
+/**
+ * `Modal` animation type for the current screen type.
+ *
+ * A slide-in repaints the panel dozens of times while it moves; on e-ink that
+ * is a smear that outlives the gesture. `"none"` makes the sheet appear in a
+ * single paint, which is both faster and cleaner there.
+ */
+export function useEinkModalAnimation(type: "slide" | "fade" = "slide"): "none" | "slide" | "fade" {
+  const eink = useEink();
+  return eink ? "none" : type;
+}

@@ -3,8 +3,9 @@
  */
 import { MarkdownRenderer } from "@/components/chat/MarkdownRenderer";
 import { CheckIcon, EditIcon, XIcon } from "@/components/ui/Icon";
-import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { RichTextEditor } from "@/components/ui/RichTextEditor";
+import { useEinkModalAnimation } from "@/hooks/use-eink";
+import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { useAnnotationStore } from "@/stores";
 import { useColors } from "@/styles/theme";
 import { createSelectionNoteMutation } from "@readany/core/reader";
@@ -44,6 +45,7 @@ export function ReaderNoteViewModal({
   onContentChange,
   onSave,
 }: Props) {
+  const modalAnimation = useEinkModalAnimation();
   const colors = useColors();
   const s = makeStyles(colors);
   const insets = useSafeAreaInsets();
@@ -54,7 +56,7 @@ export function ReaderNoteViewModal({
     <Modal
       visible={!!highlight}
       transparent
-      animationType="slide"
+      animationType={modalAnimation}
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView

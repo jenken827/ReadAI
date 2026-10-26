@@ -1,19 +1,27 @@
 import { BookOpenIcon, CheckIcon, ChevronDownIcon, MoonIcon, ScrollTextIcon, SunIcon } from "@/components/ui/Icon";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
-import { isEinkHardware } from "@/lib/eink/hardware";
+import {
+  einkDisplayControl,
+  isEinkHardware,
+  refreshEinkScreen,
+  setEinkContrast,
+  setEinkFrontLight,
+} from "@/lib/eink/hardware";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useTheme } from "@/styles/ThemeContext";
 import type { ThemeMode } from "@/styles/ThemeContext";
+import type { ThemeColors } from "@/styles/theme";
 import { fontSize, fontWeight, radius, spacing } from "@/styles/theme";
 import { changeAndPersistLanguage } from "@readany/core/i18n";
 import type { EinkMode } from "@readany/core/types";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Modal,
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TouchableOpacity,
   View,
@@ -34,6 +42,62 @@ const EINK_MODES: { id: NonNullable<EinkMode>; labelKey: string; fallback: strin
   { id: "on", labelKey: "settings.einkOn", fallback: "On" },
   { id: "off", labelKey: "settings.einkOff", fallback: "Off" },
 ];
+
+/**
+ * Vendor front-light / contrast APIs take a raw level with no documented range;
+ * 0-255 is what the Rockchip-family firmwares that patch `View` use. The stepper
+ * starts in the middle and is only ever applied on an explicit press, so opening
+ * this screen never changes the light behind the reader's back.
+ */
+const VENDOR_LEVEL_MAX = 255;
+const VENDOR_LEVEL_STEP = 16;
+
+/** Label + −/+ stepper for a vendor level, used for front light and contrast. */
+function SteppedControl({
+  label,
+  hint,
+  value,
+  onChange,
+  colors,
+  styles: s,
+}: {
+  label: string;
+  hint: string;
+  value: number;
+  onChange: (next: number) => void;
+  colors: ThemeColors;
+  styles: ReturnType<typeof makeStyles>;
+}) {
+  return (
+    <View
+      style={[s.langRow, { backgroundColor: colors.card, borderColor: colors.border, marginTop: 12 }]}
+    >
+      <View style={{ flex: 1 }}>
+        <Text style={[s.langRowLabel, { color: colors.foreground }]}>{label}</Text>
+        <Text style={[s.sectionHint, { color: colors.mutedForeground, marginTop: 2 }]}>{hint}</Text>
+      </View>
+      <View style={s.stepperRow}>
+        <TouchableOpacity
+          style={[s.stepperBtn, { borderColor: colors.border }]}
+          onPress={() => onChange(Math.max(0, value - VENDOR_LEVEL_STEP))}
+          activeOpacity={0.7}
+        >
+          <Text style={[s.stepperBtnText, { color: colors.foreground }]}>−</Text>
+        </TouchableOpacity>
+        <Text style={[s.stepperValue, { color: colors.foreground }]}>
+          {Math.round((value / VENDOR_LEVEL_MAX) * 100)}%
+        </Text>
+        <TouchableOpacity
+          style={[s.stepperBtn, { borderColor: colors.border }]}
+          onPress={() => onChange(Math.min(VENDOR_LEVEL_MAX, value + VENDOR_LEVEL_STEP))}
+          activeOpacity={0.7}
+        >
+          <Text style={[s.stepperBtnText, { color: colors.foreground }]}>+</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
 
 const LANGUAGES = [
   { code: "zh", label: "简体中文" },
@@ -70,8 +134,36 @@ export default function AppearanceSettingsScreen() {
   const currentLangLabel = LANGUAGES.find((l) => l.code === lang)?.label || lang;
 
   const einkMode = useSettingsStore((s) => s.readSettings.einkMode ?? "auto");
+  const keepAwakeWhileReading = useSettingsStore(
+    (s) => s.readSettings.keepAwakeWhileReading ?? false,
+  );
   const updateReadSettings = useSettingsStore((s) => s.updateReadSettings);
   const [einkDetected] = useState(() => isEinkHardware());
+  const einkActive = einkMode === "on" || (einkMode === "auto" && einkDetected);
+  // Firmware capabilities, probed once. Absent means the control is not offered
+  // at all rather than offered and inert.
+  const [displayControl] = useState(() => einkDisplayControl());
+  const [frontLight, setFrontLight] = useState(() => Math.round(VENDOR_LEVEL_MAX / 2));
+  const [contrast, setContrast] = useState(() => Math.round(VENDOR_LEVEL_MAX / 2));
+
+  // "Clear ghosting now": the one place a deep refresh is worth handing to the
+  // user, since only they can see whether the panel has collected residue.
+  const [refreshState, setRefreshState] = useState<"idle" | "busy" | "ok" | "unsupported">("idle");
+  const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (refreshTimer.current) clearTimeout(refreshTimer.current);
+    },
+    [],
+  );
+  const handleRefreshScreen = useCallback(async () => {
+    if (refreshState === "busy") return;
+    setRefreshState("busy");
+    const ok = await refreshEinkScreen();
+    setRefreshState(ok ? "ok" : "unsupported");
+    if (refreshTimer.current) clearTimeout(refreshTimer.current);
+    refreshTimer.current = setTimeout(() => setRefreshState("idle"), 2500);
+  }, [refreshState]);
 
   const s = makeStyles(colors);
 
@@ -163,6 +255,84 @@ export default function AppearanceSettingsScreen() {
                 ? t("settings.einkDetected", "已识别为墨水屏：关闭动画与阴影，并使用高对比黑白主题")
                 : t("settings.einkNotDetected", "未识别到墨水屏，可手动开启以预览墨水屏模式")}
             </Text>
+
+            {einkActive && (
+              <>
+                <TouchableOpacity
+                  style={[
+                    s.langRow,
+                    { backgroundColor: colors.card, borderColor: colors.border, marginTop: 12 },
+                  ]}
+                  onPress={handleRefreshScreen}
+                  activeOpacity={0.7}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={[s.langRowLabel, { color: colors.foreground }]}>
+                      {t("settings.einkRefresh", "全刷屏幕")}
+                    </Text>
+                    <Text style={[s.sectionHint, { color: colors.mutedForeground, marginTop: 2 }]}>
+                      {refreshState === "ok"
+                        ? t("settings.einkRefreshOk", "已请求全刷")
+                        : refreshState === "unsupported"
+                          ? t("settings.einkRefreshUnsupported", "此设备不支持全刷")
+                          : t(
+                              "settings.einkRefreshHint",
+                              "清掉页面残影；不同机型支持程度不同",
+                            )}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+
+                <View
+                  style={[
+                    s.langRow,
+                    { backgroundColor: colors.card, borderColor: colors.border, marginTop: 12 },
+                  ]}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={[s.langRowLabel, { color: colors.foreground }]}>
+                      {t("settings.keepAwake", "阅读时保持常亮")}
+                    </Text>
+                    <Text style={[s.sectionHint, { color: colors.mutedForeground, marginTop: 2 }]}>
+                      {t("settings.keepAwakeHint", "阅读界面不自动熄屏")}
+                    </Text>
+                  </View>
+                  <Switch
+                    value={keepAwakeWhileReading}
+                    onValueChange={(value) => updateReadSettings({ keepAwakeWhileReading: value })}
+                    trackColor={{ false: colors.muted, true: colors.primary }}
+                  />
+                </View>
+
+                {displayControl.frontLight && (
+                  <SteppedControl
+                    label={t("settings.frontLight", "前光亮度")}
+                    hint={t("settings.frontLightHint", "按机型提供的档位调节")}
+                    value={frontLight}
+                    onChange={(next) => {
+                      setFrontLight(next);
+                      void setEinkFrontLight(next);
+                    }}
+                    colors={colors}
+                    styles={s}
+                  />
+                )}
+
+                {displayControl.contrast && (
+                  <SteppedControl
+                    label={t("settings.contrast", "对比度")}
+                    hint={t("settings.contrastHint", "按机型提供的档位调节")}
+                    value={contrast}
+                    onChange={(next) => {
+                      setContrast(next);
+                      void setEinkContrast(next);
+                    }}
+                    colors={colors}
+                    styles={s}
+                  />
+                )}
+              </>
+            )}
           </View>
 
           {/* Language — single row, tap to open bottom sheet */}
@@ -279,6 +449,17 @@ function makeStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     },
     segmentText: { fontSize: fontSize.sm, fontWeight: fontWeight.medium },
     sectionHint: { fontSize: fontSize.xs, lineHeight: 18, marginTop: 8 },
+    stepperRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+    stepperBtn: {
+      width: 36,
+      height: 36,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: radius.md,
+      borderWidth: 1,
+    },
+    stepperBtnText: { fontSize: fontSize.md, fontWeight: fontWeight.semibold },
+    stepperValue: { minWidth: 44, textAlign: "center", fontSize: fontSize.sm },
     langRow: {
       flexDirection: "row",
       alignItems: "center",
