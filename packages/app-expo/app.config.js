@@ -14,7 +14,14 @@ module.exports = {
     splash: {
       image: "./assets/splash-icon.png",
       resizeMode: "contain",
+      // 浅色底用品牌绿，和启动图自带底色一致；夜间模式仍用深蓝，避免闪白。
+      // 颜色要和 src/App.tsx、src/components/splash/AnimatedSplash.tsx 保持一致，
+      // 有测试（src/components/splash/splash-colors.test.ts）盯着这三处。
       backgroundColor: "#E0F0D7",
+      dark: {
+        image: "./assets/splash-icon.png",
+        backgroundColor: "#05042B",
+      }
     },
     ios: {
       supportsTablet: true,
@@ -71,6 +78,7 @@ module.exports = {
         },
       ],
       "./plugins/withGradleMemory",
+      "./plugins/withSplashStatusBar",
       "expo-font",
       [
         "expo-image-picker",

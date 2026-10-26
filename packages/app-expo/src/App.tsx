@@ -26,7 +26,7 @@ import { DarkTheme, DefaultTheme, NavigationContainer } from "@react-navigation/
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { LogBox, Platform, Text, View } from "react-native";
+import { LogBox, Platform, Text, View, useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -55,6 +55,7 @@ import { useUpdateChecker } from "@/hooks/use-update-checker";
 import { navigationRef } from "@/lib/navigationRef";
 import { ExpoPlatformService } from "@/lib/platform/expo-platform-service";
 import { subscribeRagSearchConfiguration } from "@/lib/rag/configure-search";
+import { splashBackground } from "@/lib/splash-colors";
 import { MobileSyncAdapter } from "@/lib/sync/sync-adapter-mobile";
 import { RootNavigator } from "@/navigation/RootNavigator";
 import { useLibraryStore } from "@/stores/library-store";
@@ -87,6 +88,7 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [splashDone, setSplashDone] = useState(false);
   const [bootError, setBootError] = useState<string | null>(null);
+  const bootBackground = splashBackground(useColorScheme());
 
   useEffect(() => {
     let unsubscribeRagSearch: (() => void) | undefined;
@@ -244,10 +246,11 @@ export default function App() {
           flex: 1,
           justifyContent: "center",
           alignItems: "center",
-          backgroundColor: "#05042B",
+          backgroundColor: bootBackground,
         }}
       >
-        {/* Background matches animated splash so transition is seamless */}
+        {/* Background matches the native splash + animated splash so the whole
+            hand-off is one flat colour (see src/lib/splash-colors.ts) */}
       </View>
     );
   }

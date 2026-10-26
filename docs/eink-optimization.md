@@ -248,10 +248,41 @@ foliate 的 `Overlayer.highlight` 与模板自己的 `drawTTSHighlight` 本来�
 
 ---
 
-## 八、待办
+## 八、P3：启动图浅色化
 
-- **P3**：启动图浅色化。当前原生启动图是深色（`#05042B`），在墨水屏上会先闪一下黑。
-  这是**影响全部设备**的品牌决策，需要单独定，不做静默改动。
+启动过程其实是**三层**，颜色必须完全一致，否则任何一层换色都会闪一下：
+
+| 层 | 位置 | 颜色来自 |
+|---|---|---|
+| 原生启动窗口 | `app.config.js` → prebuild 生成 `values` / `values-night` 资源 | `expo.splash.backgroundColor` / `dark.backgroundColor` |
+| bootstrap 占位视图 | `src/App.tsx` | `src/lib/splash-colors.ts` |
+| 动画启动图 | `src/components/splash/AnimatedSplash.tsx` | 同上 |
+
+第 1 层没法 import 第 2、3 层用的常量（原生资源是 prebuild 从 `app.config.js`
+生成的），所以颜色在第 2、3 层只定义一次，第 1 层由
+`src/components/splash/splash-colors.test.ts` 对着 `app.config.js` 做一致性检查 ——
+改了一边忘了另一边就会红。
+
+**不做成"一律浅色"**：`userInterfaceStyle` 是 `automatic`，夜间模式下浅色启动图
+反而变成闪白。所以走 `values-night`：浅色模式 `#ffffff`，夜间模式沿用品牌深蓝
+`#05042B`（`splash.dark`）。墨水屏设备现实中都在浅色模式，因此拿到的是浅色启动图。
+
+顺带两件事：
+
+- **启动图图标**：`assets/splash-icon.png` 是"深蓝圆角方块 + 白色幽灵"，本身带
+  圆角透明。prebuild 会把它按 `backgroundColor` 合成成不透明位图，所以浅色模式下
+  得到的正好是"白底 + 深蓝圆角块"，和桌面图标一致 —— 不需要新素材。
+- **状态栏图标**：`Theme.SplashScreen` 自己不设 `windowLightStatusBar`，于是从
+  父主题（`Theme.DeviceDefault.NoActionBar`，深色）继承 `false` = 白色图标。
+  浅色启动图配白色图标等于看不见，所以加了 `plugins/withSplashStatusBar`，
+  按 light / dark 分别给 `@bool/splashscreen_light_status_bar`。
+  绕一层 `@bool/` 是因为 style 在 `values-night` 下是**整体替换**而非合并。
+  它只作用在 `Theme.App.SplashScreen`，不影响 `AppTheme`（应用内状态栏由
+  edge-to-edge + `expo-status-bar` 运行时决定）。
+
+**已知残留**：若把墨水屏设备的系统设成深色模式，原生启动图仍会是深蓝（因为原生
+启动窗口在 `onCreate` 之前就画好了，JS 层的 e-ink 判定赶不上），这一下闪白消不掉。
+属于系统配色与设备能力冲突，不打算再动。
 
 ---
 

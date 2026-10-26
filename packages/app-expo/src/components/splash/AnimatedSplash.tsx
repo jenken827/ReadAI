@@ -9,8 +9,13 @@
  * 5. Everything fades out to reveal the app
  */
 import { useEink } from "@/hooks/use-eink";
+import {
+  SPLASH_FOREGROUND_DARK,
+  SPLASH_FOREGROUND_LIGHT,
+  splashBackground,
+} from "@/lib/splash-colors";
 import { useCallback, useEffect } from "react";
-import { Dimensions, Image, StyleSheet, View } from "react-native";
+import { Dimensions, Image, StyleSheet, View, useColorScheme } from "react-native";
 import Animated, {
   Easing,
   cancelAnimation,
@@ -27,7 +32,6 @@ import Animated, {
 
 const { width: SCREEN_W } = Dimensions.get("window");
 const LOGO_SIZE = Math.min(SCREEN_W * 0.42, 180);
-const BG_COLOR = "#05042B";
 
 interface Props {
   onFinish: () => void;
@@ -35,6 +39,12 @@ interface Props {
 
 export function AnimatedSplash({ onFinish }: Props) {
   const eink = useEink();
+  // Same colour as the native splash it takes over from (src/lib/splash-colors.ts),
+  // so the hand-off is invisible instead of a flash of the wrong background.
+  const scheme = useColorScheme();
+  const background = splashBackground(scheme);
+  const foreground = scheme === "dark" ? SPLASH_FOREGROUND_LIGHT : SPLASH_FOREGROUND_DARK;
+  const mutedForeground = scheme === "dark" ? "rgba(245, 245, 247, 0.5)" : "rgba(5, 4, 43, 0.5)";
   // ─── Shared values ───
   const ghostY = useSharedValue(60);
   const ghostOpacity = useSharedValue(0);
@@ -134,7 +144,7 @@ export function AnimatedSplash({ onFinish }: Props) {
   if (eink) return null;
 
   return (
-    <Animated.View style={[styles.container, containerStyle]}>
+    <Animated.View style={[styles.container, containerStyle, { backgroundColor: background }]}>
       <View style={styles.ghostArea}>
         {/* Logo with book tilt */}
         <Animated.View style={ghostStyle}>
@@ -149,8 +159,12 @@ export function AnimatedSplash({ onFinish }: Props) {
       </View>
 
       {/* Title */}
-      <Animated.Text style={[styles.title, titleStyle]}>ReadAI</Animated.Text>
-      <Animated.Text style={[styles.subtitle, titleStyle]}>Read Any, Understand More</Animated.Text>
+      <Animated.Text style={[styles.title, titleStyle, { color: foreground }]}>
+        ReadAI
+      </Animated.Text>
+      <Animated.Text style={[styles.subtitle, titleStyle, { color: mutedForeground }]}>
+        Read Any, Understand More
+      </Animated.Text>
     </Animated.View>
   );
 }
@@ -158,7 +172,6 @@ export function AnimatedSplash({ onFinish }: Props) {
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: BG_COLOR,
     justifyContent: "center",
     alignItems: "center",
     zIndex: 9999,
@@ -173,13 +186,11 @@ const styles = StyleSheet.create({
     marginTop: 24,
     fontSize: 28,
     fontWeight: "700",
-    color: "#F5F5F7",
     letterSpacing: 1.5,
   },
   subtitle: {
     marginTop: 6,
     fontSize: 13,
-    color: "rgba(245, 245, 247, 0.5)",
     letterSpacing: 0.5,
   },
 });
