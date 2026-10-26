@@ -300,9 +300,9 @@
       "badge_midnight-reader_desc": "Leíste entre las 3am y las 5am"
     },
     "format": {
-      "tenThousandChars": "{{count}}0k car.",
-      "chars": "{{count}} car.",
-      "charsPerMinute": "{{count}} car./min",
+      "tenThousandChars": "{{n}}0k car.",
+      "chars": "{{n}} car.",
+      "charsPerMinute": "{{n}} car./min",
       "zeroMinutesLong": "0 minutos",
       "nMinutesLong": "{{n}} minutos",
       "nHoursLong": "{{n}} horas",
