@@ -97,8 +97,138 @@ async function flushLogs(): Promise<void> {
   }
 }
 
-/** Delete log files older than LOG_MAX_DAYS */
-async function cleanOldLogs(): Promise<void> {
+/**
+ * Date embedded in a log file name ("app-2026-09-05.log", and also rotated or
+ * legacy names like "app-2026-09-05.1.log" / "readany-2026-09-05.log").
+ * Returns null for anything that is not a dated .log file, so unrelated files in
+ * the directory are left alone.
+ */
+export function logFileDate(name: string): string | null {
+  if (!name.toLowerCase().endsWith(".log")) return null;
+  const match = /(\d{4}-\d{2}-\d{2})/.exec(name);
+  return match ? match[1] : null;
+}
+
+/** Legacy fallback: probe guessed date names (i = 7 … ~13 months back). */
+async function cleanOldLogsByDateProbe(
+  platform: ReturnType<typeof getPlatformService>,
+  dir: string,
+): Promise<void> {
+  const now = Date.now();
+  let deleted = 0;
+  for (let i = LOG_MAX_DAYS; i < 400; i++) {
+    const dateStr = new Date(now - i * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const file = await platform.joinPath(dir, `app-${dateStr}.log`);
+    try {
+      if (await platform.exists(file)) {
+        await platform.deleteFile(file);
+        deleted++;
+      }
+    } catch (error) {
+      console.warn(`[Logs] cleanup: failed to delete app-${dateStr}.log:`, error);
+    }
+  }
+  console.log(`[Logs] cleanup (date probe): deleted ${deleted}`);
+}
+
+/**
+ * A log file on disk, as offered by the logs page.
+ */
+export interface LogFileEntry {
+  /** File name, e.g. "app-2026-09-27.log". */
+  name: string;
+  /** Date parsed from the name (YYYY-MM-DD); null when the name carries none. */
+  date: string | null;
+  /** Whether this is the file the running process writes to. */
+  isToday: boolean;
+}
+
+/** Absolute path of the directory holding the log files. */
+export async function getLogDirectoryPath(): Promise<string> {
+  await ensureLogDir();
+  return _logDirPath;
+}
+
+/**
+ * List every log file in the log directory, newest first.
+ *
+ * This backs a page that shows logs verbatim, so nothing is hidden here: rotated
+ * and legacy names (`app-2026-09-05.1.log`, `readany-….log`) and undated `.log`
+ * files are all included, and the newest line of defence against "why is this old
+ * file still here?" is simply being able to see it. Non-`.log` files are ignored.
+ */
+export async function listLogFiles(): Promise<LogFileEntry[]> {
+  const platform = getPlatformService();
+  // Don't lose the lines buffered in the last few seconds.
+  await flushLogs();
+  const dir = await ensureLogDir();
+
+  let names: string[] = [];
+  const listDir = platform.readDir?.bind(platform);
+  if (listDir) {
+    try {
+      names = await listDir(dir);
+    } catch (error) {
+      console.warn(`[Logs] cannot list ${dir}, falling back to date probing:`, error);
+    }
+  }
+  if (names.length === 0) {
+    // No readDir (older platform shims) or an empty listing: probe plausible names.
+    const now = Date.now();
+    for (let i = 0; i <= 30; i++) {
+      const dateStr = new Date(now - i * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const path = await platform.joinPath(dir, `app-${dateStr}.log`);
+      try {
+        if (await platform.exists(path)) names.push(`app-${dateStr}.log`);
+      } catch {
+        // Ignore: a missing file is the normal case.
+      }
+    }
+  }
+
+  const today = getTodayDateStr();
+  return names
+    .filter((name) => name.toLowerCase().endsWith(".log"))
+    .map((name) => {
+      const date = logFileDate(name);
+      return { name, date, isToday: date === today };
+    })
+    .sort((a, b) => {
+      const byDate = (b.date ?? "").localeCompare(a.date ?? "");
+      return byDate !== 0 ? byDate : b.name.localeCompare(a.name);
+    });
+}
+
+/**
+ * Read one log file verbatim: no line filtering, no truncation, no redaction.
+ *
+ * `collectLogs()` exists for *sharing* logs (sanitized + tail-truncated); this is
+ * for looking at them locally, where the user asked for the raw file.
+ */
+export async function readLogFile(name: string): Promise<string> {
+  const platform = getPlatformService();
+  await flushLogs();
+  // Only allow a bare file name: the path is built from the log dir, so anything
+  // carrying a separator could reach outside it.
+  const bare = name.trim();
+  if (!bare || /[\\/]/.test(bare) || bare === "." || bare === "..") {
+    throw new Error(`Invalid log file name: ${name}`);
+  }
+  const dir = await getLogDirectoryPath();
+  return platform.readTextFile(await platform.joinPath(dir, bare));
+}
+
+/**
+ * Delete log files older than LOG_MAX_DAYS.
+ *
+ * Enumerates the directory instead of probing a fixed set of date offsets. The
+ * previous version only looked at dates 7–29 days back, so a file from 30+ days
+ * ago was never removed, and any name that did not match exactly
+ * `app-<date>.log` (rotated or renamed files) was invisible to it. Those
+ * survivors are the reason the log dir grew forever. Failures are now logged
+ * instead of swallowed — a silent failure made cleanup a no-op nobody noticed.
+ */
+export async function cleanOldLogs(): Promise<void> {
   try {
     const platform = getPlatformService();
     const dir = await ensureLogDir();
