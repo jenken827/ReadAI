@@ -25,7 +25,5 @@ type LabelT = (key: string, options?: Record<string, unknown>) => string;
 /** List label for a page-level note: "第N页笔记" when the page is known. */
 export function pageNoteLabel(cfi: string, t: LabelT): string {
   const page = parseFakeCfiPage(cfi);
-  return page
-    ? t("notebook.pageNoteWithPage", { page })
-    : t("notebook.pageNoteBadge");
+  return page ? t("notebook.pageNoteWithPage", { page }) : t("notebook.pageNoteBadge");
 }
