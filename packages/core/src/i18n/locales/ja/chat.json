@@ -60,8 +60,7 @@
     "selectBooks": "本のコンテキストを選択",
     "threads": "会話一覧",
     "untitled": "無題",
-    "selectedText": "選択したテキスト",
-    "removeSelectedText": "選択テキストを持ち越さない"
+    "selectedText": "選択したテキスト"
   },
   "streaming": {
     "thinking": "考え中...",

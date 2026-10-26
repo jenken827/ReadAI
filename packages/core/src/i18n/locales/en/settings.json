@@ -629,6 +629,13 @@
     "syncLogRefresh": "Refresh",
     "syncLogCopy": "Copy all",
     "syncLogCopied": "Logs copied — paste to share",
-    "syncLogLoadedAt": "Read at {{time}}"
+    "syncLogLoadedAt": "Read at {{time}}",
+    "syncDiagnostics": "Sync diagnostics log (read-only)",
+    "syncDiagnosticsDesc": "Reads the app's own log file (last 24 hours) and keeps sync-related lines only; display and copy only, changes nothing.",
+    "syncLogCount": "{{count}} lines, showing the last {{shown}}",
+    "syncLogEmpty": "No sync-related log lines in the last 24 hours (sync once, then refresh)",
+    "syncLogReadFailed": "Failed to read logs: {{error}}",
+    "syncLogCollapse": "Collapse",
+    "syncLogExpandAll": "Expand all {{count}} lines"
   }
 }

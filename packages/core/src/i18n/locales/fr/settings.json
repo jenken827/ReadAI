@@ -629,6 +629,13 @@
     "syncLogCopied": "Journaux copiés : collez-les pour les partager",
     "syncLogLoadedAt": "Lu à {{time}}",
     "vm_autoVectorizeOnImport": "Vectoriser automatiquement les nouveaux livres",
-    "vm_autoVectorizeOnImportDesc": "Une fois activé, les livres importés ou téléchargés par synchronisation sont mis en file d'attente pour l'indexation. Désactivé par défaut pour éviter une consommation inattendue du modèle."
+    "vm_autoVectorizeOnImportDesc": "Une fois activé, les livres importés ou téléchargés par synchronisation sont mis en file d'attente pour l'indexation. Désactivé par défaut pour éviter une consommation inattendue du modèle.",
+    "syncDiagnostics": "Journal de diagnostic de synchronisation (lecture seule)",
+    "syncDiagnosticsDesc": "Lit le fichier journal de l'app (dernières 24 heures) et ne garde que les lignes liées à la synchronisation ; affichage et copie uniquement, aucune donnée modifiée.",
+    "syncLogCount": "{{count}} lignes, affichage des {{shown}} dernières",
+    "syncLogEmpty": "Aucune ligne de synchronisation ces dernières 24 heures (synchronisez une fois puis actualisez)",
+    "syncLogReadFailed": "Impossible de lire le journal : {{error}}",
+    "syncLogCollapse": "Réduire",
+    "syncLogExpandAll": "Développer les {{count}} lignes"
   }
 }

@@ -32,6 +32,13 @@ function createTestPlatform(): IPlatformService {
     deleteFile: async (path) => {
       files.delete(path);
     },
+    readDir: async (path) => {
+      const prefix = path.endsWith("/") ? path : `${path}/`;
+      return [...files.keys()]
+        .filter((file) => file.startsWith(prefix))
+        .map((file) => file.slice(prefix.length))
+        .filter((name) => name.length > 0 && !name.includes("/"));
+    },
     getAppDataDir: async () => "/tmp/readany-feedback-test",
     getDataDir: async () => "/tmp/readany-feedback-test",
     joinPath: async (...parts) => parts.join("/").replace(/\/+/g, "/"),

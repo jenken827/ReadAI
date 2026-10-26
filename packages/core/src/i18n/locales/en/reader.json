@@ -117,7 +117,8 @@
     "pageNoteBadge": "Page note",
     "pageNotePage": "Page {{page}}",
     "pageNoteNoPage": "Current position",
-    "deleteHighlightBtn": "Delete highlight"
+    "deleteHighlightBtn": "Delete highlight",
+    "pageNoteWithPage": "Note on page {{page}}"
   },
   "editor": {
     "enterLink": "Enter link URL",

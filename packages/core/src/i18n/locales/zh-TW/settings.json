@@ -629,6 +629,13 @@
     "syncLogRefresh": "重新整理",
     "syncLogCopy": "複製全部",
     "syncLogCopied": "日誌已複製，可直接貼上分享",
-    "syncLogLoadedAt": "讀取時間：{{time}}"
+    "syncLogLoadedAt": "讀取時間：{{time}}",
+    "syncDiagnostics": "同步診斷日誌（唯讀）",
+    "syncDiagnosticsDesc": "讀取 App 自身的日誌檔（最近 24 小時），只挑同步相關行；僅顯示和複製，不改動任何資料。",
+    "syncLogCount": "共 {{count}} 行，目前顯示最後 {{shown}} 行",
+    "syncLogEmpty": "最近 24 小時沒有同步相關日誌（先同步一次再重新整理）",
+    "syncLogReadFailed": "讀取日誌失敗：{{error}}",
+    "syncLogCollapse": "收合",
+    "syncLogExpandAll": "展開全部 {{count}} 行"
   }
 }

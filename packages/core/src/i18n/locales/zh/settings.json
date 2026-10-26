@@ -629,6 +629,13 @@
     "syncLogRefresh": "刷新",
     "syncLogCopy": "复制全部",
     "syncLogCopied": "日志已复制，可直接粘贴分享",
-    "syncLogLoadedAt": "读取时间：{{time}}"
+    "syncLogLoadedAt": "读取时间：{{time}}",
+    "syncDiagnostics": "同步诊断日志（只读）",
+    "syncDiagnosticsDesc": "读取 App 自身的日志文件（最近 24 小时），只挑同步相关行；仅显示和复制，不改动任何数据。",
+    "syncLogCount": "共 {{count}} 行，当前显示最后 {{shown}} 行",
+    "syncLogEmpty": "最近 24 小时没有同步相关日志（先同步一次再刷新）",
+    "syncLogReadFailed": "读取日志失败：{{error}}",
+    "syncLogCollapse": "收起",
+    "syncLogExpandAll": "展开全部 {{count}} 行"
   }
 }

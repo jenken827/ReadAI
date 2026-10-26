@@ -117,7 +117,8 @@
     "pageNoteBadge": "Note de page",
     "pageNotePage": "Page {{page}}",
     "pageNoteNoPage": "Position actuelle",
-    "deleteHighlightBtn": "Supprimer le surlignage"
+    "deleteHighlightBtn": "Supprimer le surlignage",
+    "pageNoteWithPage": "Note page {{page}}"
   },
   "editor": {
     "enterLink": "Entrer l'URL du lien",

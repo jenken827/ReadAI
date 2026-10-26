@@ -629,6 +629,13 @@
     "syncLogRefresh": "새로 고침",
     "syncLogCopy": "전체 복사",
     "syncLogCopied": "로그를 복사했습니다. 바로 붙여넣어 공유할 수 있습니다",
-    "syncLogLoadedAt": "읽은 시각: {{time}}"
+    "syncLogLoadedAt": "읽은 시각: {{time}}",
+    "syncDiagnostics": "동기화 진단 로그(읽기 전용)",
+    "syncDiagnosticsDesc": "앱 자체 로그 파일(최근 24시간)에서 동기화 관련 줄만 읽습니다. 표시와 복사만 하며 데이터는 변경하지 않습니다.",
+    "syncLogCount": "총 {{count}}줄, 마지막 {{shown}}줄 표시 중",
+    "syncLogEmpty": "최근 24시간 동안 동기화 관련 로그가 없습니다(한 번 동기화한 뒤 새로고침하세요)",
+    "syncLogReadFailed": "로그를 읽지 못했습니다: {{error}}",
+    "syncLogCollapse": "접기",
+    "syncLogExpandAll": "{{count}}줄 모두 펼치기"
   }
 }

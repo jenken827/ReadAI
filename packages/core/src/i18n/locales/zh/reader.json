@@ -117,7 +117,8 @@
     "pageNoteBadge": "页级笔记",
     "pageNotePage": "第 {{page}} 页",
     "pageNoteNoPage": "当前位置",
-    "deleteHighlightBtn": "删除高亮"
+    "deleteHighlightBtn": "删除高亮",
+    "pageNoteWithPage": "第 {{page}} 页笔记"
   },
   "editor": {
     "enterLink": "输入链接地址",

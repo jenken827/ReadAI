@@ -60,8 +60,7 @@
     "selectBooks": "Sélectionner le contexte de livres",
     "threads": "Conversations",
     "untitled": "Sans titre",
-    "selectedText": "Texte sélectionné",
-    "removeSelectedText": "Ne plus joindre le texte sélectionné"
+    "selectedText": "Texte sélectionné"
   },
   "streaming": {
     "thinking": "Réflexion...",

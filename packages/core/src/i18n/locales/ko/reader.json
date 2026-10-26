@@ -117,7 +117,8 @@
     "pageNoteBadge": "페이지 메모",
     "pageNotePage": "{{page}}쪽",
     "pageNoteNoPage": "현재 위치",
-    "deleteHighlightBtn": "하이라이트 삭제"
+    "deleteHighlightBtn": "하이라이트 삭제",
+    "pageNoteWithPage": "{{page}}쪽 메모"
   },
   "editor": {
     "enterLink": "링크 URL 입력",

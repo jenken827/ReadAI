@@ -629,6 +629,13 @@
     "syncLogRefresh": "更新",
     "syncLogCopy": "すべてコピー",
     "syncLogCopied": "ログをコピーしました。そのまま貼り付けて共有できます",
-    "syncLogLoadedAt": "読み込み時刻：{{time}}"
+    "syncLogLoadedAt": "読み込み時刻：{{time}}",
+    "syncDiagnostics": "同期診断ログ（読み取り専用）",
+    "syncDiagnosticsDesc": "アプリ自身のログファイル（直近24時間）から同期関連の行だけを読み出します。表示とコピーのみで、データは変更しません。",
+    "syncLogCount": "全 {{count}} 行、最後の {{shown}} 行を表示中",
+    "syncLogEmpty": "直近24時間に同期関連のログはありません（一度同期してから更新してください）",
+    "syncLogReadFailed": "ログの読み取りに失敗しました：{{error}}",
+    "syncLogCollapse": "折りたたむ",
+    "syncLogExpandAll": "全 {{count}} 行を展開"
   }
 }

@@ -629,6 +629,13 @@
     "syncLogCopied": "Registros copiados: pégalos para compartir",
     "syncLogLoadedAt": "Leído a las {{time}}",
     "vm_autoVectorizeOnImport": "Vectorizar automáticamente los libros nuevos",
-    "vm_autoVectorizeOnImportDesc": "Si se activa, los libros importados o descargados por sincronización se ponen en cola para indexarse automáticamente. Desactivado por defecto para evitar un consumo inesperado del modelo."
+    "vm_autoVectorizeOnImportDesc": "Si se activa, los libros importados o descargados por sincronización se ponen en cola para indexarse automáticamente. Desactivado por defecto para evitar un consumo inesperado del modelo.",
+    "syncDiagnostics": "Registro de diagnóstico de sincronización (solo lectura)",
+    "syncDiagnosticsDesc": "Lee el archivo de registro de la propia app (últimas 24 horas) y conserva solo las líneas de sincronización; solo muestra y copia, no modifica nada.",
+    "syncLogCount": "{{count}} líneas; se muestran las últimas {{shown}}",
+    "syncLogEmpty": "No hay líneas de sincronización en las últimas 24 horas (sincroniza una vez y actualiza)",
+    "syncLogReadFailed": "No se pudo leer el registro: {{error}}",
+    "syncLogCollapse": "Contraer",
+    "syncLogExpandAll": "Expandir las {{count}} líneas"
   }
 }

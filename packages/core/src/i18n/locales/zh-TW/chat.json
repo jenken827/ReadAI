@@ -60,8 +60,7 @@
     "selectBooks": "選擇書籍上下文",
     "threads": "對話列表",
     "untitled": "新對話",
-    "selectedText": "選取文字",
-    "removeSelectedText": "不再攜帶選取文字"
+    "selectedText": "選取文字"
   },
   "streaming": {
     "thinking": "正在思考...",

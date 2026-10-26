@@ -117,7 +117,8 @@
     "pageNoteBadge": "ページメモ",
     "pageNotePage": "{{page}} ページ",
     "pageNoteNoPage": "現在位置",
-    "deleteHighlightBtn": "ハイライトを削除"
+    "deleteHighlightBtn": "ハイライトを削除",
+    "pageNoteWithPage": "{{page}} ページのメモ"
   },
   "editor": {
     "enterLink": "リンクURLを入力",

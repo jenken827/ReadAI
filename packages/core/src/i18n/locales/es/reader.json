@@ -117,7 +117,8 @@
     "pageNoteBadge": "Nota de página",
     "pageNotePage": "Página {{page}}",
     "pageNoteNoPage": "Posición actual",
-    "deleteHighlightBtn": "Eliminar subrayado"
+    "deleteHighlightBtn": "Eliminar subrayado",
+    "pageNoteWithPage": "Nota en la página {{page}}"
   },
   "editor": {
     "enterLink": "Ingresa la URL del enlace",

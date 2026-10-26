@@ -117,7 +117,8 @@
     "pageNoteBadge": "頁級筆記",
     "pageNotePage": "第 {{page}} 頁",
     "pageNoteNoPage": "當前位置",
-    "deleteHighlightBtn": "刪除醒目標示"
+    "deleteHighlightBtn": "刪除醒目標示",
+    "pageNoteWithPage": "第 {{page}} 頁筆記"
   },
   "editor": {
     "enterLink": "輸入連結網址",
