@@ -410,6 +410,18 @@
       applyEinkEverywhere();
     }
 
+    /**
+     * Injected into every document unconditionally. The selector is guarded by
+     * `data-eink`, so it is inert outside e-ink mode — and keeping it always
+     * present means toggling the mode never needs a CSS rebuild. The `html[...]`
+     * prefix also raises specificity, which is what lets these rules override
+     * the per-document theme blocks that colour `::selection` with `!important`.
+     */
+    const EINK_DOC_CSS = `
+      html[data-eink='true'] ::selection { background: #000 !important; color: #fff !important; }
+      html[data-eink='true'] a { text-decoration: underline !important; }
+    `;
+
     function applyMobileReflowRendererSizing(renderer) {
       if (!renderer) return;
       renderer.setAttribute('max-column-count', '1');
@@ -2435,6 +2447,7 @@ p, div, span, blockquote, li, dd, dt, h1, h2, h3, h4, h5, h6, td, th, caption, f
 }
 a { color: ${primary} !important; }
 ::selection { background: rgba(59, 130, 246, 0.3) !important; }
+${EINK_DOC_CSS}
 /* __end_theme_colors__ */`;
       return themeBlock + '\n' + cleaned;
     }
@@ -2602,6 +2615,7 @@ a { color: ${primary} !important; }
         p, div, span, blockquote, li, dd, dt, h1, h2, h3, h4, h5, h6, td, th, caption, figcaption, label { color: inherit !important; }
         a { color: ${primary} !important; }
         ::selection { background: rgba(250, 204, 21, 0.4) !important; }
+        ${EINK_DOC_CSS}
         ${verticalDoc ? getVerticalWritingCompatibilityStyles() : ''}
       `;
       doc.head.appendChild(style);
