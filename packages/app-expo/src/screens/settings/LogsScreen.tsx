@@ -8,8 +8,15 @@
  * level, no keyword filtering, no truncation — and lets you pick any of the log
  * files still on disk.
  *
+ * The body is a FlatList of one line per row instead of a single `<Text>`: that is
+ * what makes "copy just these lines" possible at all. A native selectable `<Text>`
+ * hands the long press to the text-selection engine (React Native maps `selectable`
+ * to `setTextIsSelectable` on Android, so an `onLongPress` on the same node does not
+ * fire reliably), and one node holding tens of thousands of lines also has to be
+ * laid out in full. Rows keep the long press for ourselves: 复制这一行 / 前后各 30 行.
+ *
  * Side effects: reading flushes the in-memory log buffer to its file first (the
- * periodic 3s flush does that anyway) and the copy button writes to the clipboard.
+ * periodic 3s flush does that anyway) and the copy actions write to the clipboard.
  * It never touches the database or the sync engine.
  */
 import {
@@ -21,15 +28,18 @@ import {
 } from "@readany/core/feedback";
 import { getPlatformService } from "@readany/core/services";
 import { filterSyncLines } from "@readany/core/sync";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Alert,
+  FlatList,
+  type ListRenderItemInfo,
   Platform,
-  ScrollView,
+  Pressable,
   StyleSheet,
   Text,
+  ToastAndroid,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -46,6 +56,18 @@ import { SettingsHeader } from "./SettingsHeader";
 
 /** Above this size the raw text is still shown in full, but we warn first. */
 const LARGE_FILE_BYTES = 5 * 1024 * 1024;
+
+/**
+ * How many neighbours 「复制前后各 N 行」 takes around the pressed line. 61 lines is
+ * enough for a stack trace or one sync phase dump and still fits in a message.
+ */
+const CONTEXT_LINES = 30;
+
+interface LogRow {
+  /** Position in the *displayed* list — what the long-press menu looks the line up by. */
+  index: number;
+  text: string;
+}
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -68,6 +90,7 @@ export default function LogsScreen() {
   // and the file can be thousands of lines long.
   const [newestFirst, setNewestFirst] = useState(true);
   const [loadedAt, setLoadedAt] = useState<number | null>(null);
+  const listRef = useRef<FlatList<LogRow>>(null);
 
   const load = useCallback(async (preferredName?: string | null) => {
     setLoading(true);
@@ -111,6 +134,12 @@ export default function LogsScreen() {
     }
   }, []);
 
+  // A new file starts at its top (which is the newest line with 「最新在上」 on).
+  useEffect(() => {
+    if (selected === null) return;
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [selected]);
+
   const lines = useMemo(() => logDisplayLines(content, { newestFirst }), [content, newestFirst]);
   const visibleLines = useMemo(
     () => (onlySync ? filterSyncLines(lines.join("\n")) : lines),
@@ -120,19 +149,101 @@ export default function LogsScreen() {
   const visibleLineCount = visibleLines.length;
   const byteSize = useMemo(() => new TextEncoder().encode(content).byteLength, [content]);
 
-  const copy = useCallback(async () => {
-    try {
-      await getPlatformService().copyToClipboard(visibleText);
-      Alert.alert(
-        t("common.success", "成功"),
-        t("settings.syncLogCopied", { defaultValue: "日志已复制，可直接粘贴分享" }),
-      );
-    } catch (err) {
-      Alert.alert(t("common.error", "错误"), err instanceof Error ? err.message : String(err));
+  const rows = useMemo<LogRow[]>(
+    () => visibleLines.map((text, index) => ({ index, text })),
+    [visibleLines],
+  );
+
+  /**
+   * A toast on Android (one line, disappears by itself, no full-screen refresh on
+   * an e-ink panel); iOS has no toast, so it degrades to a one-button alert.
+   */
+  const notify = useCallback((message: string) => {
+    if (Platform.OS === "android") {
+      ToastAndroid.show(message, ToastAndroid.SHORT);
+      return;
     }
-  }, [visibleText, t]);
+    Alert.alert(message);
+  }, []);
+
+  const copyText = useCallback(
+    async (text: string, message: string) => {
+      try {
+        await getPlatformService().copyToClipboard(text);
+        notify(message);
+      } catch (err) {
+        Alert.alert(t("common.error", "错误"), err instanceof Error ? err.message : String(err));
+      }
+    },
+    [notify, t],
+  );
+
+  const copy = useCallback(async () => {
+    await copyText(
+      visibleText,
+      t("settings.syncLogCopied", { defaultValue: "日志已复制，可直接粘贴分享" }),
+    );
+  }, [copyText, visibleText, t]);
 
   const canCopy = !loading && visibleText.length > 0;
+
+  const showLineActions = useCallback(
+    (index: number) => {
+      const line = visibleLines[index];
+      if (line === undefined) return;
+
+      const from = Math.max(0, index - CONTEXT_LINES);
+      const to = Math.min(visibleLines.length, index + CONTEXT_LINES + 1);
+      const chunk = visibleLines.slice(from, to);
+      // Paste in chronological order: with 「最新在上」 the list itself is reversed.
+      const context = (newestFirst ? [...chunk].reverse() : chunk).join("\n");
+
+      Alert.alert(
+        t("settings.logsLineActionsTitle", { defaultValue: "日志行" }),
+        line.length > 300 ? `${line.slice(0, 300)}…` : line,
+        [
+          { text: t("common.cancel", "取消"), style: "cancel" },
+          {
+            text: t("settings.logsCopyLine", { defaultValue: "复制这一行" }),
+            onPress: () =>
+              void copyText(line, t("settings.logsLineCopied", { defaultValue: "已复制这一行" })),
+          },
+          {
+            text: t("settings.logsCopyContext", {
+              defaultValue: "复制前后各 {{count}} 行",
+              count: CONTEXT_LINES,
+            }),
+            onPress: () =>
+              void copyText(
+                context,
+                t("settings.logsContextCopied", {
+                  defaultValue: "已复制 {{count}} 行",
+                  count: chunk.length,
+                }),
+              ),
+          },
+        ],
+        { cancelable: true },
+      );
+    },
+    [copyText, newestFirst, t, visibleLines],
+  );
+
+  const renderLine = useCallback(
+    ({ item }: ListRenderItemInfo<LogRow>) => (
+      <Pressable
+        accessibilityRole="button"
+        delayLongPress={400}
+        onLongPress={() => showLineActions(item.index)}
+        style={({ pressed }) => [s.logRow, pressed && s.logRowPressed]}
+      >
+        <Text style={s.logLine}>{item.text}</Text>
+      </Pressable>
+    ),
+    [s, showLineActions],
+  );
+
+  const keyExtractor = useCallback((row: LogRow) => `line-${row.index}`, []);
 
   return (
     <SafeAreaView style={[s.safe, { backgroundColor: colors.background }]} edges={["top"]}>
@@ -147,127 +258,146 @@ export default function LogsScreen() {
             : undefined
         }
       />
-      <ScrollView contentContainerStyle={s.content}>
-        <Text style={s.desc}>
-          {t("settings.logsDesc", {
-            defaultValue:
-              "直接查看 App 日志文件原文：全部级别、全部行，不筛选也不截断。只读，不改动任何数据。",
-          })}
-        </Text>
-        {logDir ? (
-          <Text selectable style={s.dir}>
-            {logDir}
-          </Text>
-        ) : null}
-
-        <View style={s.btnRow}>
-          <TouchableOpacity
-            style={[s.primaryBtn, loading && s.btnDisabled]}
-            onPress={() => void load(selected)}
-            disabled={loading}
-            activeOpacity={0.7}
-          >
-            {loading ? (
-              <ActivityIndicator size="small" color={colors.primaryForeground} />
-            ) : (
-              <Text style={s.primaryBtnText}>
-                {t("settings.syncLogRefresh", { defaultValue: "刷新" })}
+      <FlatList
+        ref={listRef}
+        style={s.list}
+        data={rows}
+        keyExtractor={keyExtractor}
+        renderItem={renderLine}
+        contentContainerStyle={s.content}
+        // E-ink panels repaint slowly: keep the window much smaller than the RN
+        // default (21 screens) so scrolling does not queue up invisible work.
+        initialNumToRender={40}
+        maxToRenderPerBatch={40}
+        updateCellsBatchingPeriod={50}
+        windowSize={7}
+        ListHeaderComponent={
+          <View style={s.header}>
+            <Text style={s.desc}>
+              {t("settings.logsDesc", {
+                defaultValue:
+                  "直接查看 App 日志文件原文：全部级别、全部行，不筛选也不截断。只读，不改动任何数据。",
+              })}
+            </Text>
+            {logDir ? (
+              <Text selectable style={s.dir}>
+                {logDir}
               </Text>
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[s.secondaryBtn, !canCopy && s.btnDisabled]}
-            onPress={() => void copy()}
-            disabled={!canCopy}
-            activeOpacity={0.7}
-          >
-            <Text style={s.secondaryBtnText}>
-              {t("settings.syncLogCopy", { defaultValue: "复制全部" })}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[s.chip, newestFirst && s.chipActive]}
-            onPress={() => setNewestFirst((prev) => !prev)}
-            activeOpacity={0.7}
-          >
-            <Text style={[s.chipText, newestFirst && s.chipTextActive]}>
-              {t("settings.logsNewestFirst", { defaultValue: "最新在上" })}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[s.chip, onlySync && s.chipActive]}
-            onPress={() => setOnlySync((prev) => !prev)}
-            activeOpacity={0.7}
-          >
-            <Text style={[s.chipText, onlySync && s.chipTextActive]}>
-              {t("settings.logsOnlySync", { defaultValue: "只看同步相关" })}
-            </Text>
-          </TouchableOpacity>
-        </View>
+            ) : null}
 
-        {files.length > 0 ? (
-          <View style={s.fileRow}>
-            {files.map((file) => {
-              const active = file.name === selected;
-              return (
-                <TouchableOpacity
-                  key={file.name}
-                  style={[s.fileChip, active && s.fileChipActive]}
-                  onPress={() => void selectFile(file.name)}
-                  activeOpacity={0.7}
-                >
-                  <Text style={[s.fileChipText, active && s.fileChipTextActive]}>
-                    {file.name}
-                    {file.isToday ? ` · ${t("settings.logsToday", { defaultValue: "今天" })}` : ""}
+            <View style={s.btnRow}>
+              <TouchableOpacity
+                style={[s.primaryBtn, loading && s.btnDisabled]}
+                onPress={() => void load(selected)}
+                disabled={loading}
+                activeOpacity={0.7}
+              >
+                {loading ? (
+                  <ActivityIndicator size="small" color={colors.primaryForeground} />
+                ) : (
+                  <Text style={s.primaryBtnText}>
+                    {t("settings.syncLogRefresh", { defaultValue: "刷新" })}
                   </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        ) : null}
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[s.secondaryBtn, !canCopy && s.btnDisabled]}
+                onPress={() => void copy()}
+                disabled={!canCopy}
+                activeOpacity={0.7}
+              >
+                <Text style={s.secondaryBtnText}>
+                  {t("settings.syncLogCopy", { defaultValue: "复制全部" })}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[s.chip, newestFirst && s.chipActive]}
+                onPress={() => setNewestFirst((prev) => !prev)}
+                activeOpacity={0.7}
+              >
+                <Text style={[s.chipText, newestFirst && s.chipTextActive]}>
+                  {t("settings.logsNewestFirst", { defaultValue: "最新在上" })}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[s.chip, onlySync && s.chipActive]}
+                onPress={() => setOnlySync((prev) => !prev)}
+                activeOpacity={0.7}
+              >
+                <Text style={[s.chipText, onlySync && s.chipTextActive]}>
+                  {t("settings.logsOnlySync", { defaultValue: "只看同步相关" })}
+                </Text>
+              </TouchableOpacity>
+            </View>
 
-        <Text style={s.status}>
-          {error
-            ? t("settings.logsLoadFailed", { defaultValue: "读取日志失败：{{error}}", error })
-            : selected === null
-              ? t("settings.logsEmpty", { defaultValue: "日志目录里还没有日志文件" })
-              : t("settings.logsCount", {
-                  defaultValue: "{{name}} · 共 {{count}} 行 · {{size}}",
-                  name: selected,
-                  count: visibleLineCount,
+            {files.length > 0 ? (
+              <View style={s.fileRow}>
+                {files.map((file) => {
+                  const active = file.name === selected;
+                  return (
+                    <TouchableOpacity
+                      key={file.name}
+                      style={[s.fileChip, active && s.fileChipActive]}
+                      onPress={() => void selectFile(file.name)}
+                      activeOpacity={0.7}
+                    >
+                      <Text style={[s.fileChipText, active && s.fileChipTextActive]}>
+                        {file.name}
+                        {file.isToday
+                          ? ` · ${t("settings.logsToday", { defaultValue: "今天" })}`
+                          : ""}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            ) : null}
+
+            <Text style={s.status}>
+              {error
+                ? t("settings.logsLoadFailed", { defaultValue: "读取日志失败：{{error}}", error })
+                : selected === null
+                  ? t("settings.logsEmpty", { defaultValue: "日志目录里还没有日志文件" })
+                  : t("settings.logsCount", {
+                      defaultValue: "{{name}} · 共 {{count}} 行 · {{size}}",
+                      name: selected,
+                      count: visibleLineCount,
+                      size: formatBytes(byteSize),
+                    })}
+            </Text>
+
+            {byteSize > LARGE_FILE_BYTES ? (
+              <Text style={s.warn}>
+                {t("settings.logsLargeFile", {
+                  defaultValue: "文件较大（{{size}}），渲染可能变慢。",
                   size: formatBytes(byteSize),
                 })}
-        </Text>
+              </Text>
+            ) : null}
 
-        {byteSize > LARGE_FILE_BYTES ? (
-          <Text style={s.warn}>
-            {t("settings.logsLargeFile", {
-              defaultValue: "文件较大（{{size}}），渲染可能变慢。",
-              size: formatBytes(byteSize),
-            })}
-          </Text>
-        ) : null}
-
-        {/* `selectable` turns the body into native selectable text (Android:
-            setTextIsSelectable). Without it the only way out of this screen was
-            复制全部, i.e. the whole file — no way to grab the few lines a bug report
-            needs. Long-press selects a word, the handles extend the range, and the
-            system toolbar copies the selection. */}
-        {visibleText.length > 0 ? (
-          <Text selectable style={s.logText}>
-            {visibleText}
-          </Text>
-        ) : null}
-
-        {loadedAt !== null ? (
-          <Text style={s.status}>
-            {t("settings.syncLogLoadedAt", {
-              defaultValue: "读取时间：{{time}}",
-              time: new Date(loadedAt).toLocaleTimeString(),
-            })}
-          </Text>
-        ) : null}
-      </ScrollView>
+            {visibleLineCount > 0 ? (
+              <Text style={s.hint}>
+                {t("settings.logsCopyHint", {
+                  defaultValue: "长按某一行可复制这一行，或前后各 {{count}} 行",
+                  count: CONTEXT_LINES,
+                })}
+              </Text>
+            ) : null}
+          </View>
+        }
+        ListFooterComponent={
+          loadedAt !== null ? (
+            <View style={s.footer}>
+              <Text style={s.status}>
+                {t("settings.syncLogLoadedAt", {
+                  defaultValue: "读取时间：{{time}}",
+                  time: new Date(loadedAt).toLocaleTimeString(),
+                })}
+              </Text>
+            </View>
+          ) : null
+        }
+      />
     </SafeAreaView>
   );
 }
@@ -275,12 +405,17 @@ export default function LogsScreen() {
 function makeStyles(colors: ThemeColors) {
   return StyleSheet.create({
     safe: { flex: 1 },
+    list: { flex: 1 },
     content: {
       paddingHorizontal: spacing.lg,
       paddingTop: spacing.lg,
       paddingBottom: spacing.xl * 2,
-      gap: spacing.sm,
     },
+    header: {
+      gap: spacing.sm,
+      marginBottom: spacing.sm,
+    },
+    footer: { marginTop: spacing.sm },
     desc: {
       fontSize: fontSize.sm,
       color: colors.mutedForeground,
@@ -364,17 +499,25 @@ function makeStyles(colors: ThemeColors) {
       color: colors.mutedForeground,
       marginTop: spacing.xs,
     },
+    hint: {
+      fontSize: fontSize.xs,
+      color: colors.mutedForeground,
+      marginTop: spacing.xs,
+    },
     warn: {
       fontSize: fontSize.xs,
       color: colors.amber,
     },
-    logText: {
-      marginTop: spacing.xs,
-      padding: spacing.sm,
-      borderRadius: radius.md,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: colors.border,
-      backgroundColor: colors.card,
+    // One log line per row: the long press lives on the row, so the copy menu can
+    // name the exact line it will take.
+    logRow: {
+      borderRadius: radius.sm,
+      paddingVertical: 1,
+    },
+    logRowPressed: {
+      backgroundColor: colors.muted,
+    },
+    logLine: {
       color: colors.foreground,
       fontFamily: Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" }),
       fontSize: 10,
