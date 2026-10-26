@@ -317,6 +317,13 @@ App 切后台、阅读页被弹层盖住——前者正是 `AppState` 报的，�
   后者内部会回头调 `isEinkDevice()`，直接自递归。日志只读 `Build.*` 字段。
 - **改 `assets/reader/reader.template.html` 后必须跑 `build:reader`**。
   `reader.html` 是提交进仓库的构建产物，忘了这一步等于没改。
+- **模板的内联脚本构建期原本不解析，一个反引号就能让整个阅读器静默失效**。
+  `build-reader.js` 只把 foliate 打进占位符，模板自带的那段 `<script>` 是**原样拷过去**的：
+  在 `EINK_DOC_CSS` 这种模板字符串的注释里写了带反引号的词，模板字符串会提前结束，
+  整段脚本解析失败——WebView 既不报错也不回 `ready`/`openBook`，点开书只会一直停在
+  加载界面，日志里什么都没有。现在 `build:reader` 会用 `vm.Script` 校验模板与产物的
+  每个内联脚本（`reader-template-syntax.test.ts` 同样锁住），这类错误会在构建期直接失败；
+  即便如此，**模板里的注释也不要再用反引号**。
 - **`packages/foliate-js` 是桌面端与移动端共用的**。任何改动都要 `isEink` 守卫，
   否则会给桌面端引入莫名其妙的行为。
 - **新增阅读设置字段要同时改两处默认值来源**：移动端
