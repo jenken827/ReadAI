@@ -610,6 +610,25 @@
           "fail": "readany Skill 未安裝：{{path}}。"
         }
       }
-    }
+    },
+    "logsFileCount": "{{count}} 個日誌檔",
+    "logsDesc": "直接檢視 App 日誌檔原文：所有等級、所有行，不篩選也不截斷。唯讀，不會改動任何資料。",
+    "logsNewestFirst": "最新在上",
+    "logsOnlySync": "只看同步相關",
+    "logsToday": "今天",
+    "logsCount": "{{name}} · 共 {{count}} 行 · {{size}}",
+    "logsLoadFailed": "讀取日誌失敗：{{error}}",
+    "logsEmpty": "日誌目錄裡還沒有日誌檔",
+    "logsLargeFile": "檔案較大（{{size}}），繪製可能變慢。",
+    "logsCopyHint": "長按某一行可複製這一行，或前後各 {{count}} 行",
+    "logsLineActionsTitle": "日誌行",
+    "logsCopyLine": "複製這一行",
+    "logsCopyContext": "複製前後各 {{count}} 行",
+    "logsLineCopied": "已複製這一行",
+    "logsContextCopied": "已複製 {{count}} 行",
+    "syncLogRefresh": "重新整理",
+    "syncLogCopy": "複製全部",
+    "syncLogCopied": "日誌已複製，可直接貼上分享",
+    "syncLogLoadedAt": "讀取時間：{{time}}"
   }
 }

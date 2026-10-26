@@ -608,6 +608,25 @@
           "fail": "readany Skill n’est pas installé dans {{path}}."
         }
       }
-    }
+    },
+    "logsFileCount": "{{count}} fichier(s) de journal",
+    "logsDesc": "Consultez les fichiers journaux de l'app tels quels : tous les niveaux, toutes les lignes, sans filtre ni troncature. Lecture seule : rien n'est modifié.",
+    "logsNewestFirst": "Plus récents en premier",
+    "logsOnlySync": "Synchronisation uniquement",
+    "logsToday": "Aujourd'hui",
+    "logsCount": "{{name}} · {{count}} ligne(s) · {{size}}",
+    "logsLoadFailed": "Échec de la lecture des journaux : {{error}}",
+    "logsEmpty": "Aucun fichier journal dans le répertoire pour l'instant",
+    "logsLargeFile": "Fichier volumineux ({{size}}) ; l'affichage peut être lent.",
+    "logsCopyHint": "Appui long sur une ligne pour la copier, ou les {{count}} lignes autour",
+    "logsLineActionsTitle": "Ligne de journal",
+    "logsCopyLine": "Copier cette ligne",
+    "logsCopyContext": "Copier ±{{count}} lignes",
+    "logsLineCopied": "Ligne copiée",
+    "logsContextCopied": "{{count}} ligne(s) copiées",
+    "syncLogRefresh": "Actualiser",
+    "syncLogCopy": "Tout copier",
+    "syncLogCopied": "Journaux copiés : collez-les pour les partager",
+    "syncLogLoadedAt": "Lu à {{time}}"
   }
 }

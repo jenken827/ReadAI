@@ -610,6 +610,25 @@
           "fail": "ReadAI スキルは {{path}} にインストールされていません。"
         }
       }
-    }
+    },
+    "logsFileCount": "ログファイル {{count}} 件",
+    "logsDesc": "アプリのログファイルを原文のまま表示します。すべてのレベル・すべての行を、絞り込みも切り詰めもせずに表示します。読み取り専用で、データは一切変更しません。",
+    "logsNewestFirst": "新しい順",
+    "logsOnlySync": "同期関連のみ",
+    "logsToday": "今日",
+    "logsCount": "{{name}} · 全 {{count}} 行 · {{size}}",
+    "logsLoadFailed": "ログの読み込みに失敗しました：{{error}}",
+    "logsEmpty": "ログディレクトリにはまだログファイルがありません",
+    "logsLargeFile": "ファイルが大きいため（{{size}}）、表示が遅くなることがあります。",
+    "logsCopyHint": "行を長押しすると、その行または前後 {{count}} 行をコピーできます",
+    "logsLineActionsTitle": "ログの行",
+    "logsCopyLine": "この行をコピー",
+    "logsCopyContext": "前後 {{count}} 行をコピー",
+    "logsLineCopied": "この行をコピーしました",
+    "logsContextCopied": "{{count}} 行をコピーしました",
+    "syncLogRefresh": "更新",
+    "syncLogCopy": "すべてコピー",
+    "syncLogCopied": "ログをコピーしました。そのまま貼り付けて共有できます",
+    "syncLogLoadedAt": "読み込み時刻：{{time}}"
   }
 }

@@ -610,6 +610,25 @@
           "fail": "ReadAI 스킬이 {{path}}에 설치되어 있지 않아요."
         }
       }
-    }
+    },
+    "logsFileCount": "로그 파일 {{count}}개",
+    "logsDesc": "앱 로그 파일 원문을 그대로 봅니다. 모든 레벨, 모든 줄을 거르거나 잘라내지 않고 표시합니다. 읽기 전용이며 데이터를 변경하지 않습니다.",
+    "logsNewestFirst": "최신순",
+    "logsOnlySync": "동기화 관련만",
+    "logsToday": "오늘",
+    "logsCount": "{{name}} · {{count}}줄 · {{size}}",
+    "logsLoadFailed": "로그를 읽지 못했습니다: {{error}}",
+    "logsEmpty": "로그 디렉터리에 아직 로그 파일이 없습니다",
+    "logsLargeFile": "파일이 큽니다({{size}}). 표시가 느려질 수 있습니다.",
+    "logsCopyHint": "줄을 길게 누르면 그 줄 또는 앞뒤 {{count}}줄을 복사할 수 있습니다",
+    "logsLineActionsTitle": "로그 줄",
+    "logsCopyLine": "이 줄 복사",
+    "logsCopyContext": "앞뒤 {{count}}줄 복사",
+    "logsLineCopied": "이 줄을 복사했습니다",
+    "logsContextCopied": "{{count}}줄을 복사했습니다",
+    "syncLogRefresh": "새로 고침",
+    "syncLogCopy": "전체 복사",
+    "syncLogCopied": "로그를 복사했습니다. 바로 붙여넣어 공유할 수 있습니다",
+    "syncLogLoadedAt": "읽은 시각: {{time}}"
   }
 }

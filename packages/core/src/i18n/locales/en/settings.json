@@ -610,6 +610,25 @@
           "fail": "readany Skill is not installed at {{path}}."
         }
       }
-    }
+    },
+    "logsFileCount": "{{count}} log file(s)",
+    "logsDesc": "View the app log files verbatim: every level, every line, no filtering and no truncation. Read-only — nothing is modified.",
+    "logsNewestFirst": "Newest first",
+    "logsOnlySync": "Sync only",
+    "logsToday": "Today",
+    "logsCount": "{{name}} · {{count}} line(s) · {{size}}",
+    "logsLoadFailed": "Failed to read logs: {{error}}",
+    "logsEmpty": "No log files in the log directory yet",
+    "logsLargeFile": "Large file ({{size}}); rendering may be slow.",
+    "logsCopyHint": "Long-press a line to copy it, or the {{count}} lines around it",
+    "logsLineActionsTitle": "Log line",
+    "logsCopyLine": "Copy this line",
+    "logsCopyContext": "Copy ±{{count}} lines",
+    "logsLineCopied": "Line copied",
+    "logsContextCopied": "{{count}} line(s) copied",
+    "syncLogRefresh": "Refresh",
+    "syncLogCopy": "Copy all",
+    "syncLogCopied": "Logs copied — paste to share",
+    "syncLogLoadedAt": "Read at {{time}}"
   }
 }

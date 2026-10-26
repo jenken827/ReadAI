@@ -608,6 +608,25 @@
           "fail": "readany Skill no está instalada en {{path}}."
         }
       }
-    }
+    },
+    "logsFileCount": "{{count}} archivo(s) de registro",
+    "logsDesc": "Consulta los archivos de registro de la app tal cual: todos los niveles y todas las líneas, sin filtros ni recortes. Solo lectura: no se modifica nada.",
+    "logsNewestFirst": "Más recientes primero",
+    "logsOnlySync": "Solo sincronización",
+    "logsToday": "Hoy",
+    "logsCount": "{{name}} · {{count}} línea(s) · {{size}}",
+    "logsLoadFailed": "No se pudieron leer los registros: {{error}}",
+    "logsEmpty": "Todavía no hay archivos de registro en el directorio",
+    "logsLargeFile": "Archivo grande ({{size}}); la representación puede ir lenta.",
+    "logsCopyHint": "Mantén pulsada una línea para copiarla, o las {{count}} líneas de alrededor",
+    "logsLineActionsTitle": "Línea de registro",
+    "logsCopyLine": "Copiar esta línea",
+    "logsCopyContext": "Copiar ±{{count}} líneas",
+    "logsLineCopied": "Línea copiada",
+    "logsContextCopied": "{{count}} línea(s) copiadas",
+    "syncLogRefresh": "Actualizar",
+    "syncLogCopy": "Copiar todo",
+    "syncLogCopied": "Registros copiados: pégalos para compartir",
+    "syncLogLoadedAt": "Leído a las {{time}}"
   }
 }

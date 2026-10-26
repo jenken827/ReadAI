@@ -610,6 +610,25 @@
           "fail": "readany Skill 未安装：{{path}}。"
         }
       }
-    }
+    },
+    "logsFileCount": "{{count}} 个日志文件",
+    "logsDesc": "直接查看 App 日志文件原文：全部级别、全部行，不筛选也不截断。只读，不改动任何数据。",
+    "logsNewestFirst": "最新在上",
+    "logsOnlySync": "只看同步相关",
+    "logsToday": "今天",
+    "logsCount": "{{name}} · 共 {{count}} 行 · {{size}}",
+    "logsLoadFailed": "读取日志失败：{{error}}",
+    "logsEmpty": "日志目录里还没有日志文件",
+    "logsLargeFile": "文件较大（{{size}}），渲染可能变慢。",
+    "logsCopyHint": "长按某一行可复制这一行，或前后各 {{count}} 行",
+    "logsLineActionsTitle": "日志行",
+    "logsCopyLine": "复制这一行",
+    "logsCopyContext": "复制前后各 {{count}} 行",
+    "logsLineCopied": "已复制这一行",
+    "logsContextCopied": "已复制 {{count}} 行",
+    "syncLogRefresh": "刷新",
+    "syncLogCopy": "复制全部",
+    "syncLogCopied": "日志已复制，可直接粘贴分享",
+    "syncLogLoadedAt": "读取时间：{{time}}"
   }
 }
