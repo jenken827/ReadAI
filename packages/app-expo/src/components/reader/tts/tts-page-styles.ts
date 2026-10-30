@@ -32,6 +32,19 @@ export const makeStyles = (colors: ThemeColors) =>
       borderRadius: 999,
       backgroundColor: withOpacity(colors.primary, 0.1),
     },
+    errorBanner: {
+      marginHorizontal: 16,
+      marginTop: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 12,
+      backgroundColor: withOpacity(colors.destructive, 0.1),
+    },
+    errorBannerTxt: {
+      fontSize: 12,
+      lineHeight: 17,
+      color: colors.destructive,
+    },
     statusTxt: {
       fontSize: 11,
       fontWeight: fontWeight.semibold,

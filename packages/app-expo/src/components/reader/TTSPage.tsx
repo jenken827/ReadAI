@@ -1,3 +1,4 @@
+import { TTSSleepTimerSheet } from "@/components/tts/TTSSleepTimerSheet";
 import {
   ChevronDownIcon,
   ClockIcon,
@@ -12,11 +13,12 @@ import {
   SquareIcon,
 } from "@/components/ui/Icon";
 import { useEinkModalAnimation } from "@/hooks/use-eink";
-import { useColors, radius } from "@/styles/theme";
+import { useTTSStore } from "@/stores";
+import { radius, useColors } from "@/styles/theme";
 import {
-  buildNarrationPreview,
   type TTSConfig,
   type TTSPlayState,
+  buildNarrationPreview,
   getTTSVoiceLabel,
 } from "@readai/core/tts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -33,10 +35,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BookCoverImage } from "./tts/BookCoverImage";
-import { makeStyles, SH } from "./tts/tts-page-styles";
 import { VoicePickerModal } from "./tts/VoicePickerModal";
-import { TTSSleepTimerSheet } from "@/components/tts/TTSSleepTimerSheet";
-import { useTTSStore } from "@/stores";
+import { SH, makeStyles } from "./tts/tts-page-styles";
 
 // ── Local constants ───────────────────────────────────────────────────────────
 const THUMB_W = 48;
@@ -136,6 +136,7 @@ export function TTSPage({
   const [voicePickerVisible, setVoicePickerVisible] = useState(false);
   const [timerSheetVisible, setTimerSheetVisible] = useState(false);
   const sleepTimerEndsAt = useTTSStore((s) => s.sleepTimerEndsAt);
+  const errorMessage = useTTSStore((s) => s.errorMessage);
   const [now, setNow] = useState(Date.now());
   const lyricScrollRef = useRef<ScrollView>(null);
   const lyricLayoutRef = useRef(new Map<string, { y: number; height: number }>());
@@ -849,6 +850,13 @@ export function TTSPage({
     >
       <View style={s.screen}>
         {topBarJSX}
+        {errorMessage ? (
+          <View style={s.errorBanner}>
+            <Text style={s.errorBannerTxt} numberOfLines={3}>
+              {errorMessage}
+            </Text>
+          </View>
+        ) : null}
         <View style={s.content}>
           <View style={s.lyricHeaderRow}>
             <View style={s.thumbShadowWrap}>

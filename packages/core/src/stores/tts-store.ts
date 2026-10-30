@@ -167,7 +167,8 @@ function syncProfileUpdatesFromLegacyFields(
   } else if (targetProvider === "openai-compatible") {
     if (updates.openaiTtsBaseUrl !== undefined) profileUpdates.baseUrl = updates.openaiTtsBaseUrl;
     if (updates.openaiTtsApiKey !== undefined) profileUpdates.apiKey = updates.openaiTtsApiKey;
-    if (updates.openaiTtsEndpoint !== undefined) profileUpdates.endpoint = updates.openaiTtsEndpoint;
+    if (updates.openaiTtsEndpoint !== undefined)
+      profileUpdates.endpoint = updates.openaiTtsEndpoint;
     if (updates.openaiTtsModel !== undefined) profileUpdates.model = updates.openaiTtsModel;
     if (updates.openaiTtsVoice !== undefined) profileUpdates.voice = updates.openaiTtsVoice;
     if (updates.openaiTtsFormat !== undefined) profileUpdates.format = updates.openaiTtsFormat;
@@ -230,6 +231,58 @@ function getPlayerForConfig(config: TTSConfig): ITTSPlayer {
   return getSystemTTS();
 }
 
+/** 引擎迟迟不出第一段音频时的兜底时间：超时后报错，Edge 还会自动降级到系统朗读。 */
+const TTS_LOAD_TIMEOUT_MS = 30_000;
+let _loadWatchdog: ReturnType<typeof setTimeout> | null = null;
+/** 已在当前会话里试过 Edge → 系统朗读的降级，避免两个引擎来回重试。 */
+let _fallbackAttemptedGeneration = -1;
+
+function clearLoadWatchdog(): void {
+  if (_loadWatchdog) {
+    clearTimeout(_loadWatchdog);
+    _loadWatchdog = null;
+  }
+}
+
+function armLoadWatchdog(
+  gen: number,
+  config: TTSConfig,
+  set: (partial: Partial<TTSState>) => void,
+  get: () => TTSState,
+): void {
+  clearLoadWatchdog();
+  _loadWatchdog = setTimeout(() => {
+    _loadWatchdog = null;
+    if (gen !== _sessionGeneration) return;
+    if (get().playState !== "loading") return;
+
+    const reason = config.engine === "edge" ? "Edge 朗读服务无响应" : "朗读准备超时";
+    try {
+      _activeTTS?.stop();
+    } catch {
+      // 停不掉也不影响后面换引擎
+    }
+    _activeTTS = null;
+
+    // Edge 走微软的 WebSocket 服务，网络不通时第一段音频永远到不了；
+    // 自动换成本机系统朗读，至少让用户能听，并说明原因。
+    if (config.engine === "edge" && _fallbackAttemptedGeneration !== gen) {
+      _fallbackAttemptedGeneration = gen;
+      _sessionGeneration += 1;
+      const fallbackConfig: TTSConfig = { ...config, engine: "system" };
+      set({
+        config: fallbackConfig,
+        playState: "loading",
+        errorMessage: `${reason}，已改用系统朗读`,
+      });
+      startPlayback(_sessionSegments, fallbackConfig, 0, set, get);
+      return;
+    }
+
+    set({ playState: "stopped", errorMessage: reason });
+  }, TTS_LOAD_TIMEOUT_MS);
+}
+
 function startPlayback(
   segments: string[],
   config: TTSConfig,
@@ -244,11 +297,19 @@ function startPlayback(
 
   player.onStateChange = (playState) => {
     if (gen !== _sessionGeneration) return;
+    clearLoadWatchdog();
     if (isStarting && playState === "stopped") return;
     if (playState === "stopped") {
       _activeTTS = null;
     }
     set({ playState });
+  };
+
+  player.onError = (error) => {
+    if (gen !== _sessionGeneration) return;
+    clearLoadWatchdog();
+    _activeTTS = null;
+    set({ playState: "stopped", errorMessage: error.message || "朗读失败" });
   };
 
   player.onChunkChange = (chunkIndex, total) => {
@@ -286,6 +347,7 @@ function startPlayback(
     return;
   }
   isStarting = false;
+  armLoadWatchdog(gen, config, set, get);
   void Promise.resolve(playback).catch((error) => {
     if (gen !== _sessionGeneration) return;
     console.error("[TTS] play failed:", error);
@@ -315,6 +377,8 @@ export interface TTSState {
   currentBookId: string;
   /** Current reading CFI for jump-back from floating mini-player */
   currentLocationCfi: string;
+  /** 最近一次朗读失败的原因（null 表示没有错误）；下一次播放时清空 */
+  errorMessage: string | null;
   /** Absolute timestamp when playback should stop automatically */
   sleepTimerEndsAt: number | null;
   /** Original timer length selected by the user, in minutes */
@@ -343,6 +407,7 @@ export const useTTSStore = create<TTSState>()(
     "tts",
     (set, get) => ({
       playState: "stopped",
+      errorMessage: null,
       currentText: "",
       config: DEFAULT_TTS_CONFIG,
       onEnd: null,
@@ -369,9 +434,12 @@ export const useTTSStore = create<TTSState>()(
         _sessionSegments = sessionSegments;
         _sessionCurrentIndex = 0;
         _sessionGeneration += 1;
+        _fallbackAttemptedGeneration = -1;
+        clearLoadWatchdog();
         detachAndStopAllPlayers();
         set({
           playState: "loading",
+          errorMessage: null,
           currentText: sessionSegments.join(" "),
           currentChunkIndex: 0,
           totalChunks: sessionSegments.length,
@@ -434,6 +502,7 @@ export const useTTSStore = create<TTSState>()(
 
       stop: () => {
         clearSleepTimerHandle();
+        clearLoadWatchdog();
         clearRespeakTimer();
         _sessionGeneration += 1;
         detachAndStopAllPlayers();
@@ -561,6 +630,7 @@ export const useTTSStore = create<TTSState>()(
     }),
     {
       playState: "stopped" as const,
+      errorMessage: null as string | null,
       currentText: "",
       currentChunkIndex: 0,
       totalChunks: 0,
