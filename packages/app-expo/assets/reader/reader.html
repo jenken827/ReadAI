@@ -2939,6 +2939,11 @@ ${EINK_DOC_CSS}
       let selTimer = null;
       let iosHackPending = false;
       let selectionClearTimer = null;
+      // 拖动选词的过程中 selectionchange 会连续触发，此时选区只是中间态：
+      // 先记下来，等手/鼠标松开（pointerup / touchend）后再读最终选区。
+      let gestureActive = false;
+      let pendingEmit = false;
+      let stalledEmitTimer = null;
       const isIOSLike = (() => {
         try {
           return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -2998,11 +3003,60 @@ ${EINK_DOC_CSS}
             return;
           }
           if (!sel.rangeCount) return;
-          const range = sel.getRangeAt(0);
           markSelectionInteraction(true);
-          emitSelection(doc, sel, range);
+          if (gestureActive) {
+            pendingEmit = true;
+            // 兜底：在 iframe 外松手时收不到 pointerup/touchend，别让卡片一直不出来。
+            if (stalledEmitTimer) clearTimeout(stalledEmitTimer);
+            stalledEmitTimer = setTimeout(() => {
+              stalledEmitTimer = null;
+              if (!pendingEmit) return;
+              pendingEmit = false;
+              gestureActive = false;
+              const stalled = doc.getSelection();
+              if (!stalled || stalled.isCollapsed || !stalled.toString().trim()) return;
+              if (!stalled.rangeCount) return;
+              emitSelection(doc, stalled, stalled.getRangeAt(0));
+            }, 1500);
+            return;
+          }
+          emitSelection(doc, sel, sel.getRangeAt(0));
         }, 300);
       });
+
+      function finishSelectionGesture(targetDoc) {
+        gestureActive = false;
+        if (stalledEmitTimer) {
+          clearTimeout(stalledEmitTimer);
+          stalledEmitTimer = null;
+        }
+        if (!pendingEmit) return;
+        pendingEmit = false;
+        // 松手后浏览器还会补一次 selectionchange，等它落定再读选区。
+        setTimeout(() => {
+          if (gestureActive || iosHackPending) return;
+          const sel = targetDoc.getSelection();
+          if (!sel || sel.isCollapsed || !sel.toString().trim() || !sel.rangeCount) return;
+          markSelectionInteraction(true);
+          emitSelection(targetDoc, sel, sel.getRangeAt(0));
+        }, 60);
+      }
+
+      doc.addEventListener('pointerdown', () => {
+        gestureActive = true;
+      }, { passive: true });
+
+      doc.addEventListener('pointerup', () => finishSelectionGesture(doc), { passive: true });
+
+      doc.addEventListener('pointercancel', () => finishSelectionGesture(doc), { passive: true });
+
+      doc.addEventListener('touchstart', () => {
+        gestureActive = true;
+      }, { passive: true });
+
+      doc.addEventListener('touchend', () => finishSelectionGesture(doc), { passive: true });
+
+      doc.addEventListener('touchcancel', () => finishSelectionGesture(doc), { passive: true });
 
       doc.addEventListener('selectstart', () => {
         markSelectionInteraction(true);
