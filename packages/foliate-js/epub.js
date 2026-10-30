@@ -1,4 +1,5 @@
 import * as CFI from "./epubcfi.js";
+import { sanitizeContent } from "./sanitize.js";
 
 const NS = {
   CONTAINER: "urn:oasis:names:tc:opendocument:xmlns:container",
@@ -1155,7 +1156,9 @@ class Loader {
           }
         }
       }
-      // TODO: replace inline scripts? probably not worth the trouble
+      // book content is untrusted: strip script elements / event handlers
+      // before the section is handed to the reader iframe
+      sanitizeContent(doc);
       const result = new XMLSerializer().serializeToString(doc);
       return this.createURL(href, result, item.mediaType, parent);
     }
@@ -1367,7 +1370,9 @@ ${doc.querySelector("parsererror").innerText}`);
   }
   async loadDocument(item) {
     const str = await this.loadText(item.href);
-    return this.parser.parseFromString(str, item.mediaType);
+    const doc = this.parser.parseFromString(str, item.mediaType);
+    // same invariant as the blob path: no active content in book documents
+    return sanitizeContent(doc);
   }
   getMediaOverlay() {
     return new MediaOverlay(this, this.#loadXML.bind(this));

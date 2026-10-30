@@ -1,3 +1,5 @@
+import { sanitizeContent } from "./sanitize.js";
+
 const normalizeWhitespace = (str) =>
   str
     ? str
@@ -301,6 +303,8 @@ export const makeFB2 = async (blob) => {
   // get convert each body
   const bodyData = Array.from(doc.querySelectorAll("body"), (body) => {
     const converted = converter.convert(body, { body: ["body", BODY] });
+    // FB2 bodies can carry URLs that execute; clean them before serializing
+    sanitizeContent(converted);
     return [
       Array.from(converted.children, (el) => {
         // get list of IDs in the section
