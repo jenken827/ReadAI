@@ -56,6 +56,28 @@ describe("pinyinFromDicts", () => {
     expect(pinyinFromDicts("银行", wordDict, charDict)).toBe("yín háng");
   });
 
+  it("prefers the character table reading for polyphones", () => {
+    const polyphoneWordDict = {
+      霰: ["xiàn", 1e-6] as [string, number],
+      弹: ["tán", 1e-5] as [string, number],
+      枪: ["qiāng", 1e-5] as [string, number],
+    };
+    const polyphoneCharDict = { 弹: "dàn", 枪: "qiāng" };
+    expect(pinyinFromDicts("霰弹枪", polyphoneWordDict, polyphoneCharDict)).toBe(
+      "xiàn dàn qiāng",
+    );
+  });
+
+  it("uses the longest phrase match before falling back to single characters", () => {
+    const phraseDict = {
+      智能: ["zhì néng", 1e-6] as [string, number],
+      手机: ["shǒu jī", 1e-6] as [string, number],
+      手: ["shǒu", 1e-5] as [string, number],
+      机: ["jī", 1e-5] as [string, number],
+    };
+    expect(pinyinFromDicts("智能手机", phraseDict, null)).toBe("zhì néng shǒu jī");
+  });
+
   it("falls back to per-character readings", () => {
     expect(pinyinFromDicts("银霰", wordDict, charDict)).toBe("yín xiàn");
   });

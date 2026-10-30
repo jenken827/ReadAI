@@ -93,6 +93,7 @@
       "noResult": "Aucune entrée pour ce mot",
       "installPack": "Dictionnaire hors ligne non téléchargé et définition IA indisponible",
       "pinyinMissing": "Données pinyin non téléchargées (Réglages → Dictionnaire)",
+      "pinyinUnavailable": "Aucun pinyin trouvé pour ce mot",
       "addVocab": "Ajouter au carnet",
       "vocabAdded": "Ajouté",
       "sentenceTranslate": "Traduire le passage"

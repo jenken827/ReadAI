@@ -51,11 +51,7 @@ export function syllableToToneMark(syllable: string): string {
 
 /** 整串数字调拼音 → 带调拼音，音节之间用空格分隔。 */
 export function pinyinToToneMarks(pinyin: string): string {
-  return pinyin
-    .split(/\s+/)
-    .filter(Boolean)
-    .map(syllableToToneMark)
-    .join(" ");
+  return pinyin.split(/\s+/).filter(Boolean).map(syllableToToneMark).join(" ");
 }
 
 /** 多读音去重合并：`["hao3","hao4"]` → `hǎo；hào`。 */
@@ -82,10 +78,14 @@ function firstReading(value: [string, number] | string | undefined): string | un
   return typeof reading === "string" && reading.trim() ? reading.trim() : undefined;
 }
 
+/** 词表里最长的词组长度，避免为了一个长句反复切片。 */
+const MAX_PHRASE_LENGTH = 8;
+
 /**
  * 用注音词典给词条拼拼音。
  *
- * 词表优先（`银行 → yín háng`，天然处理多音字），整词没有就逐字回退。
+ * 词表优先（`银行 → yín háng`，天然处理多音字），整词没有就做**最长匹配**切片
+ * （`智能手机` → `智能` + `手机`），最后才逐字回退。
  * 有任何一个字查不到就返回 `undefined`，宁可没有也不要半截拼音。
  */
 export function pinyinFromDicts(
@@ -98,11 +98,38 @@ export function pinyinFromDicts(
   if (whole) return whole;
 
   const parts: string[] = [];
-  for (const char of term) {
-    if (/\s/.test(char)) continue;
-    const reading = firstReading(wordDict?.[char]) ?? charDict?.[char]?.trim();
+  let index = 0;
+
+  while (index < term.length) {
+    const char = term[index];
+    if (/\s/.test(char)) {
+      index += 1;
+      continue;
+    }
+
+    let reading: string | undefined;
+    let width = 1;
+
+    // 先找这个词开头的词组（越长越准），找不到再退回单字。
+    for (let length = Math.min(MAX_PHRASE_LENGTH, term.length - index); length >= 2; length -= 1) {
+      const phrase = firstReading(wordDict?.[term.slice(index, index + length)]);
+      if (phrase) {
+        reading = phrase;
+        width = length;
+        break;
+      }
+    }
+
+    if (!reading) {
+      // 字表（pinyin-data）的首读音更贴近现代常用读法；词表的单字条目是词频统计，
+      // 在多音字上会给出偏别的义项的读音（`弹` → tán，而「霰弹枪」要 dàn）。
+      reading = charDict?.[char]?.trim() ?? firstReading(wordDict?.[char]);
+    }
     if (!reading) return undefined;
+
     parts.push(reading);
+    index += width;
   }
+
   return parts.length ? parts.join(" ") : undefined;
 }

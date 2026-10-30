@@ -46,6 +46,17 @@ const PINYIN_PRIORITY: Record<NonNullable<DictEntry["pinyinOrigin"]>, number> = 
   ai: 2,
 };
 
+/**
+ * 只认词条完全一致的结果。
+ *
+ * 离线包对查不到的词会退回首字（`霰弹枪` → `霰`），那条拼音只能标注「霰」，
+ * 不能拿来给整个词条注音，否则卡片上只有第一个字有拼音。
+ */
+export function pickPinyinForTerm(entries: readonly DictEntry[], term: string): DictEntry | null {
+  if (!term) return null;
+  return pickPinyin(entries.filter((entry) => entry.term === term));
+}
+
 /** 多来源里挑一个拼音：本地注音 > 离线包 > AI。 */
 export function pickPinyin(entries: readonly DictEntry[]): DictEntry | null {
   let best: DictEntry | null = null;

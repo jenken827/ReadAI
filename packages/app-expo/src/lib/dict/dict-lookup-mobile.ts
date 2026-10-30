@@ -82,6 +82,17 @@ export async function localPinyinFor(term: string): Promise<string | undefined> 
   return pinyinFromDicts(term, wordDict, charDict);
 }
 
+/**
+ * 注音数据是否已完整下载（用来区分「没数据」和「数据里没这个词」）。
+ *
+ * 词库先下、字库后台补：只有词库时，词表里没有的字拼不出读音，
+ * 这时提示「拼音数据未下载」比「没有这个词」更接近事实。
+ */
+export async function hasLocalPinyinData(): Promise<boolean> {
+  const { wordDict, charDict } = await loadPinyinDicts();
+  return !!(wordDict && charDict);
+}
+
 /** 中文词条：整词优先，没有再退回首字（并顺带给出同首字的词，供「相关词」用）。 */
 async function offlineChineseEntries(query: DictQuery): Promise<DictEntry[]> {
   for (const term of offlineTermCandidates(query.term, query.kind)) {

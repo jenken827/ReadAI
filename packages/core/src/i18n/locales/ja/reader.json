@@ -93,6 +93,7 @@
       "noResult": "この語は見つかりませんでした",
       "installPack": "オフライン辞書が未ダウンロードで、AI の語義も使えません",
       "pinyinMissing": "ピンインのデータが未ダウンロードです（設定 → 辞書）",
+      "pinyinUnavailable": "この語のピンインは見つかりませんでした",
       "addVocab": "単語帳に追加",
       "vocabAdded": "追加しました",
       "sentenceTranslate": "段落を翻訳"

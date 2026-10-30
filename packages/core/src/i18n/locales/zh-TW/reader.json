@@ -93,6 +93,7 @@
       "noResult": "查不到這個詞",
       "installPack": "尚未下載離線詞典，AI 釋義也不可用",
       "pinyinMissing": "拼音資料未下載，可在設定 → 詞典裡下載",
+      "pinyinUnavailable": "沒有查到這個詞的拼音",
       "addVocab": "加入生詞本",
       "vocabAdded": "已加入生詞本",
       "sentenceTranslate": "整段翻譯"

@@ -1,3 +1,9 @@
+import {
+  hasLocalPinyinData,
+  localPinyinFor,
+  relatedTermsFor,
+  runDictLookup,
+} from "@/lib/dict/dict-lookup-mobile";
 /**
  * 词卡的数据钩子。
  *
@@ -11,10 +17,10 @@ import {
   type DictQuery,
   buildDictQuery,
   normalizeSelection,
+  pickPinyinForTerm,
 } from "@readai/core/dict";
 import { useDictStore } from "@readai/core/stores/dict-store";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { localPinyinFor, relatedTermsFor, runDictLookup } from "@/lib/dict/dict-lookup-mobile";
 
 export interface DictSelectionInput {
   text: string;
@@ -32,6 +38,8 @@ export interface DictLookupView {
   /** `idle` = 没发出请求，`loading` = AI 正在查。 */
   aiStatus: DictAIStatus | "loading";
   aiError?: string;
+  /** 拼音缺的原因：注音数据没下载 / 数据里没这个词。 */
+  pinyinMissing?: "data" | "term";
   /** 同首字的相关词，点一下可以接着查。 */
   related: string[];
   retry: () => void;
@@ -49,16 +57,19 @@ function applyOutcome(
   previous: Omit<DictLookupView, "retry">,
   outcome: DictLookupOutcome,
 ): Omit<DictLookupView, "retry"> {
-  const offlineEntries = outcome.entries.filter((entry) => entry.source === "offline");
-  const aiEntries = outcome.entries.filter((entry) => entry.source === "ai");
-  const pinyinEntry =
-    offlineEntries.find((entry) => entry.pinyin) ?? aiEntries.find((entry) => entry.pinyin);
+  // 本地注音词典给的是整词读音，优先级最高，别被离线包的首字回退覆盖。
+  const localLocked = previous.pinyinOrigin === "local" && !!previous.pinyin;
+  const pinyinEntry = localLocked
+    ? null
+    : pickPinyinForTerm(outcome.entries, previous.query?.term ?? "");
 
   return {
     ...previous,
     entries: outcome.entries,
-    pinyin: pinyinEntry?.pinyin ?? previous.pinyin,
-    pinyinOrigin: pinyinEntry?.pinyinOrigin ?? previous.pinyinOrigin,
+    pinyin: localLocked ? previous.pinyin : (pinyinEntry?.pinyin ?? previous.pinyin),
+    pinyinOrigin: localLocked
+      ? previous.pinyinOrigin
+      : (pinyinEntry?.pinyinOrigin ?? previous.pinyinOrigin),
     aiStatus: outcome.aiStatus,
     aiError: outcome.aiError,
   };
@@ -108,19 +119,32 @@ export function useDictLookup(
 
     void (async () => {
       // 本地注音是同步可得的，先让拼音出来，别等 SQLite。
-      const localPinyin = query.kind === "zh" ? await localPinyinFor(normalizeSelection(query.term)) : undefined;
+      const localPinyin =
+        query.kind === "zh" ? await localPinyinFor(normalizeSelection(query.term)) : undefined;
       if (stillCurrent() && localPinyin) {
         setState((previous) => ({
           ...previous,
           pinyin: previous.pinyin ?? localPinyin,
           pinyinOrigin: previous.pinyinOrigin ?? "local",
+          pinyinMissing: undefined,
         }));
+      } else if (stillCurrent() && query.kind === "zh") {
+        const hasData = await hasLocalPinyinData();
+        if (stillCurrent()) {
+          setState((previous) => ({
+            ...previous,
+            pinyinMissing: hasData ? "term" : "data",
+          }));
+        }
       }
 
       try {
         const outcome = await runDictLookup(query, (partial) => {
           if (!stillCurrent()) return;
-          setState((previous) => ({ ...applyOutcome(previous, partial), loading: !partial.offlineDone }));
+          setState((previous) => ({
+            ...applyOutcome(previous, partial),
+            loading: !partial.offlineDone,
+          }));
         });
         if (!stillCurrent()) return;
 

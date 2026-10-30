@@ -8,7 +8,7 @@ import {
   responseToText,
   toDictEntry,
 } from "../ai-dict";
-import { dictCacheKey, lookupDict, pickPinyin } from "../lookup";
+import { dictCacheKey, lookupDict, pickPinyin, pickPinyinForTerm } from "../lookup";
 import {
   normalizeReverseWord,
   offlineTermCandidates,
@@ -86,6 +86,31 @@ describe("AI response parsing", () => {
     expect(toDictEntry("霰", { defs: [], en: [] })).toBeNull();
   });
 
+  it("drops an example that just copies the whole context", () => {
+    const context = "冰霰如同白色的米粒，落在瓦上簌簌作响，屋外一片灰白，远近的树都裹着薄冰。";
+    const entry = toDictEntry("霰", { defs: ["小冰粒"], example: { text: context } }, context);
+    expect(entry?.example).toBeUndefined();
+  });
+
+  it("keeps a short example that really appears in the context", () => {
+    const context = "冰霰如同白色的米粒，落在瓦上簌簌作响。";
+    const entry = toDictEntry(
+      "霰",
+      { defs: ["小冰粒"], example: { text: "冰霰如同白色的米粒", source: "上下文" } },
+      context,
+    );
+    expect(entry?.example).toMatchObject({ text: "冰霰如同白色的米粒", source: "上下文" });
+  });
+
+  it("drops an invented example when the context is available", () => {
+    const entry = toDictEntry(
+      "霰",
+      { defs: ["小冰粒"], example: { text: "天上下起了霰。" } },
+      "冰霰如同白色的米粒。",
+    );
+    expect(entry?.example).toBeUndefined();
+  });
+
   it("reads both string and block-array message contents", () => {
     expect(responseToText({ content: "abc" })).toBe("abc");
     expect(responseToText({ content: [{ text: "a" }, { text: "b" }] })).toBe("ab");
@@ -158,6 +183,35 @@ describe("lookupWithAI", () => {
     await expect(
       lookupWithAI(query, { invoke: async () => ({ content: "no json here" }) }),
     ).rejects.toThrow(/不是可用的词条/);
+  });
+});
+
+describe("pickPinyinForTerm", () => {
+  it("ignores the first-character fallback entry", () => {
+    const fallback: DictEntry = {
+      term: "霰",
+      source: "offline",
+      pinyin: "xiàn",
+      pinyinOrigin: "offline",
+      en: ["graupel"],
+    };
+    expect(pickPinyinForTerm([fallback], "霰弹枪")).toBeNull();
+  });
+
+  it("uses the entry that matches the whole term", () => {
+    const fallback: DictEntry = {
+      term: "霰",
+      source: "offline",
+      pinyin: "xiàn",
+      pinyinOrigin: "offline",
+    };
+    const exact: DictEntry = {
+      term: "霰弹枪",
+      source: "ai",
+      pinyin: "xiàn dàn qiāng",
+      pinyinOrigin: "ai",
+    };
+    expect(pickPinyinForTerm([fallback, exact], "霰弹枪")?.pinyin).toBe("xiàn dàn qiāng");
   });
 });
 

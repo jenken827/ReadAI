@@ -233,7 +233,10 @@ export function DictionaryCard({
                   {entry.pinyin ? <Text style={s.entryPinyin}>　{entry.pinyin}</Text> : null}
                 </Text>
               ) : (
-                <Text style={s.entryLine}>{entry.en?.join("；")}</Text>
+                <Text style={s.entryLine}>
+                  {entry.term !== term ? `${entry.term}：` : ""}
+                  {entry.en?.join("；")}
+                </Text>
               )}
             </View>
           ))}
@@ -254,7 +257,7 @@ export function DictionaryCard({
                 </Text>
               ))}
               {aiEntry.example ? (
-                <Text style={s.exampleLine}>
+                <Text style={s.exampleLine} numberOfLines={2}>
                   {t("reader.dict.example", "例")} {aiEntry.example.text}
                   {aiEntry.example.source ? `（${aiEntry.example.source}）` : ""}
                 </Text>
@@ -292,7 +295,9 @@ export function DictionaryCard({
 
           {lookup.query?.kind === "zh" && !lookup.pinyin && !lookup.loading ? (
             <Text style={s.hint}>
-              {t("reader.dict.pinyinMissing", "拼音数据未下载，可在设置 → 词典里下载")}
+              {lookup.pinyinMissing === "term"
+                ? t("reader.dict.pinyinUnavailable", "没有查到这个词的拼音")
+                : t("reader.dict.pinyinMissing", "拼音数据未下载，可在设置 → 词典里下载")}
             </Text>
           ) : null}
 

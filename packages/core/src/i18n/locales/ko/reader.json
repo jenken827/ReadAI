@@ -93,6 +93,7 @@
       "noResult": "이 단어를 찾지 못했습니다",
       "installPack": "오프라인 사전이 없고 AI 뜻풀이도 사용할 수 없습니다",
       "pinyinMissing": "병음 데이터가 없습니다(설정 → 사전)",
+      "pinyinUnavailable": "이 단어의 병음 정보를 찾지 못했습니다",
       "addVocab": "단어장에 추가",
       "vocabAdded": "추가됨",
       "sentenceTranslate": "문단 번역"

@@ -44,6 +44,7 @@ export {
   DICT_SYSTEM_PROMPT,
   MAX_DEFS,
   MAX_DEF_LENGTH,
+  MAX_EXAMPLE_LENGTH,
   buildDictUserPrompt,
   describeUnusableResponse,
   dictResponseSchema,
@@ -51,6 +52,7 @@ export {
   lookupWithAI,
   parseDictResponse,
   responseToText,
+  sanitizeExample,
   toDictEntry,
 } from "./ai-dict";
 
@@ -60,7 +62,7 @@ export type {
   DictLookupOutcome,
   DictLookupSources,
 } from "./lookup";
-export { dictCacheKey, lookupDict, pickPinyin } from "./lookup";
+export { dictCacheKey, lookupDict, pickPinyin, pickPinyinForTerm } from "./lookup";
 
 export type { DictPackManifest } from "./pack-meta";
 export {

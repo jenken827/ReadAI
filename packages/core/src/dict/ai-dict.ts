@@ -6,7 +6,7 @@
  */
 
 import { z } from "zod";
-import type { DictEntry, DictQuery } from "./types";
+import type { DictEntry, DictExample, DictQuery } from "./types";
 
 export const DICT_SYSTEM_PROMPT = "你是精简词典。只输出 JSON，不要 markdown，不要解释。";
 
@@ -23,6 +23,9 @@ export const MAX_DEFS = 3;
  */
 export const DICT_MAX_TOKENS = 2000;
 
+/** 例句最多这么长；模型经常把整段上下文抄进来，超了就丢掉。 */
+export const MAX_EXAMPLE_LENGTH = 60;
+
 export function buildDictUserPrompt(query: DictQuery): string {
   const ruleForKind =
     query.kind === "en"
@@ -37,7 +40,8 @@ export function buildDictUserPrompt(query: DictQuery): string {
     `1. 释义用简体中文，最多 ${MAX_DEFS} 条，每条不超过 ${MAX_DEF_LENGTH} 字；`,
     "2. defs 按该词在当前上下文里的义项排序，最可能的放第一条；",
     "3. en 给 1–3 个英文对应词或短语；",
-    "4. example 可选，只能取自上下文里已有的句子，不要自造；",
+    "4. example 可选：只填上下文里包含该词的那一句话（不超过 40 字），",
+    "   不要把整段上下文抄进来；上下文中没有合适的句子就不给 example；",
     `5. ${ruleForKind}`,
     "6. 不要解释词典本身，不要输出 JSON 以外的任何字符。",
   ].join("\n");
@@ -142,15 +146,43 @@ function cleanList(values: readonly string[] | null | undefined, limit: number):
   return out;
 }
 
+/**
+ * 例句校验：模型经常把整段上下文当例句贴进来，或者自己编一句。
+ * - 超过 {@link MAX_EXAMPLE_LENGTH} 字：丢；
+ * - 给了上下文但对不上（允许标点/截断差异）：丢。
+ */
+export function sanitizeExample(
+  example: DictAIResponse["example"],
+  context = "",
+): DictExample | undefined {
+  const text = example?.text?.replace(/\s+/g, " ").trim();
+  if (!text) return undefined;
+  if (text.length > MAX_EXAMPLE_LENGTH) return undefined;
+
+  const normalizedContext = context.replace(/\s+/g, " ").trim();
+  if (normalizedContext) {
+    // 整段照抄：模型偷懒时最常见的形态，这时 example 没有信息量。
+    if (normalizedContext.length > 20 && text.length >= normalizedContext.length * 0.9) {
+      return undefined;
+    }
+    const known =
+      normalizedContext.includes(text) ||
+      (text.length <= 40 && normalizedContext.includes(text.slice(0, 10)));
+    if (!known) return undefined;
+  }
+
+  const source = example?.source?.replace(/\s+/g, " ").trim();
+  return { text, ...(source ? { source } : {}) };
+}
+
 /** 模型输出 → 卡片用的词条；空结果返回 `null`。 */
-export function toDictEntry(term: string, parsed: DictAIResponse): DictEntry | null {
+export function toDictEntry(term: string, parsed: DictAIResponse, context = ""): DictEntry | null {
   const defs = cleanList(parsed.defs, MAX_DEFS);
   const en = cleanList(parsed.en, MAX_DEFS);
   const pos = cleanList(parsed.pos, MAX_DEFS);
   if (!defs.length && !en.length) return null;
 
-  const exampleText = parsed.example?.text?.trim();
-  const exampleSource = parsed.example?.source?.trim();
+  const example = sanitizeExample(parsed.example, context);
   return {
     term,
     source: "ai",
@@ -158,9 +190,7 @@ export function toDictEntry(term: string, parsed: DictAIResponse): DictEntry | n
     ...(pos.length ? { pos } : {}),
     ...(defs.length ? { defs } : {}),
     ...(en.length ? { en } : {}),
-    ...(exampleText
-      ? { example: { text: exampleText, ...(exampleSource ? { source: exampleSource } : {}) } }
-      : {}),
+    ...(example ? { example } : {}),
   };
 }
 
@@ -215,7 +245,7 @@ export async function lookupWithAI(query: DictQuery, invoker: DictChatInvoker): 
   ]);
   const text = responseToText(response);
   const parsed = parseDictResponse(text);
-  const entry = parsed ? toDictEntry(query.term, parsed) : null;
+  const entry = parsed ? toDictEntry(query.term, parsed, query.context) : null;
 
   if (!entry) {
     // 模型给的东西用不了：留一段原文，方便用户反馈时定位是哪一类输出。
