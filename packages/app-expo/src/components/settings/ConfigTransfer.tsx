@@ -1,4 +1,4 @@
-import { decodeConfig, encodeConfig } from "@readany/core/utils";
+import { decodeConfig, encodeConfig } from "@readai/core/utils";
 import * as Clipboard from "expo-clipboard";
 import { memo, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";

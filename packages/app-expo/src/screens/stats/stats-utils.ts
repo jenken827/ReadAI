@@ -7,7 +7,7 @@ import {
   type StatsChartBlock,
   type StatsInsight,
   type StatsReport,
-} from "@readany/core/stats";
+} from "@readai/core/stats";
 
 /* ─── Time formatters ─── */
 

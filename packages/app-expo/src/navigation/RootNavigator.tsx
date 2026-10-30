@@ -24,7 +24,7 @@ import { useSettingsStore } from "@/stores";
  * RootNavigator — top-level stack matching Tauri mobile App.tsx routes exactly.
  */
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import type { WebDavImportSource } from "@readany/core";
+import type { WebDavImportSource } from "@readai/core";
 import { TabNavigator } from "./TabNavigator";
 
 export type RootStackParamList = {

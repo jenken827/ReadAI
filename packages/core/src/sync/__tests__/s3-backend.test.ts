@@ -10,7 +10,7 @@ function createBackend(): S3Backend {
     type: "s3",
     endpoint: "https://s3.example.com",
     region: "auto",
-    bucket: "readany-test",
+    bucket: "readai-test",
     accessKeyId: "access-key",
     remoteRoot: "apps/readany",
     autoSync: false,
@@ -24,7 +24,7 @@ function createBackend(): S3Backend {
 describe("s3-backend path helpers", () => {
   it("sanitizes the configured remote root", () => {
     expect(sanitizeS3RemoteRoot(" /ReadAny//Sync/ ")).toBe("readany/sync");
-    expect(sanitizeS3RemoteRoot("readany\u0000-prod")).toBe("readany-prod");
+    expect(sanitizeS3RemoteRoot("readai\u0000-prod")).toBe("readai-prod");
   });
 
   it("maps ReadAny logical paths into the default S3 prefix", () => {
@@ -56,7 +56,7 @@ describe("s3-backend path helpers", () => {
     const backend = createBackend();
     const send = vi.fn(async (command: ListObjectsV2Command) => {
       expect(command.input).toMatchObject({
-        Bucket: "readany-test",
+        Bucket: "readai-test",
         Prefix: "apps/readany/sync/",
         Delimiter: "/",
       });

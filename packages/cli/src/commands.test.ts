@@ -13,7 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
-import { buildStoreOnlyZip, type ZipEntry } from "@readany/core/utils/store-only-zip";
+import { buildStoreOnlyZip, type ZipEntry } from "@readai/core/utils/store-only-zip";
 import { describe, expect, it } from "vitest";
 import { getAuditLogFilePath } from "./audit-log.js";
 import { parseCommand, runCommand } from "./commands.js";
@@ -103,11 +103,11 @@ function buildSimplePdf(pages: string[]): Uint8Array {
 }
 
 async function createWorkspace() {
-  const root = await mkdtemp(join(tmpdir(), "readany-cli-workspace-"));
+  const root = await mkdtemp(join(tmpdir(), "readai-cli-workspace-"));
   const dataRoot = join(root, "library");
   const appRoot = join(root, "app-data");
-  const skillsDir = join(root, "agent", "skills", "readany");
-  const cliHome = join(root, "readany-home");
+  const skillsDir = join(root, "agent", "skills", "readai");
+  const cliHome = join(root, "readai-home");
   await mkdir(dataRoot, { recursive: true });
   await mkdir(appRoot, { recursive: true });
   await mkdir(join(dataRoot, "books"), { recursive: true });
@@ -126,15 +126,15 @@ async function createWorkspace() {
       CURSOR_HOME: join(root, "cursor"),
       OPENCODE_HOME: join(root, "opencode"),
       AGENTS_HOME: join(root, "agents"),
-      READANY_HOME: dataRoot,
+      READAI_HOME: dataRoot,
     } as NodeJS.ProcessEnv,
   };
 }
 
 async function seedLibrary(dataRoot: string): Promise<void> {
   await resetCoreForTests();
-  await ensureCoreInitialized({ ...process.env, READANY_HOME: dataRoot });
-  const db = new Database(join(dataRoot, "readany.db"));
+  await ensureCoreInitialized({ ...process.env, READAI_HOME: dataRoot });
+  const db = new Database(join(dataRoot, "readai.db"));
   db.exec(`
     INSERT INTO books (
       id, file_path, format, title, author, publisher, language, isbn, description,
@@ -180,7 +180,7 @@ async function seedLibrary(dataRoot: string): Promise<void> {
 
   await writeFile(join(dataRoot, "books", "agent.epub"), buildInspectableEpub());
 
-  const localDb = new Database(join(dataRoot, "readany_local.db"));
+  const localDb = new Database(join(dataRoot, "readai_local.db"));
   localDb.exec(`
     INSERT INTO chunks (
       id, book_id, chapter_index, chapter_title, content, token_count,
@@ -207,8 +207,8 @@ async function seedLibrary(dataRoot: string): Promise<void> {
 
 async function seedVectorLibrary(dataRoot: string): Promise<void> {
   await resetCoreForTests();
-  await ensureCoreInitialized({ ...process.env, READANY_HOME: dataRoot });
-  const db = new Database(join(dataRoot, "readany.db"));
+  await ensureCoreInitialized({ ...process.env, READAI_HOME: dataRoot });
+  const db = new Database(join(dataRoot, "readai.db"));
   db.exec(`
     INSERT INTO books (
       id, file_path, format, title, author, publisher, language, isbn, description,
@@ -224,7 +224,7 @@ async function seedVectorLibrary(dataRoot: string): Promise<void> {
   `);
   db.close();
 
-  const localDb = new Database(join(dataRoot, "readany_local.db"));
+  const localDb = new Database(join(dataRoot, "readai_local.db"));
   localDb.exec(`
     INSERT INTO chunks (
       id, book_id, chapter_index, chapter_title, content, token_count,
@@ -250,9 +250,9 @@ async function writeReaderContextSnapshot(
   dataRoot: string,
   bookTitle = "Agent Systems",
 ): Promise<void> {
-  await mkdir(join(dataRoot, "readany-store"), { recursive: true });
+  await mkdir(join(dataRoot, "readai-store"), { recursive: true });
   await writeFile(
-    join(dataRoot, "readany-store", "reader-context.json"),
+    join(dataRoot, "readai-store", "reader-context.json"),
     JSON.stringify({
       bookId: "book-1",
       bookTitle,
@@ -328,7 +328,7 @@ describe("commands", () => {
 
   it("installs, updates, and reports skill status", async () => {
     const workspace = await createWorkspace();
-    const skillFile = join(workspace.root, "agent", "skills", "readany", "SKILL.md");
+    const skillFile = join(workspace.root, "agent", "skills", "readai", "SKILL.md");
     const missingUpdate = await runCommand(["skill", "update"], workspace.env);
     expect(missingUpdate).toMatchObject({
       ok: false,
@@ -365,7 +365,7 @@ describe("commands", () => {
 
   it("repairs the managed CLI shim by reinstalling it", async () => {
     const workspace = await createWorkspace();
-    const cliBinPath = join(workspace.root, "dist", "bin", "readany.js");
+    const cliBinPath = join(workspace.root, "dist", "bin", "readai.js");
     await mkdir(join(workspace.root, "dist", "bin"), { recursive: true });
     await writeFile(cliBinPath, "#!/usr/bin/env node\n", "utf8");
     const env = { ...workspace.env, READANY_CLI_BIN_PATH: cliBinPath };
@@ -382,9 +382,9 @@ describe("commands", () => {
     if (!repair.ok) return;
     const repairData = repair.data as { path: string; target: string };
     expect(repairData.path).toBe(
-      join(userBinDir, process.platform === "win32" ? "readany.cmd" : "readany"),
+      join(userBinDir, process.platform === "win32" ? "readai.cmd" : "readai"),
     );
-    expect(repairData.target).toContain("readany.js");
+    expect(repairData.target).toContain("readai.js");
 
     const secondRepair = await runCommand(["repair", "--user", "--user-bin-dir", userBinDir], env);
     expect(secondRepair).toMatchObject({
@@ -408,28 +408,28 @@ describe("commands", () => {
 
   it("uninstalls additional managed CLI shims discovered on PATH when requested", async () => {
     const workspace = await createWorkspace();
-    const cliBinPath = join(workspace.root, "dist", "bin", "readany.js");
+    const cliBinPath = join(workspace.root, "dist", "bin", "readai.js");
     const oldCliBinPath = join(
       workspace.root,
       "global",
       "lib",
       "node_modules",
-      "@readany",
+      "@readai",
       "cli",
       "dist",
       "bin",
-      "readany.js",
+      "readai.js",
     );
     const userBinDir = join(workspace.root, "bin");
     const pathBinDir = join(workspace.root, "path-bin");
-    const pathShim = join(pathBinDir, "readany");
+    const pathShim = join(pathBinDir, "readai");
     await mkdir(join(workspace.root, "dist", "bin"), { recursive: true });
-    await mkdir(join(workspace.root, "global", "lib", "node_modules", "@readany", "cli", "dist", "bin"), {
+    await mkdir(join(workspace.root, "global", "lib", "node_modules", "@readai", "cli", "dist", "bin"), {
       recursive: true,
     });
     await mkdir(pathBinDir, { recursive: true });
     await writeFile(cliBinPath, "#!/usr/bin/env node\n", "utf8");
-    await writeFile(oldCliBinPath, "#!/usr/bin/env node\nconst marker = 'readany-cli-managed';\n", "utf8");
+    await writeFile(oldCliBinPath, "#!/usr/bin/env node\nconst marker = 'readai-cli-managed';\n", "utf8");
     await symlink(oldCliBinPath, pathShim);
 
     const uninstall = await runCommand(
@@ -440,7 +440,7 @@ describe("commands", () => {
       ok: true,
       data: {
         removed: false,
-        path: join(userBinDir, process.platform === "win32" ? "readany.cmd" : "readany"),
+        path: join(userBinDir, process.platform === "win32" ? "readai.cmd" : "readai"),
         extraRemoved: [pathShim],
       },
     });
@@ -449,14 +449,14 @@ describe("commands", () => {
 
   it("sets up and uninstalls the external agent entrypoint", async () => {
     const workspace = await createWorkspace();
-    const cliBinPath = join(workspace.root, "dist", "bin", "readany.js");
+    const cliBinPath = join(workspace.root, "dist", "bin", "readai.js");
     const userBinDir = join(workspace.root, "bin with spaces");
-    const skillFile = join(workspace.root, "agent", "skills", "readany", "SKILL.md");
-    const codexSkillLink = join(workspace.root, "codex", "skills", "readany");
-    const claudeSkillLink = join(workspace.root, "claude", "skills", "readany");
-    const cursorSkillLink = join(workspace.root, "cursor", "skills", "readany");
-    const opencodeSkillLink = join(workspace.root, "opencode", "skills", "readany");
-    const agentsSkillLink = join(workspace.root, "agents", "skills", "readany");
+    const skillFile = join(workspace.root, "agent", "skills", "readai", "SKILL.md");
+    const codexSkillLink = join(workspace.root, "codex", "skills", "readai");
+    const claudeSkillLink = join(workspace.root, "claude", "skills", "readai");
+    const cursorSkillLink = join(workspace.root, "cursor", "skills", "readai");
+    const opencodeSkillLink = join(workspace.root, "opencode", "skills", "readai");
+    const agentsSkillLink = join(workspace.root, "agents", "skills", "readai");
     await mkdir(join(workspace.root, "dist", "bin"), { recursive: true });
     await writeFile(cliBinPath, "#!/usr/bin/env node\n", "utf8");
     const env = { ...workspace.env, READANY_CLI_BIN_PATH: cliBinPath };
@@ -481,12 +481,12 @@ describe("commands", () => {
       data: {
         setup: true,
         command: expect.stringContaining(
-          "readany agent setup --user --client codex --profile readonly --json",
+          "readai agent setup --user --client codex --profile readonly --json",
         ),
         install: {
           installed: true,
           mode: "user",
-          path: join(userBinDir, process.platform === "win32" ? "readany.cmd" : "readany"),
+          path: join(userBinDir, process.platform === "win32" ? "readai.cmd" : "readai"),
           target: cliBinPath,
         },
         skill: {
@@ -499,26 +499,26 @@ describe("commands", () => {
             client: "codex",
             linked: true,
             path: codexSkillLink,
-            target: join(workspace.root, "agent", "skills", "readany"),
+            target: join(workspace.root, "agent", "skills", "readai"),
           }),
         ]),
         mcp: {
           client: "codex",
           format: "toml",
           profile: "readonly",
-          snippet: expect.stringContaining("[mcp_servers.readany]"),
+          snippet: expect.stringContaining("[mcp_servers.readai]"),
         },
         nextSteps: expect.arrayContaining([expect.stringContaining("mcp.snippet")]),
       },
     });
     expect(
-      await pathExists(join(userBinDir, process.platform === "win32" ? "readany.cmd" : "readany")),
+      await pathExists(join(userBinDir, process.platform === "win32" ? "readai.cmd" : "readai")),
     ).toBe(true);
     expect(await readFile(skillFile, "utf8")).toContain(
-      "readany mcp config --profile readonly --client codex --json",
+      "readai mcp config --profile readonly --client codex --json",
     );
     expect((await lstat(codexSkillLink)).isSymbolicLink()).toBe(true);
-    expect(await readlink(codexSkillLink)).toBe(join(workspace.root, "agent", "skills", "readany"));
+    expect(await readlink(codexSkillLink)).toBe(join(workspace.root, "agent", "skills", "readai"));
 
     const repeatedSetup = await runCommand(
       ["agent", "setup", "--user", "--user-bin-dir", userBinDir, "--client", "generic"],
@@ -549,10 +549,10 @@ describe("commands", () => {
       ok: true,
       data: {
         uninstalled: true,
-        command: expect.stringContaining("readany agent uninstall --user --json"),
+        command: expect.stringContaining("readai agent uninstall --user --json"),
         install: {
           removed: true,
-          path: join(userBinDir, process.platform === "win32" ? "readany.cmd" : "readany"),
+          path: join(userBinDir, process.platform === "win32" ? "readai.cmd" : "readai"),
         },
         skill: {
           removed: true,
@@ -588,7 +588,7 @@ describe("commands", () => {
       },
     });
     expect(
-      await pathExists(join(userBinDir, process.platform === "win32" ? "readany.cmd" : "readany")),
+      await pathExists(join(userBinDir, process.platform === "win32" ? "readai.cmd" : "readai")),
     ).toBe(false);
     expect(await pathExists(skillFile)).toBe(false);
     expect(await pathExists(codexSkillLink)).toBe(false);
@@ -596,14 +596,14 @@ describe("commands", () => {
 
   it("links known client skill directories during agent setup", async () => {
     const workspace = await createWorkspace();
-    const cliBinPath = join(workspace.root, "dist", "bin", "readany.js");
+    const cliBinPath = join(workspace.root, "dist", "bin", "readai.js");
     const userBinDir = join(workspace.root, "bin");
-    const skillDir = join(workspace.root, "agent", "skills", "readany");
-    const agentsSkillLink = join(workspace.root, "agents", "skills", "readany");
-    const codexSkillLink = join(workspace.root, "codex", "skills", "readany");
-    const claudeSkillLink = join(workspace.root, "claude", "skills", "readany");
-    const cursorSkillLink = join(workspace.root, "cursor", "skills", "readany");
-    const opencodeSkillLink = join(workspace.root, "opencode", "skills", "readany");
+    const skillDir = join(workspace.root, "agent", "skills", "readai");
+    const agentsSkillLink = join(workspace.root, "agents", "skills", "readai");
+    const codexSkillLink = join(workspace.root, "codex", "skills", "readai");
+    const claudeSkillLink = join(workspace.root, "claude", "skills", "readai");
+    const cursorSkillLink = join(workspace.root, "cursor", "skills", "readai");
+    const opencodeSkillLink = join(workspace.root, "opencode", "skills", "readai");
     await mkdir(join(workspace.root, "dist", "bin"), { recursive: true });
     await writeFile(cliBinPath, "#!/usr/bin/env node\n", "utf8");
     const env = { ...workspace.env, READANY_CLI_BIN_PATH: cliBinPath };
@@ -667,12 +667,12 @@ describe("commands", () => {
           client: "opencode",
           format: "json",
           mcp: {
-            readany: {
+            readai: {
               type: "local",
               command: [
                 process.execPath,
                 expect.stringMatching(
-                  /readany\.(js|ts|cmd)$|dist\/bin\/readany\.js|src\/bin\/readany\.ts/,
+                  /readai\.(js|ts|cmd)$|dist\/bin\/readai\.js|src\/bin\/readai\.ts/,
                 ),
                 "mcp",
                 "serve",
@@ -696,7 +696,7 @@ describe("commands", () => {
       ok: true,
       data: {
         command: expect.stringContaining(
-          "readany agent setup --user --client all --profile readonly --json",
+          "readai agent setup --user --client all --profile readonly --json",
         ),
         clientSkillLinks: expect.arrayContaining([
           expect.objectContaining({ client: "agents", path: agentsSkillLink, target: skillDir }),
@@ -737,9 +737,9 @@ describe("commands", () => {
 
   it("does not install agent files when setup options are invalid", async () => {
     const workspace = await createWorkspace();
-    const cliBinPath = join(workspace.root, "dist", "bin", "readany.js");
+    const cliBinPath = join(workspace.root, "dist", "bin", "readai.js");
     const userBinDir = join(workspace.root, "bin");
-    const skillFile = join(workspace.root, "agent", "skills", "readany", "SKILL.md");
+    const skillFile = join(workspace.root, "agent", "skills", "readai", "SKILL.md");
     await mkdir(join(workspace.root, "dist", "bin"), { recursive: true });
     await writeFile(cliBinPath, "#!/usr/bin/env node\n", "utf8");
     const env = { ...workspace.env, READANY_CLI_BIN_PATH: cliBinPath };
@@ -751,17 +751,17 @@ describe("commands", () => {
 
     expect(setup).toMatchObject({ ok: false, error: { code: "command_failed" } });
     expect(
-      await pathExists(join(userBinDir, process.platform === "win32" ? "readany.cmd" : "readany")),
+      await pathExists(join(userBinDir, process.platform === "win32" ? "readai.cmd" : "readai")),
     ).toBe(false);
     expect(await pathExists(skillFile)).toBe(false);
   });
 
   it("does not overwrite unmanaged client skill links during agent setup", async () => {
     const workspace = await createWorkspace();
-    const cliBinPath = join(workspace.root, "dist", "bin", "readany.js");
+    const cliBinPath = join(workspace.root, "dist", "bin", "readai.js");
     const userBinDir = join(workspace.root, "bin");
-    const skillFile = join(workspace.root, "agent", "skills", "readany", "SKILL.md");
-    const codexSkillDir = join(workspace.root, "codex", "skills", "readany");
+    const skillFile = join(workspace.root, "agent", "skills", "readai", "SKILL.md");
+    const codexSkillDir = join(workspace.root, "codex", "skills", "readai");
     await mkdir(join(workspace.root, "dist", "bin"), { recursive: true });
     await mkdir(codexSkillDir, { recursive: true });
     await writeFile(cliBinPath, "#!/usr/bin/env node\n", "utf8");
@@ -775,7 +775,7 @@ describe("commands", () => {
 
     expect(setup).toMatchObject({ ok: false, error: { code: "command_failed" } });
     expect(
-      await pathExists(join(userBinDir, process.platform === "win32" ? "readany.cmd" : "readany")),
+      await pathExists(join(userBinDir, process.platform === "win32" ? "readai.cmd" : "readai")),
     ).toBe(false);
     expect(await pathExists(skillFile)).toBe(false);
     expect(await readFile(join(codexSkillDir, "SKILL.md"), "utf8")).toBe("# User ReadAny Skill\n");
@@ -783,9 +783,9 @@ describe("commands", () => {
 
   it("does not install the agent shim when the skill file is unmanaged", async () => {
     const workspace = await createWorkspace();
-    const cliBinPath = join(workspace.root, "dist", "bin", "readany.js");
+    const cliBinPath = join(workspace.root, "dist", "bin", "readai.js");
     const userBinDir = join(workspace.root, "bin");
-    const skillFile = join(workspace.root, "agent", "skills", "readany", "SKILL.md");
+    const skillFile = join(workspace.root, "agent", "skills", "readai", "SKILL.md");
     await mkdir(join(workspace.root, "dist", "bin"), { recursive: true });
     await writeFile(cliBinPath, "#!/usr/bin/env node\n", "utf8");
     await writeFile(skillFile, "# User-owned skill\n", "utf8");
@@ -798,7 +798,7 @@ describe("commands", () => {
 
     expect(setup).toMatchObject({ ok: false, error: { code: "command_failed" } });
     expect(
-      await pathExists(join(userBinDir, process.platform === "win32" ? "readany.cmd" : "readany")),
+      await pathExists(join(userBinDir, process.platform === "win32" ? "readai.cmd" : "readai")),
     ).toBe(false);
     expect(await readFile(skillFile, "utf8")).toBe("# User-owned skill\n");
   });
@@ -878,11 +878,11 @@ describe("commands", () => {
       ok: true,
       data: {
         mcpServers: {
-          readany: {
+          readai: {
             command: process.execPath,
             args: [
               expect.stringMatching(
-                /readany\.(js|ts|cmd)$|dist\/bin\/readany\.js|src\/bin\/readany\.ts/,
+                /readai\.(js|ts|cmd)$|dist\/bin\/readai\.js|src\/bin\/readai\.ts/,
               ),
               "mcp",
               "serve",
@@ -903,11 +903,11 @@ describe("commands", () => {
         profile: "publisher",
         snippet: expect.stringContaining('"mcpServers"'),
         mcpServers: {
-          readany: {
+          readai: {
             command: process.execPath,
             args: [
               expect.stringMatching(
-                /readany\.(js|ts|cmd)$|dist\/bin\/readany\.js|src\/bin\/readany\.ts/,
+                /readai\.(js|ts|cmd)$|dist\/bin\/readai\.js|src\/bin\/readai\.ts/,
               ),
               "mcp",
               "serve",
@@ -922,11 +922,11 @@ describe("commands", () => {
       const snippet = (publisher.data as { snippet: string }).snippet;
       expect(JSON.parse(snippet)).toEqual({
         mcpServers: {
-          readany: {
+          readai: {
             command: process.execPath,
             args: [
               expect.stringMatching(
-                /readany\.(js|ts|cmd)$|dist\/bin\/readany\.js|src\/bin\/readany\.ts/,
+                /readai\.(js|ts|cmd)$|dist\/bin\/readai\.js|src\/bin\/readai\.ts/,
               ),
               "mcp",
               "serve",
@@ -950,7 +950,7 @@ describe("commands", () => {
         client: "codex",
         format: "toml",
         profile: "readonly",
-        snippet: expect.stringContaining("[mcp_servers.readany]"),
+        snippet: expect.stringContaining("[mcp_servers.readai]"),
       },
     });
     if (codex.ok) {
@@ -970,11 +970,11 @@ describe("commands", () => {
         format: "json",
         snippet: expect.stringContaining('"mcpServers"'),
         mcpServers: {
-          readany: {
+          readai: {
             command: process.execPath,
             args: [
               expect.stringMatching(
-                /readany\.(js|ts|cmd)$|dist\/bin\/readany\.js|src\/bin\/readany\.ts/,
+                /readai\.(js|ts|cmd)$|dist\/bin\/readai\.js|src\/bin\/readai\.ts/,
               ),
               "mcp",
               "serve",
@@ -997,12 +997,12 @@ describe("commands", () => {
         format: "json",
         snippet: expect.stringContaining('"mcp"'),
         mcp: {
-          readany: {
+          readai: {
             type: "local",
             command: [
               process.execPath,
               expect.stringMatching(
-                /readany\.(js|ts|cmd)$|dist\/bin\/readany\.js|src\/bin\/readany\.ts/,
+                /readai\.(js|ts|cmd)$|dist\/bin\/readai\.js|src\/bin\/readai\.ts/,
               ),
               "mcp",
               "serve",
@@ -1017,12 +1017,12 @@ describe("commands", () => {
     if (opencode.ok) {
       expect(JSON.parse((opencode.data as { snippet: string }).snippet)).toEqual({
         mcp: {
-          readany: {
+          readai: {
             type: "local",
             command: [
               process.execPath,
               expect.stringMatching(
-                /readany\.(js|ts|cmd)$|dist\/bin\/readany\.js|src\/bin\/readany\.ts/,
+                /readai\.(js|ts|cmd)$|dist\/bin\/readai\.js|src\/bin\/readai\.ts/,
               ),
               "mcp",
               "serve",
@@ -2403,7 +2403,7 @@ describe("commands", () => {
     await resetCoreForTests();
     await ensureCoreInitialized(workspace.env);
 
-    const db = new Database(join(workspace.dataRoot, "readany.db"));
+    const db = new Database(join(workspace.dataRoot, "readai.db"));
     db.exec(`
       INSERT INTO books (
         id, file_path, format, title, author, publisher, language, isbn, description,
@@ -2471,7 +2471,7 @@ describe("commands", () => {
     await resetCoreForTests();
     await ensureCoreInitialized(workspace.env);
 
-    const db = new Database(join(workspace.dataRoot, "readany.db"));
+    const db = new Database(join(workspace.dataRoot, "readai.db"));
     db.exec(`
       INSERT INTO books (
         id, file_path, format, title, author, publisher, language, isbn, description,
@@ -2883,7 +2883,7 @@ describe("commands", () => {
     const auditEnv = { ...workspace.env, READANY_AUDIT_ENABLED: "1" };
     const sensitiveValues = [
       "secret-query",
-      "sk-readany-cli-secret",
+      "sk-readai-cli-secret",
       "webdav://reader:sync-token@example.test/books",
     ];
     await runCommand(["books", "search", sensitiveValues.join(" ")], auditEnv);

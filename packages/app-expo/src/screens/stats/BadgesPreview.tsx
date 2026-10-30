@@ -3,7 +3,7 @@
  * Horizontal scroll of earned badges with rich icon rendering.
  */
 import { useColors, withOpacity } from "@/styles/theme";
-import type { EarnedBadge } from "@readany/core/stats";
+import type { EarnedBadge } from "@readai/core/stats";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { BadgeIconMobile } from "./BadgeIconMobile";
 

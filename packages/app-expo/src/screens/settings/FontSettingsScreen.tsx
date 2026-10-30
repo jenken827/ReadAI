@@ -9,9 +9,9 @@ import {
   generateFontId,
   saveFontFile,
   useFontStore,
-} from "@readany/core/stores";
-import type { CustomFont } from "@readany/core/types/font";
-import { PRESET_FONTS } from "@readany/core/types/font";
+} from "@readai/core/stores";
+import type { CustomFont } from "@readai/core/types/font";
+import { PRESET_FONTS } from "@readai/core/types/font";
 import * as DocumentPicker from "expo-document-picker";
 import * as Font from "expo-font";
 import { useCallback, useEffect, useState } from "react";

@@ -17,9 +17,9 @@ import {
   listLogFiles,
   logDisplayLines,
   readLogFile,
-} from "@readany/core/feedback";
-import { getPlatformService } from "@readany/core/services";
-import { filterSyncLines } from "@readany/core/sync";
+} from "@readai/core/feedback";
+import { getPlatformService } from "@readai/core/services";
+import { filterSyncLines } from "@readai/core/sync";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

@@ -2,7 +2,7 @@
  * useReaderBookmark — handles bookmark toggling, pending snippet requests, and bookmark list.
  */
 import { useAnnotationStore, type AnnotationState } from "@/stores";
-import { generateId } from "@readany/core/utils";
+import { generateId } from "@readai/core/utils";
 import { useCallback, useMemo, useRef } from "react";
 
 export interface UseReaderBookmarkOptions {

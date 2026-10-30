@@ -3,7 +3,7 @@
  * Passes loadBooks as the onSyncComplete callback.
  */
 import { useLibraryStore, repairMissingCovers } from "@/stores/library-store";
-import { useAutoSync as useAutoSyncCore } from "@readany/core/hooks/use-auto-sync";
+import { useAutoSync as useAutoSyncCore } from "@readai/core/hooks/use-auto-sync";
 import { useCallback } from "react";
 
 export function useAutoSync() {

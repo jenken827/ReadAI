@@ -265,7 +265,7 @@ describe("useSyncStore", () => {
       {
         endpoint: "https://s3.example.com",
         region: "auto",
-        bucket: "readany",
+        bucket: "readai",
         remoteRoot: "s3-root",
         accessKeyId: "access-key",
         pathStyle: true,
@@ -283,7 +283,7 @@ describe("useSyncStore", () => {
     expect(JSON.parse(storage.get("sync_s3_config") ?? "{}")).toMatchObject({
       type: "s3",
       endpoint: "https://s3.example.com",
-      bucket: "readany",
+      bucket: "readai",
       remoteRoot: "s3-root",
       accessKeyId: "access-key",
       pathStyle: true,

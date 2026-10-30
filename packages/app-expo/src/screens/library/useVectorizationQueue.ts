@@ -4,7 +4,7 @@ import { triggerVectorizeBook } from "@/lib/rag/vectorize-trigger";
 import type { RootStackParamList } from "@/navigation/RootNavigator";
 import { useVectorModelStore } from "@/stores/vector-model-store";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import type { Book, VectorizeProgress } from "@readany/core/types";
+import type { Book, VectorizeProgress } from "@readai/core/types";
 import * as FileSystem from "expo-file-system/legacy";
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

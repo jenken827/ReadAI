@@ -13,7 +13,7 @@ import type {
   IWebSocket,
   UpdateInfo,
   WebSocketOptions,
-} from "@readany/core/services";
+} from "@readai/core/services";
 
 /** Commit of the working tree the CLI was started from (best effort). */
 function readGitCommitHash(): string {
@@ -35,8 +35,8 @@ function normalizeDir(path: string): string {
 }
 
 function getDefaultDataRoot(env: NodeJS.ProcessEnv): string {
-  return env.READANY_HOME
-    ? resolve(env.READANY_HOME)
+  return env.READAI_HOME
+    ? resolve(env.READAI_HOME)
     : join(homedir(), "Library", "Application Support", "com.shifangyuan.readai");
 }
 
@@ -192,7 +192,7 @@ export class NodePlatformService implements IPlatformService {
   }
 
   /**
-   * The CLI always runs against a checkout (`tsx src/bin/readany.ts`, or a built
+   * The CLI always runs against a checkout (`tsx src/bin/readai.ts`, or a built
    * dist next to it), so the commit is read at runtime instead of being baked in
    * like it is for the desktop and mobile bundles.
    */

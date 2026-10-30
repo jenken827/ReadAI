@@ -33,14 +33,14 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AnimatedSplash } from "@/components/splash/AnimatedSplash";
 import { rnSessionEventSource } from "@/hooks";
-import { setStreamingFetch } from "@readany/core/ai/llm-provider";
-import { initDatabase } from "@readany/core/db/database";
-import { installFeedbackLogCapture, setFeedbackWorkerUrl } from "@readany/core/feedback";
-import { setSessionEventSource } from "@readany/core/hooks/use-reading-session";
-import { i18nReady, initI18nLanguage } from "@readany/core/i18n";
-import i18n from "@readany/core/i18n";
-import { setPlatformService } from "@readany/core/services";
-import { setSyncAdapter } from "@readany/core/sync";
+import { setStreamingFetch } from "@readai/core/ai/llm-provider";
+import { initDatabase } from "@readai/core/db/database";
+import { installFeedbackLogCapture, setFeedbackWorkerUrl } from "@readai/core/feedback";
+import { setSessionEventSource } from "@readai/core/hooks/use-reading-session";
+import { i18nReady, initI18nLanguage } from "@readai/core/i18n";
+import i18n from "@readai/core/i18n";
+import { setPlatformService } from "@readai/core/services";
+import { setSyncAdapter } from "@readai/core/sync";
 import { Audio } from "expo-av";
 import { I18nextProvider } from "react-i18next";
 import TrackPlayer, {
@@ -60,7 +60,7 @@ import { MobileSyncAdapter } from "@/lib/sync/sync-adapter-mobile";
 import { RootNavigator } from "@/navigation/RootNavigator";
 import { useLibraryStore } from "@/stores/library-store";
 import { ThemeProvider, useTheme } from "@/styles/ThemeContext";
-import { useAutoSync } from "@readany/core/hooks/use-auto-sync";
+import { useAutoSync } from "@readai/core/hooks/use-auto-sync";
 
 installFeedbackLogCapture();
 

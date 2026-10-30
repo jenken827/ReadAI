@@ -40,27 +40,27 @@
 ## 执行命令
 
 ```bash
-pnpm --filter @readany/cli check
-pnpm --filter @readany/cli test
-pnpm --filter @readany/cli build
-pnpm --filter @readany/cli smoke:agent
+pnpm --filter @readai/cli check
+pnpm --filter @readai/cli test
+pnpm --filter @readai/cli build
+pnpm --filter @readai/cli smoke:agent
 git diff --check
 ```
 
 补充命令：
 
 ```bash
-readany --version
-readany doctor --json
-readany skill status --json
-readany tools list --json
-readany mcp serve --profile readonly
+readai --version
+readai doctor --json
+readai skill status --json
+readai tools list --json
+readai mcp serve --profile readonly
 ```
 
 桌面端 / Tauri bridge 相关：
 
 ```bash
-cd packages/app/src-tauri && cargo test readany_cli --lib
+cd packages/app/src-tauri && cargo test readai_cli --lib
 cd packages/app/src-tauri && cargo check
 pnpm --filter app build
 ```
@@ -68,40 +68,40 @@ pnpm --filter app build
 EPUB draft / export 相关：
 
 ```bash
-readany epub inspect <book-id> --profile editor --json
-readany epub draft create <book-id> --profile editor --json
-readany epub chapter read <draft-id> <chapter-id> --profile editor --format xhtml --json
-readany epub chapter patch <draft-id> <chapter-id> --xhtml <fixture.xhtml> --profile editor --json
-readany epub metadata patch <draft-id> --patch <fixture.json> --profile editor --json
-readany epub toc rebuild <draft-id> --profile editor --json
-readany epub history <draft-id> --profile editor --json
-readany epub diff <draft-id> --profile editor --json
-readany epub undo <draft-id> <operation-id> --profile editor --json
-readany epub validate <draft-id> --profile publisher --json
-readany epub export <draft-id> --profile publisher --output <tmp-output.epub> --json
-readany epub draft discard <draft-id> --profile editor --reason "acceptance cleanup" --json
+readai epub inspect <book-id> --profile editor --json
+readai epub draft create <book-id> --profile editor --json
+readai epub chapter read <draft-id> <chapter-id> --profile editor --format xhtml --json
+readai epub chapter patch <draft-id> <chapter-id> --xhtml <fixture.xhtml> --profile editor --json
+readai epub metadata patch <draft-id> --patch <fixture.json> --profile editor --json
+readai epub toc rebuild <draft-id> --profile editor --json
+readai epub history <draft-id> --profile editor --json
+readai epub diff <draft-id> --profile editor --json
+readai epub undo <draft-id> <operation-id> --profile editor --json
+readai epub validate <draft-id> --profile publisher --json
+readai epub export <draft-id> --profile publisher --output <tmp-output.epub> --json
+readai epub draft discard <draft-id> --profile editor --reason "acceptance cleanup" --json
 ```
 
 真实样本端到端相关：
 
 ```bash
-readany books search "<sample-title>" --json
-readany chapters list <epub-book-id> --json
-readany chapter get <epub-book-id> <chapter-id> --json
-readany chapters list <pdf-book-id> --json
-readany chapter get <pdf-book-id> page-1 --json
-readany rag search "<query>" --book <book-id> --mode bm25 --json
-readany rag search "<query>" --book <book-id> --mode hybrid --json
-readany audit list --source mcp --json
+readai books search "<sample-title>" --json
+readai chapters list <epub-book-id> --json
+readai chapter get <epub-book-id> <chapter-id> --json
+readai chapters list <pdf-book-id> --json
+readai chapter get <pdf-book-id> page-1 --json
+readai rag search "<query>" --book <book-id> --mode bm25 --json
+readai rag search "<query>" --book <book-id> --mode hybrid --json
+readai audit list --source mcp --json
 ```
 
 可选采证脚本：
 
 ```bash
-pnpm --filter @readany/cli build
-pnpm --filter @readany/cli acceptance:init -- --workspace <acceptance-workspace-dir>
-pnpm --filter @readany/cli acceptance:real -- \
-  --readany-home <real-readany-home> \
+pnpm --filter @readai/cli build
+pnpm --filter @readai/cli acceptance:init -- --workspace <acceptance-workspace-dir>
+pnpm --filter @readai/cli acceptance:real -- \
+  --readai-home <real-readai-home> \
   --book <book-id> \
   --epub-book <epub-book-id> \
   --pdf-book <pdf-book-id> \
@@ -109,11 +109,11 @@ pnpm --filter @readany/cli acceptance:real -- \
   --draft-export \
   --export-dir <tmp-export-dir> \
   --evidence <evidence-json>
-pnpm --filter @readany/cli acceptance:packaged -- \
-  --cli <installed-or-bundled-readany> \
+pnpm --filter @readai/cli acceptance:packaged -- \
+  --cli <installed-or-bundled-readai> \
   --package-source <artifact-label> \
   --platform <macOS|Windows|Linux> \
-  --readany-home <real-readany-home> \
+  --readai-home <real-readai-home> \
   --repair-bin-dir <tmp-bin-dir> \
   --agent-home <tmp-agent-home> \
   --with-skill-install \
@@ -121,7 +121,7 @@ pnpm --filter @readany/cli acceptance:packaged -- \
   --book <epub-book-id> \
   --export-dir <tmp-export-dir> \
   --evidence <packaged-evidence-json>
-pnpm --filter @readany/cli acceptance:agent -- \
+pnpm --filter @readai/cli acceptance:agent -- \
   --client <Codex|Claude Desktop|Cursor> \
   --client-version <version> \
   --profile <readonly/editor/publisher> \
@@ -134,19 +134,19 @@ pnpm --filter @readany/cli acceptance:agent -- \
   --draft-export-flow "<draft/edit/export summary>" \
   --audit-summary "<audit summary>" \
   --evidence <agent-evidence-json>
-pnpm --filter @readany/cli acceptance:desktop -- \
+pnpm --filter @readai/cli acceptance:desktop -- \
   --snapshot <copied-settings-snapshot.json> \
   --screenshot <screenshot-or-recording-path> \
   --reviewer <name> \
   --notes "<short note>" \
   --evidence <desktop-evidence-json>
-pnpm --filter @readany/cli acceptance:scaffold -- \
+pnpm --filter @readai/cli acceptance:scaffold -- \
   --evidence <evidence-json> \
   --agent-evidence <agent-evidence-json> \
   --desktop-evidence <desktop-evidence-json> \
   --packaged-evidence <packaged-evidence-json> \
   --output <acceptance-record.md>
-pnpm --filter @readany/cli acceptance:status -- \
+pnpm --filter @readai/cli acceptance:status -- \
   --record <acceptance-record.md> \
   --evidence <evidence-json> \
   --evidence <agent-evidence-json> \
@@ -154,7 +154,7 @@ pnpm --filter @readany/cli acceptance:status -- \
   --evidence <macos-packaged-evidence-json> \
   --evidence <windows-packaged-evidence-json> \
   --evidence <linux-packaged-evidence-json>
-pnpm --filter @readany/cli acceptance:validate -- \
+pnpm --filter @readai/cli acceptance:validate -- \
   --record <acceptance-record.md> \
   --evidence <evidence-json> \
   --evidence <agent-evidence-json> \
@@ -163,7 +163,7 @@ pnpm --filter @readany/cli acceptance:validate -- \
   --evidence <windows-packaged-evidence-json> \
   --evidence <linux-packaged-evidence-json> \
   --strict-m5
-pnpm --filter @readany/cli acceptance:finalize -- \
+pnpm --filter @readai/cli acceptance:finalize -- \
   --record <acceptance-record.md> \
   --evidence <evidence-json> \
   --evidence <agent-evidence-json> \
@@ -174,7 +174,7 @@ pnpm --filter @readany/cli acceptance:finalize -- \
   --release <release-label> \
   --reviewer <name> \
   --output <final-manifest.json>
-pnpm --filter @readany/cli acceptance:bundle -- \
+pnpm --filter @readai/cli acceptance:bundle -- \
   --record <acceptance-record.md> \
   --manifest <final-manifest.json> \
   --evidence <evidence-json> \
@@ -185,9 +185,9 @@ pnpm --filter @readany/cli acceptance:bundle -- \
   --evidence <linux-packaged-evidence-json> \
   --release <release-label> \
   --output-dir <acceptance-bundle-dir>
-pnpm --filter @readany/cli acceptance:verify-bundle -- \
+pnpm --filter @readai/cli acceptance:verify-bundle -- \
   --bundle-dir <acceptance-bundle-dir>
-pnpm --filter @readany/cli acceptance:assemble -- \
+pnpm --filter @readai/cli acceptance:assemble -- \
   --record <acceptance-record.md> \
   --evidence <evidence-json> \
   --evidence <agent-evidence-json> \
@@ -202,9 +202,9 @@ pnpm --filter @readany/cli acceptance:assemble -- \
 
 `acceptance:real` 默认只读；只有加 `--draft-export --export-dir <dir>` 才会创建 EPUB draft、validate、export、inspect 导出 EPUB，并默认 discard draft 清理验收工作区。需要保留 draft 手工检查时可额外传 `--keep-draft`。该脚本会在 stdout 输出脱敏摘要，并写入完整 JSON 证据；证据会自动记录 environment（平台、Node、pnpm、CLI version、git commit/branch）、`doctor --json` 诊断、样本书文件路径、字节数、SHA-256、可回跳 citation targets 和 `manualAcceptanceRequired` 清单。每个 `manualAcceptanceRequired` 项都带 `evidence` 和 `commands`，用于指导后续人工补证，但不能替代样本来源、真实外部 agent 和打包产物记录。
 
-`acceptance:packaged` 用来给 macOS / Windows / Linux 打包矩阵逐个平台采证。默认只读，记录 version、doctor runtime/distribution、tools list、MCP config、readonly MCP initialize/tools/list 和 skill status；只有显式 `--repair-bin-dir <tmp-bin-dir>` 才会运行 `readany repair --user` 并把 shim 写入临时 bin 目录；只有显式 `--with-skill-install` 才会执行 skill install/status/uninstall，建议搭配临时 `--agent-home`；只有显式 `--draft-export --book <epub-book-id> --export-dir <dir>` 才会创建 draft、validate、export、检查导出 EPUB 结构并默认 discard draft 清理工作区。该 evidence 只证明单平台安装/运行状态，不能替代真实样本、真实外部 agent 或最终 M5 记录。
+`acceptance:packaged` 用来给 macOS / Windows / Linux 打包矩阵逐个平台采证。默认只读，记录 version、doctor runtime/distribution、tools list、MCP config、readonly MCP initialize/tools/list 和 skill status；只有显式 `--repair-bin-dir <tmp-bin-dir>` 才会运行 `readai repair --user` 并把 shim 写入临时 bin 目录；只有显式 `--with-skill-install` 才会执行 skill install/status/uninstall，建议搭配临时 `--agent-home`；只有显式 `--draft-export --book <epub-book-id> --export-dir <dir>` 才会创建 draft、validate、export、检查导出 EPUB 结构并默认 discard draft 清理工作区。该 evidence 只证明单平台安装/运行状态，不能替代真实样本、真实外部 agent 或最终 M5 记录。
 
-`acceptance:init` 用来创建一套本地 acceptance workspace，包含 `record.md`、`evidence/`、`bundle/`、`exports/`、`logs/` 以及一个说明 README。文档里引用的 `docs/readany-cli/acceptance/evidence/*.json` 结构可以直接映射到这套 workspace，用它起手能少掉不少手工搭目录和改路径。
+`acceptance:init` 用来创建一套本地 acceptance workspace，包含 `record.md`、`evidence/`、`bundle/`、`exports/`、`logs/` 以及一个说明 README。文档里引用的 `docs/readai-cli/acceptance/evidence/*.json` 结构可以直接映射到这套 workspace，用它起手能少掉不少手工搭目录和改路径。
 
 `acceptance:agent` 用来记录 Codex / Claude Desktop / Cursor 等真实外部客户端的人工验收事实，包括 read/search/RAG、readonly 写入拒绝、draft/export 和 audit 摘要。使用 MCP 的客户端必须传 `--uses-mcp`、脱敏 MCP config、tools/list 摘要和 tool count；脚本会拦截明显未脱敏密钥。每个 evidence 只代表一个真实客户端，不能替代至少两个外部 agent、其中一个使用 MCP 的 strict M5 要求。
 
@@ -298,7 +298,7 @@ pnpm --filter @readany/cli acceptance:assemble -- \
 
 ## 打包 / 安装矩阵
 
-| 平台 | 包来源 | 安装 | `readany doctor --json` | Skill install/status | MCP initialize/tools/list | Draft export | 结果 |
+| 平台 | 包来源 | 安装 | `readai doctor --json` | Skill install/status | MCP initialize/tools/list | Draft export | 结果 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | macOS |  |  |  |  |  |  |  |
 | Windows |  |  |  |  |  |  |  |

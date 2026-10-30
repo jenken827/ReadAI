@@ -1,4 +1,4 @@
-import i18n from "@readany/core/i18n";
+import i18n from "@readai/core/i18n";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check } from "@tauri-apps/plugin-updater";
 

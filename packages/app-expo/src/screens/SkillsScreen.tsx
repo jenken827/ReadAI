@@ -2,9 +2,9 @@ import { ChevronLeftIcon, EditIcon, PlusIcon, PuzzleIcon, Trash2Icon } from "@/c
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { type ThemeColors, fontSize, fontWeight, radius, useColors } from "@/styles/theme";
 import { useNavigation } from "@react-navigation/native";
-import { builtinSkills } from "@readany/core/ai/skills/builtin-skills";
-import { deleteSkill, getSkills, insertSkill, upsertSkill } from "@readany/core/db";
-import type { Skill } from "@readany/core/types";
+import { builtinSkills } from "@readai/core/ai/skills/builtin-skills";
+import { deleteSkill, getSkills, insertSkill, upsertSkill } from "@readai/core/db";
+import type { Skill } from "@readai/core/types";
 /**
  * SkillsScreen — matching Tauri mobile SkillsPage exactly.
  * Built-in skills with toggle, custom skills with edit/delete, create new skill.

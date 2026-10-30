@@ -175,9 +175,9 @@ describe("tool registry", () => {
   it("keeps documented MCP tool lists in sync with the registry", async () => {
     const registeredTools = listTools().map((tool) => tool.name);
     const [readme, playbook, commandSpec] = await Promise.all([
-      readRepoFile("docs/readany-cli/README.md"),
-      readRepoFile("docs/readany-cli/07-delivery-playbook.md"),
-      readRepoFile("docs/readany-cli/05-command-and-tool-spec.md"),
+      readRepoFile("docs/readai-cli/README.md"),
+      readRepoFile("docs/readai-cli/07-delivery-playbook.md"),
+      readRepoFile("docs/readai-cli/05-command-and-tool-spec.md"),
     ]);
 
     expect(

@@ -8,7 +8,7 @@ import {
   normalizeTTSConfig,
   shouldRespeakForSynthChange,
   splitNarrationText,
-} from "@readany/core/tts";
+} from "@readai/core/tts";
 import { Platform } from "react-native";
 import TrackPlayer from "react-native-track-player";
 import { create } from "zustand";

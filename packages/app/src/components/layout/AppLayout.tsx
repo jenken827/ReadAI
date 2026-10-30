@@ -31,8 +31,8 @@ import SkillsPage from "@/pages/Skills";
 import { useAppStore } from "@/stores/app-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useReaderStore } from "@/stores/reader-store";
-import { useFontStore } from "@readany/core/stores";
-import { useSettingsStore } from "@readany/core/stores/settings-store";
+import { useFontStore } from "@readai/core/stores";
+import { useSettingsStore } from "@readai/core/stores/settings-store";
 import { BookOpen } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -69,7 +69,7 @@ export function AppLayout() {
   const customFonts = useFontStore((s) => s.fonts);
   useEffect(() => {
     // 1. Inject <link> tags for CSS-based remote fonts
-    const cssLinkClass = "__readany_remote_css_font__";
+    const cssLinkClass = "__readai_remote_css_font__";
     // Remove old ones that are no longer needed
     for (const el of document.querySelectorAll(`link.${cssLinkClass}`)) {
       el.remove();
@@ -88,7 +88,7 @@ export function AppLayout() {
     if (customFonts.every((f) => f.remoteCssUrl)) return;
     import("@tauri-apps/api/core")
       .then(({ convertFileSrc }) => {
-        const styleId = "__readany_app_font_faces__";
+        const styleId = "__readai_app_font_faces__";
         let el = document.getElementById(styleId) as HTMLStyleElement | null;
         if (!el) {
           el = document.createElement("style");

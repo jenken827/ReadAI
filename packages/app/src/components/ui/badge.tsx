@@ -1,5 +1,5 @@
 import { Slot } from "@radix-ui/react-slot";
-import { cn } from "@readany/core/utils";
+import { cn } from "@readai/core/utils";
 import { type VariantProps, cva } from "class-variance-authority";
 import type * as React from "react";
 

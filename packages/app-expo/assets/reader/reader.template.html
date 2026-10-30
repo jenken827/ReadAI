@@ -209,8 +209,8 @@
     function postToRN(type, data) {
       if (RN) RN.postMessage(JSON.stringify({ type, ...data }));
     }
-    window.__READANY_READER_BUILD_ID = 'android-local-server-cors';
-    postToRN('debug', { message: '[ReaderBuild] ' + window.__READANY_READER_BUILD_ID });
+    window.__READAI_READER_BUILD_ID = 'android-local-server-cors';
+    postToRN('debug', { message: '[ReaderBuild] ' + window.__READAI_READER_BUILD_ID });
     Promise.withResolvers ??= function () {
       let resolve;
       let reject;
@@ -262,7 +262,7 @@
 
     // Store user annotations for re-rendering on page change
     const userAnnotations = new Map();
-    const TTS_HIGHLIGHT_KEY = 'readany-tts-highlight';
+    const TTS_HIGHLIGHT_KEY = 'readai-tts-highlight';
     const TTS_ANNOTATION_PREFIX = 'foliate-tts:';
     let ttsHighlightState = {
       cfi: null,
@@ -632,8 +632,8 @@
     }
 
     function attachBookTransformHandler(book) {
-      if (!book || !book.transformTarget || book.__readany_mobile_transform_attached) return;
-      book.__readany_mobile_transform_attached = true;
+      if (!book || !book.transformTarget || book.__readai_mobile_transform_attached) return;
+      book.__readai_mobile_transform_attached = true;
       book.transformTarget.addEventListener('load', ({ detail }) => {
         if (detail && detail.isScript) detail.allow = false;
       });
@@ -1148,11 +1148,11 @@
 
     function armNoteTapGuard(doc, duration = 750) {
       if (!doc) return;
-      doc.__readany_noteTapGuardUntil = Date.now() + duration;
+      doc.__readai_noteTapGuardUntil = Date.now() + duration;
     }
 
     function isNoteTapGuardActive(doc) {
-      return !!doc?.__readany_noteTapGuardUntil && doc.__readany_noteTapGuardUntil > Date.now();
+      return !!doc?.__readai_noteTapGuardUntil && doc.__readai_noteTapGuardUntil > Date.now();
     }
 
     function isFootnoteMarkerText(text) {
@@ -1345,8 +1345,8 @@
 
     // Attach long-press note tooltip detection to each doc
     function attachNoteLongPress(doc) {
-      if (doc.__readany_noteLongPress) return;
-      doc.__readany_noteLongPress = true;
+      if (doc.__readai_noteLongPress) return;
+      doc.__readai_noteLongPress = true;
 
       const LONG_PRESS_MS = 400;
       let timer = null;
@@ -2069,16 +2069,16 @@
         const bodyStarFontOverride = currentUseBookFonts
           ? ''
           : `:root:not(.vrtl):not(.vltr) body *:not(svg):not(svg *):not(math):not(math *):not(pre):not(pre *):not(code):not(code *):not(kbd):not(kbd *):not(samp):not(samp *) {
-  font-family: var(--readany-font-family) !important;
+  font-family: var(--readai-font-family) !important;
 }`;
 
         const baseStyles = `
           :root {
-            --readany-font-family: ${fontFamily};
+            --readai-font-family: ${fontFamily};
           }
           :root:not(.vrtl):not(.vltr),
           :root:not(.vrtl):not(.vltr) body {
-            font-family: var(--readany-font-family) !important;
+            font-family: var(--readai-font-family) !important;
             font-size: ${fSize}px !important;
             -webkit-text-size-adjust: none;
             text-size-adjust: none;
@@ -2089,7 +2089,7 @@
           }
           :root:is(.vrtl, .vltr),
           :root:is(.vrtl, .vltr) body {
-            font-family: var(--readany-font-family);
+            font-family: var(--readai-font-family);
             font-size: ${fSize}px;
             -webkit-text-size-adjust: none;
             text-size-adjust: none;
@@ -2257,16 +2257,16 @@
       if (!doc || !doc.head) return;
       const { importUrls, fontFaceCSS } = splitCustomFontCSS(css);
 
-      doc.querySelectorAll('link.__readany_css_font__').forEach((el) => el.remove());
+      doc.querySelectorAll('link.__readai_css_font__').forEach((el) => el.remove());
       for (const url of importUrls) {
         const link = doc.createElement('link');
         link.rel = 'stylesheet';
         link.href = url;
-        link.className = '__readany_css_font__';
+        link.className = '__readai_css_font__';
         doc.head.appendChild(link);
       }
 
-      const styleId = '__readany_custom_font_face__';
+      const styleId = '__readai_custom_font_face__';
       let el = doc.getElementById(styleId);
       if (!el) {
         el = doc.createElement('style');
@@ -2285,7 +2285,7 @@
 
     function syncReaderOverrideStylesForDoc(doc, css) {
       if (!doc || !doc.head) return;
-      const styleId = '__readany_reader_overrides__';
+      const styleId = '__readai_reader_overrides__';
       let el = doc.getElementById(styleId);
       if (!el) {
         el = doc.createElement('style');
@@ -2410,7 +2410,7 @@
       doc.documentElement.style.backgroundColor = currentThemeColors.bg;
       if (doc.body) doc.body.style.backgroundColor = currentThemeColors.bg;
       if (!filter) {
-        doc.documentElement.style.setProperty('--readany-pdf-filter', 'none');
+        doc.documentElement.style.setProperty('--readai-pdf-filter', 'none');
         return;
       }
       var isLight = pdfPageLightCache[index];
@@ -2418,11 +2418,11 @@
         waitForPdfPageCanvas(doc).then(function (canvas) {
           var light = canvas ? analyzeCanvasIsLight(canvas) : true;
           pdfPageLightCache[index] = light;
-          doc.documentElement.style.setProperty('--readany-pdf-filter', light ? filter : 'none');
+          doc.documentElement.style.setProperty('--readai-pdf-filter', light ? filter : 'none');
         });
         return;
       }
-      doc.documentElement.style.setProperty('--readany-pdf-filter', isLight ? filter : 'none');
+      doc.documentElement.style.setProperty('--readai-pdf-filter', isLight ? filter : 'none');
     }
 
     function reapplyPdfThemeFilters() {
@@ -2440,12 +2440,12 @@
         doc.documentElement.style.backgroundColor = currentThemeColors.bg;
         if (doc.body) doc.body.style.backgroundColor = currentThemeColors.bg;
         if (!filter) {
-          doc.documentElement.style.setProperty('--readany-pdf-filter', 'none');
+          doc.documentElement.style.setProperty('--readai-pdf-filter', 'none');
           continue;
         }
         var isLight = pdfPageLightCache[index];
         doc.documentElement.style.setProperty(
-          '--readany-pdf-filter',
+          '--readai-pdf-filter',
           isLight === false ? 'none' : filter,
         );
       }
@@ -2473,8 +2473,8 @@ ${EINK_DOC_CSS}
 
     // ─── Document styles ───
     function normalizeBrOnlyParagraphs(doc) {
-      if (!doc || doc.__readany_br_paragraphs_normalized) return;
-      doc.__readany_br_paragraphs_normalized = true;
+      if (!doc || doc.__readai_br_paragraphs_normalized) return;
+      doc.__readai_br_paragraphs_normalized = true;
 
       const body = doc.body;
       if (!body || body.querySelectorAll('p').length > 2) return;
@@ -2530,7 +2530,7 @@ ${EINK_DOC_CSS}
         }
 
         const p = doc.createElement('p');
-        p.className = '__readany_br_paragraph';
+        p.className = '__readai_br_paragraph';
         for (const node of pending) p.appendChild(node);
         fragment.appendChild(p);
         pending = [];
@@ -2565,7 +2565,7 @@ ${EINK_DOC_CSS}
         return false;
       }
       container.replaceChildren(fragment);
-      container.setAttribute('data-readany-br-paragraphs', '');
+      container.setAttribute('data-readai-br-paragraphs', '');
       return true;
     }
 
@@ -2601,7 +2601,7 @@ ${EINK_DOC_CSS}
     function applyDocStyles(doc) {
       applyEinkToDoc(doc);
       if (currentBookIsPdf) {
-        const styleId = '__readany_pdf_styles__';
+        const styleId = '__readai_pdf_styles__';
         let style = doc.getElementById(styleId);
         if (!style) {
           style = doc.createElement('style');
@@ -2658,8 +2658,8 @@ ${EINK_DOC_CSS}
 
     // ─── Tap detection ───
     function attachTapListener(doc) {
-      if (doc.__readany_tap) return;
-      doc.__readany_tap = true;
+      if (doc.__readai_tap) return;
+      doc.__readai_tap = true;
 
       const MAX_TAP_MS = 250;
       const MOVE_THRESHOLD = 12;
@@ -2670,7 +2670,7 @@ ${EINK_DOC_CSS}
           tapState = null;
           return;
         }
-        if (doc.__readany_selection_interaction) {
+        if (doc.__readai_selection_interaction) {
           tapState = null;
           return;
         }
@@ -2699,7 +2699,7 @@ ${EINK_DOC_CSS}
           tapState = null;
           return;
         }
-        if (doc.__readany_selection_interaction) {
+        if (doc.__readai_selection_interaction) {
           tapState = null;
           return;
         }
@@ -2717,8 +2717,8 @@ ${EINK_DOC_CSS}
       }, { passive: true });
 
       doc.addEventListener('touchend', (e) => {
-        if (doc.__readany_selection_tap_guard_until > Date.now() && !doc.__readany_selection_tap_guard_consumed) {
-          doc.__readany_selection_tap_guard_consumed = true;
+        if (doc.__readai_selection_tap_guard_until > Date.now() && !doc.__readai_selection_tap_guard_consumed) {
+          doc.__readai_selection_tap_guard_consumed = true;
           tapState = null;
           return;
         }
@@ -2726,7 +2726,7 @@ ${EINK_DOC_CSS}
           tapState = null;
           return;
         }
-        if (doc.__readany_selection_interaction) {
+        if (doc.__readai_selection_interaction) {
           tapState = null;
           return;
         }
@@ -2802,8 +2802,8 @@ ${EINK_DOC_CSS}
     }
 
     function attachPullBookmarkListener(doc) {
-      if (doc.__readany_pullBookmark) return;
-      doc.__readany_pullBookmark = true;
+      if (doc.__readai_pullBookmark) return;
+      doc.__readai_pullBookmark = true;
 
       const ACTIVATE_DISTANCE = 10;
       const INTENT_THRESHOLD = 14;
@@ -2933,8 +2933,8 @@ ${EINK_DOC_CSS}
 
     // ─── Selection detection ───
     function attachSelectionListener(doc) {
-      if (doc.__readany_selection) return;
-      doc.__readany_selection = true;
+      if (doc.__readai_selection) return;
+      doc.__readai_selection = true;
 
       let selTimer = null;
       let iosHackPending = false;
@@ -2949,7 +2949,7 @@ ${EINK_DOC_CSS}
       })();
 
       function markSelectionInteraction(active) {
-        doc.__readany_selection_interaction = !!active;
+        doc.__readai_selection_interaction = !!active;
       }
 
       function scheduleClearSelectionInteraction() {
@@ -2975,11 +2975,11 @@ ${EINK_DOC_CSS}
           const range = sel.getRangeAt(0);
           // iOS hack: remove and re-add to dismiss system menu
           iosHackPending = true;
-          doc.__readany_isJiggling = true;
+          doc.__readai_isJiggling = true;
           sel.removeAllRanges();
           setTimeout(() => {
             sel.addRange(range);
-            doc.__readany_isJiggling = false;
+            doc.__readai_isJiggling = false;
             iosHackPending = false;
             emitSelection(doc, sel, range);
           }, 30);
@@ -2987,7 +2987,7 @@ ${EINK_DOC_CSS}
       }, { passive: true, capture: true });
 
       doc.addEventListener('selectionchange', () => {
-        if (doc.__readany_isJiggling) return;
+        if (doc.__readai_isJiggling) return;
         if (iosHackPending) return;
         if (selTimer) clearTimeout(selTimer);
         selTimer = setTimeout(() => {
@@ -3062,8 +3062,8 @@ ${EINK_DOC_CSS}
     }
 
     function armSelectionTapGuardForDocument(doc) {
-      doc.__readany_selection_tap_guard_until = Date.now() + 350;
-      doc.__readany_selection_tap_guard_consumed = false;
+      doc.__readai_selection_tap_guard_until = Date.now() + 350;
+      doc.__readai_selection_tap_guard_consumed = false;
     }
 
     // ─── TOC conversion ───
@@ -3591,7 +3591,7 @@ ${EINK_DOC_CSS}
       'rt',
       'rp',
       'sup',
-      '.readany-translation',
+      '.readai-translation',
       '[role="doc-noteref"]',
       '[role="doc-footnote"]',
       '[epub\\:type~="noteref"]',
@@ -4721,11 +4721,11 @@ ${EINK_DOC_CSS}
         if (!doc) return;
 
         // Inject CSS once
-        if (!doc.getElementById('readany-chapter-translation-style')) {
+        if (!doc.getElementById('readai-chapter-translation-style')) {
           var style = doc.createElement('style');
-          style.id = 'readany-chapter-translation-style';
+          style.id = 'readai-chapter-translation-style';
           style.textContent = [
-            '.readany-translation {',
+            '.readai-translation {',
             '  color: #6b7280;',
             '  font-size: 0.9em;',
             '  line-height: 1.5;',
@@ -4735,11 +4735,11 @@ ${EINK_DOC_CSS}
             '  border-left: 2px solid #d1d5db;',
             '  opacity: 0.85;',
             '}',
-            '.readany-translation[data-hidden="true"] { display: none; }',
-            '.readany-translation[data-solo="true"] { color: inherit; font-size: inherit; line-height: inherit; margin-top: 0; margin-bottom: 0.8em; padding-left: 0; border-left: none; opacity: 1; }',
+            '.readai-translation[data-hidden="true"] { display: none; }',
+            '.readai-translation[data-solo="true"] { color: inherit; font-size: inherit; line-height: inherit; margin-top: 0; margin-bottom: 0.8em; padding-left: 0; border-left: none; opacity: 1; }',
             '[data-translate-id][data-original-hidden="true"] { display: none; }',
             '@media (prefers-color-scheme: dark) {',
-            '  .readany-translation { color: #9ca3af; border-left-color: #4b5563; }',
+            '  .readai-translation { color: #9ca3af; border-left-color: #4b5563; }',
             '}'
           ].join('\n');
           doc.head.appendChild(style);
@@ -4752,14 +4752,14 @@ ${EINK_DOC_CSS}
           if (!el) continue;
           el.setAttribute('data-original-hidden', String(!visibility.originalVisible));
           // Skip if already injected
-          if (el.nextElementSibling && el.nextElementSibling.classList.contains('readany-translation')) {
+          if (el.nextElementSibling && el.nextElementSibling.classList.contains('readai-translation')) {
             el.nextElementSibling.setAttribute('data-hidden', String(!visibility.translationVisible));
             el.nextElementSibling.setAttribute('data-solo', String(!visibility.originalVisible && visibility.translationVisible));
             continue;
           }
 
           var div = doc.createElement('div');
-          div.className = 'readany-translation';
+          div.className = 'readai-translation';
           div.setAttribute('data-para-id', r.paragraphId);
           div.setAttribute('data-hidden', String(!visibility.translationVisible));
           div.setAttribute('data-solo', String(!visibility.originalVisible && visibility.translationVisible));
@@ -4793,11 +4793,11 @@ ${EINK_DOC_CSS}
         }
         if (!doc) return;
 
-        var elements = doc.querySelectorAll('.readany-translation');
+        var elements = doc.querySelectorAll('.readai-translation');
         for (var i = 0; i < elements.length; i++) {
           elements[i].remove();
         }
-        var style = doc.getElementById('readany-chapter-translation-style');
+        var style = doc.getElementById('readai-chapter-translation-style');
         if (style) style.remove();
       } catch (err) {
         console.error('[WebView] Error removing translations:', err);
@@ -4884,10 +4884,10 @@ ${EINK_DOC_CSS}
     var _rubyMode = null;     // "zh-pinyin" | "zh-zhuyin" | null
 
     var CJK_RE = /[一-鿿㐀-䶿豈-﫿]/;
-    var RUBY_STYLE_ID = 'readany-ruby-style';
+    var RUBY_STYLE_ID = 'readai-ruby-style';
     var RUBY_PROCESSED_ATTR = 'data-ruby-processed';
     // 记在 document 对象上的"这一章已按某模式注完"标记，避免章节切换时反复全量扫节点
-    var RUBY_DONE_ATTR = '__readanyRubyDone';
+    var RUBY_DONE_ATTR = '__readaiRubyDone';
 
     function rubyAnnotateChinese(text) {
       if ((!_rubyWordDict && !_rubyCharDict) || !text) return [{ char: text, reading: '', needsRuby: false }];
@@ -4941,15 +4941,15 @@ ${EINK_DOC_CSS}
       var style = doc.createElement('style');
       style.id = RUBY_STYLE_ID;
       style.textContent = [
-        '.readany-ruby rt { font-size: 0.5em; line-height: 1; color: var(--readany-ruby-color, #888); font-weight: normal; user-select: none; -webkit-user-select: none; }',
-        '.readany-ruby { ruby-align: center; }',
-        '.readany-ruby-container { ruby-position: over; -webkit-ruby-position: before; }'
+        '.readai-ruby rt { font-size: 0.5em; line-height: 1; color: var(--readai-ruby-color, #888); font-weight: normal; user-select: none; -webkit-user-select: none; }',
+        '.readai-ruby { ruby-align: center; }',
+        '.readai-ruby-container { ruby-position: over; -webkit-ruby-position: before; }'
       ].join('\n');
       if (doc.head) doc.head.appendChild(style);
     }
 
     function rubyShouldSkip(el) {
-      if (el.closest && el.closest('.readany-translation')) return true;
+      if (el.closest && el.closest('.readai-translation')) return true;
       if (el.closest && el.closest('ruby')) return true;
       if (el.closest && el.closest('rt')) return true;
       if (el.closest && el.closest('[' + RUBY_PROCESSED_ATTR + ']')) return true;
@@ -5091,12 +5091,12 @@ ${EINK_DOC_CSS}
       var tokens = rubyAnnotateChinese(text);
       var span = doc.createElement('span');
       span.setAttribute(RUBY_PROCESSED_ATTR, 'true');
-      span.className = 'readany-ruby-container';
+      span.className = 'readai-ruby-container';
       for (var tki = 0; tki < tokens.length; tki++) {
         var token = tokens[tki];
         if (token.needsRuby && token.reading) {
           var ruby = doc.createElement('ruby');
-          ruby.className = 'readany-ruby';
+          ruby.className = 'readai-ruby';
           ruby.textContent = token.char;
           var rt = doc.createElement('rt');
           rt.textContent = token.reading;
@@ -5293,7 +5293,7 @@ ${EINK_DOC_CSS}
     }
   </script>
 
-  <!-- __READANY_FOLIATE_BUNDLE_INSERT_POINT_7f3a9b2e__ -->
+  <!-- __READAI_FOLIATE_BUNDLE_INSERT_POINT_7f3a9b2e__ -->
 
   <script>
     // Signal ready AFTER foliate-js is loaded

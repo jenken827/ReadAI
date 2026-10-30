@@ -1,10 +1,10 @@
 {
-  "name": "@readany/cli",
+  "name": "@readai/cli",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "bin": {
-    "readany": "./dist/bin/readany.js"
+    "readai": "./dist/bin/readai.js"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -22,13 +22,13 @@
     "acceptance:status": "node scripts/acceptance-status.mjs",
     "acceptance:validate": "node scripts/validate-acceptance.mjs",
     "preflight:release": "node scripts/release-preflight.mjs",
-    "dev": "tsx src/bin/readany.ts",
+    "dev": "tsx src/bin/readai.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@readany/core": "workspace:*",
+    "@readai/core": "workspace:*",
     "pdfjs-dist": "^5.5.207"
   },
   "optionalDependencies": {

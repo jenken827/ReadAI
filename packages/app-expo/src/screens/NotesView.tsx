@@ -16,15 +16,15 @@ import { useAnnotationStore, useLibraryStore, useSettingsStore } from "@/stores"
 import { useColors, useTheme } from "@/styles/theme";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { getHighlightsWithBook, type HighlightWithBook } from "@readany/core/db/database";
-import { AnnotationExporter, type ExportFormat } from "@readany/core/export";
+import { getHighlightsWithBook, type HighlightWithBook } from "@readai/core/db/database";
+import { AnnotationExporter, type ExportFormat } from "@readai/core/export";
 import {
   createSelectionNoteMutation,
   pageNoteLabel,
   sortAnnotationsByPosition,
-} from "@readany/core/reader";
-import type { Highlight } from "@readany/core/types";
-import { eventBus } from "@readany/core/utils/event-bus";
+} from "@readai/core/reader";
+import type { Highlight } from "@readai/core/types";
+import { eventBus } from "@readai/core/utils/event-bus";
 import { PageNoteModal } from "./reader/PageNoteModal";
 /**
  * NotesScreen — matching Tauri mobile NotesPage exactly.

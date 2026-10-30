@@ -1,5 +1,5 @@
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
-import { cn } from "@readany/core/utils";
+import { cn } from "@readai/core/utils";
 import { Check } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 

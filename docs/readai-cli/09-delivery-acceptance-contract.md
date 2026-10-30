@@ -10,7 +10,7 @@ ReadAny CLI 的目标不是做一个孤立命令行工具，而是做 ReadAny �
 
 ```text
 外部 AI / 高级用户
-  -> readany CLI / MCP
+  -> readai CLI / MCP
   -> ReadAny 受控能力
   -> 本地书库、笔记、RAG、EPUB draft、导出
 ```
@@ -30,17 +30,17 @@ ReadAny CLI 的目标不是做一个孤立命令行工具，而是做 ReadAny �
 必须有：
 
 - `packages/cli` 独立 package。
-- `readany --version`。
-- `readany doctor --json`。
-- `readany install` / `readany uninstall`。
-- `readany agent setup --user --client <client> --profile readonly --json` / `readany agent uninstall --user --json`。
-- `readany tools list --json`。
-- `readany skill install` / `readany skill update` / `readany skill uninstall` / `readany skill status --json`。
-- `readany mcp serve --profile readonly`。
+- `readai --version`。
+- `readai doctor --json`。
+- `readai install` / `readai uninstall`。
+- `readai agent setup --user --client <client> --profile readonly --json` / `readai agent uninstall --user --json`。
+- `readai tools list --json`。
+- `readai skill install` / `readai skill update` / `readai skill uninstall` / `readai skill status --json`。
+- `readai mcp serve --profile readonly`。
 - MCP `initialize`、`tools/list`、`tools/call`。
 - profile / scope 权限模型。
 - 最小审计日志。
-- 审计日志读取：`audit.list` / `readany audit list --json`。
+- 审计日志读取：`audit.list` / `readai audit list --json`。
 
 做到这个程度，外部 AI 才能“发现 ReadAny”。
 
@@ -48,28 +48,28 @@ ReadAny CLI 的目标不是做一个孤立命令行工具，而是做 ReadAny �
 
 必须有：
 
-- 书籍列表：`books.list` / `readany books list`。
-- 书籍搜索：`books.search` / `readany books search`。
-- 书籍元数据：`books.get` / `readany book get`。
-- 笔记搜索：`notes.search` / `readany notes search`。
-- 高亮搜索：`highlights.search` / `readany highlights search`。
-- 书签列表：`readany bookmarks list`。
-- skills 列表：`readany skills list`。
-- 已索引章节目录：`chapters.list` / `readany chapters list`。
-- 已索引章节读取：`chapters.get` / `readany chapter get`。
-- 当前书 / 当前章 / 选区上下文：`context.get` / `readany context get`。
-- RAG chunks 检索：`rag.search` / `readany rag search --mode bm25|hybrid|vector`。
-- EPUB 结构检查：`epub.inspect` / `readany epub inspect --profile editor`。
-- EPUB draft 创建：`epub.draft.create` / `readany epub draft create --profile editor`。
-- EPUB draft 章节读取：`epub.chapter.read` / `readany epub chapter read --profile editor`。
-- EPUB draft 章节替换：`epub.chapter.patch` / `readany epub chapter patch --profile editor`。
-- EPUB draft 批量章节替换：`epub.chapters.patch` / `readany epub chapters patch --profile editor`。
-- EPUB draft 元数据修改：`epub.metadata.patch` / `readany epub metadata patch --profile editor`。
-- EPUB draft 操作历史：`epub.history` / `readany epub history --profile editor`。
-- EPUB draft 差异查看：`epub.diff` / `readany epub diff --profile editor`。
-- EPUB draft 结构校验：`epub.validate` / `readany epub validate --profile publisher`。
-- EPUB draft 导出：`epub.export` / `readany epub export --profile publisher --output <path>`。
-- notes 导出：`notes.export` / `readany notes export --profile publisher --output <path> --format markdown`。
+- 书籍列表：`books.list` / `readai books list`。
+- 书籍搜索：`books.search` / `readai books search`。
+- 书籍元数据：`books.get` / `readai book get`。
+- 笔记搜索：`notes.search` / `readai notes search`。
+- 高亮搜索：`highlights.search` / `readai highlights search`。
+- 书签列表：`readai bookmarks list`。
+- skills 列表：`readai skills list`。
+- 已索引章节目录：`chapters.list` / `readai chapters list`。
+- 已索引章节读取：`chapters.get` / `readai chapter get`。
+- 当前书 / 当前章 / 选区上下文：`context.get` / `readai context get`。
+- RAG chunks 检索：`rag.search` / `readai rag search --mode bm25|hybrid|vector`。
+- EPUB 结构检查：`epub.inspect` / `readai epub inspect --profile editor`。
+- EPUB draft 创建：`epub.draft.create` / `readai epub draft create --profile editor`。
+- EPUB draft 章节读取：`epub.chapter.read` / `readai epub chapter read --profile editor`。
+- EPUB draft 章节替换：`epub.chapter.patch` / `readai epub chapter patch --profile editor`。
+- EPUB draft 批量章节替换：`epub.chapters.patch` / `readai epub chapters patch --profile editor`。
+- EPUB draft 元数据修改：`epub.metadata.patch` / `readai epub metadata patch --profile editor`。
+- EPUB draft 操作历史：`epub.history` / `readai epub history --profile editor`。
+- EPUB draft 差异查看：`epub.diff` / `readai epub diff --profile editor`。
+- EPUB draft 结构校验：`epub.validate` / `readai epub validate --profile publisher`。
+- EPUB draft 导出：`epub.export` / `readai epub export --profile publisher --output <path>`。
+- notes 导出：`notes.export` / `readai notes export --profile publisher --output <path> --format markdown`。
 
 当前约束：
 
@@ -190,7 +190,7 @@ ReadAny CLI 的目标不是做一个孤立命令行工具，而是做 ReadAny �
 
 ### core / domain service
 
-业务能力优先放在 `@readany/core` 或清晰领域服务里。CLI 不应该自己解析复杂 EPUB、不应该自己拼业务状态，也不应该绕过 ReadAny 的数据边界。
+业务能力优先放在 `@readai/core` 或清晰领域服务里。CLI 不应该自己解析复杂 EPUB、不应该自己拼业务状态，也不应该绕过 ReadAny 的数据边界。
 
 ### CLI 命令
 
@@ -248,19 +248,19 @@ Skill 负责告诉外部 AI：
 Skill 安装位置固定为通用 agent home：
 
 ```text
-$AGENT_HOME/skills/readany/SKILL.md
-~/.agent/skills/readany/SKILL.md
+$AGENT_HOME/skills/readai/SKILL.md
+~/.agent/skills/readai/SKILL.md
 ```
 
-`agent setup --client codex|claude|cursor|opencode` 可以从这个 canonical skill 创建客户端目录链接；`agent setup --client all` 会一次性创建全部已知链接和 `~/.agents/skills/readany` 兼容链接。
+`agent setup --client codex|claude|cursor|opencode` 可以从这个 canonical skill 创建客户端目录链接；`agent setup --client all` 会一次性创建全部已知链接和 `~/.agents/skills/readai` 兼容链接。
 
 ### 桌面端
 
 桌面端只做管理入口：
 
-- 调 `readany doctor --json`。
+- 调 `readai doctor --json`。
 - 调 CLI install / uninstall。
-- 复制并可执行 `readany agent setup ... --json` 给外部 AI。
+- 复制并可执行 `readai agent setup ... --json` 给外部 AI。
 - 调 skill install / uninstall。
 - 复制 MCP 配置。
 - 展示审计和 profile 状态。
@@ -286,7 +286,7 @@ $AGENT_HOME/skills/readany/SKILL.md
 
 必须覆盖：
 
-- 临时 `READANY_HOME` 中 seed 数据。
+- 临时 `READAI_HOME` 中 seed 数据。
 - CLI 从临时库读取数据。
 - MCP `tools/list` 只列真实工具。
 - MCP `tools/call` 成功路径。
@@ -297,7 +297,7 @@ $AGENT_HOME/skills/readany/SKILL.md
 
 必须覆盖：
 
-- build 后的 `dist/bin/readany.js`。
+- build 后的 `dist/bin/readai.js`。
 - `install` / `uninstall`。
 - `agent setup` / `agent uninstall`，并检查临时 bin shim、临时 skill 文件和 MCP snippet。
 - `doctor`。
@@ -318,8 +318,8 @@ $AGENT_HOME/skills/readany/SKILL.md
 可自动复现的外部 agent smoke：
 
 ```bash
-pnpm --filter @readany/cli build
-pnpm --filter @readany/cli smoke:agent
+pnpm --filter @readai/cli build
+pnpm --filter @readai/cli smoke:agent
 ```
 
 该 smoke 使用 built CLI 的 stdio MCP 跑 readonly 发现/搜索、PDF fallback 章节读取、readonly 写入拒绝、editor draft 批量章节修改和 toc rebuild、publisher validate/export、audit 摘要、原 EPUB hash 不变，以及导出 EPUB 重新入库后的 inspect / chapter read 检查。它是 M5 外部 agent 验收的自动化前置证据；真实 Codex / Claude Desktop / Cursor 手工验收仍需另外记录。
@@ -342,10 +342,10 @@ pnpm --filter @readany/cli smoke:agent
 CLI 相关改动每次提交前必须跑：
 
 ```bash
-pnpm --filter @readany/cli check
-pnpm --filter @readany/cli test
-pnpm --filter @readany/cli build
-pnpm --filter @readany/cli smoke:agent
+pnpm --filter @readai/cli check
+pnpm --filter @readai/cli test
+pnpm --filter @readai/cli build
+pnpm --filter @readai/cli smoke:agent
 git diff --check
 ```
 
@@ -355,7 +355,7 @@ CLI release preflight 可以用一个入口跑完整前置检查：
 pnpm cli:preflight
 ```
 
-该入口顺序执行 CLI check/test/build、built CLI external agent smoke、Tauri CLI bridge tests 和 `cargo check`。它适合本地发布前检查，也适合后续接入 release CI；只想验证 JS/CLI 层时可以运行 `pnpm --filter @readany/cli preflight:release -- --skip-rust`。
+该入口顺序执行 CLI check/test/build、built CLI external agent smoke、Tauri CLI bridge tests 和 `cargo check`。它适合本地发布前检查，也适合后续接入 release CI；只想验证 JS/CLI 层时可以运行 `pnpm --filter @readai/cli preflight:release -- --skip-rust`。
 
 触碰桌面设置页、draft 工作区或 app 前端时，使用 full preflight：
 
@@ -368,7 +368,7 @@ pnpm cli:preflight:full
 触碰桌面客户端或 Tauri bridge 时还要跑：
 
 ```bash
-cargo test readany_cli --lib
+cargo test readai_cli --lib
 cargo check
 pnpm --filter app build
 ```
@@ -376,7 +376,7 @@ pnpm --filter app build
 触碰打包资源、安装器或设置页时还要确认：
 
 ```bash
-pnpm --filter @readany/cli build
+pnpm --filter @readai/cli build
 pnpm --filter app tauri info
 ```
 
@@ -385,7 +385,7 @@ Release workflow 后续应在 macOS / Windows / Linux Tauri matrix 的 `tauri-ac
 所有测试必须显式使用临时：
 
 ```text
-READANY_HOME
+READAI_HOME
 AGENT_HOME
 ```
 
@@ -431,9 +431,9 @@ AGENT_HOME
 M1 通过条件：
 
 - CLI check / test / build 全过。
-- `readany doctor --json` 可解析。
-- `readany skill status --json` 可解析。
-- `readany tools list --json` 只列真实工具。
+- `readai doctor --json` 可解析。
+- `readai skill status --json` 可解析。
+- `readai tools list --json` 只列真实工具。
 - readonly MCP 可 `initialize`、`tools/list`、`tools/call`。
 - 构建后 CLI 的 `mcp serve` stdio smoke 通过。
 - 可列书、搜书、读书籍元数据、搜笔记、搜高亮。

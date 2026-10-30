@@ -1,11 +1,11 @@
 import { useLibraryStore } from "@/stores/library-store";
 import { useVectorModelStore } from "@/stores/vector-model-store";
-import { triggerVectorizeBook as coreTriggerVectorizeBook } from "@readany/core/rag";
+import { triggerVectorizeBook as coreTriggerVectorizeBook } from "@readai/core/rag";
 import type {
   ChapterData,
   VectorizeStatusCallback,
   VectorizeTriggerConfig,
-} from "@readany/core/rag";
+} from "@readai/core/rag";
 
 export type { VectorizeStatusCallback };
 

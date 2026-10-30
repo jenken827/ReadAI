@@ -1,5 +1,5 @@
-import type { ITTSPlayer, TTSConfig } from "@readany/core/tts";
-import { fetchEdgeTTSAudio, splitIntoChunks } from "@readany/core/tts";
+import type { ITTSPlayer, TTSConfig } from "@readai/core/tts";
+import { fetchEdgeTTSAudio, splitIntoChunks } from "@readai/core/tts";
 import { File, Paths } from "expo-file-system";
 import { AppState, type AppStateStatus, Image, Platform } from "react-native";
 import TrackPlayer, { Event, State } from "react-native-track-player";

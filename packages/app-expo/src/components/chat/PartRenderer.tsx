@@ -13,7 +13,7 @@ import type {
   ReasoningPart,
   TextPart,
   ToolCallPart,
-} from "@readany/core/types/message";
+} from "@readai/core/types/message";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

@@ -42,12 +42,12 @@ import {
   DEFAULT_WEBDAV_IMPORT_REMOTE_ROOT,
   type WebDavImportSource,
   getPlatformService,
-} from "@readany/core";
-import { setFallbackContentProvider } from "@readany/core/ai";
-import { onLibraryChanged } from "@readany/core/events/library-events";
-import { useSyncStore } from "@readany/core/stores";
-import { SYNC_SECRET_KEYS } from "@readany/core/sync/sync-backend";
-import type { Book, BookGroup, SortField } from "@readany/core/types";
+} from "@readai/core";
+import { setFallbackContentProvider } from "@readai/core/ai";
+import { onLibraryChanged } from "@readai/core/events/library-events";
+import { useSyncStore } from "@readai/core/stores";
+import { SYNC_SECRET_KEYS } from "@readai/core/sync/sync-backend";
+import type { Book, BookGroup, SortField } from "@readai/core/types";
 import * as DocumentPicker from "expo-document-picker";
 import { File as ExpoFile } from "expo-file-system";
 /**
@@ -539,7 +539,7 @@ export function LibraryScreen() {
 
   const handleConnectTemporaryWebDav = useCallback(
     async (source: WebDavImportSource) => {
-      const { WebDavImportService } = await import("@readany/core");
+      const { WebDavImportService } = await import("@readai/core");
       const service = new WebDavImportService(source);
       await service.testConnection();
       setTemporaryWebDavOpen(false);

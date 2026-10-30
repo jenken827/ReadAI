@@ -7,7 +7,7 @@ import {
   groupEdgeTTSVoices,
   type TTSConfig,
   type TTSPlayState,
-} from "@readany/core/tts";
+} from "@readai/core/tts";
 import { getSystemVoices } from "@/lib/tts/tts-service";
 import { TTSSleepTimerControl } from "@/components/tts/TTSSleepTimerControl";
 import {

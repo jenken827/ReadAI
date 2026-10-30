@@ -53,14 +53,14 @@ ReadAny CLI 不是一个给人类敲命令的小工具，而是 ReadAny 的本�
 
 ### 2.1 CLI 基础
 
-- `readany --version`
-- `readany doctor --json`
-- `readany install`
-- `readany uninstall`
-- `readany tools list --json`
-- `readany skill install`
-- `readany skill uninstall`
-- `readany skill status --json`
+- `readai --version`
+- `readai doctor --json`
+- `readai install`
+- `readai uninstall`
+- `readai tools list --json`
+- `readai skill install`
+- `readai skill uninstall`
+- `readai skill status --json`
 
 ### 2.2 只读数据
 
@@ -81,9 +81,9 @@ ReadAny CLI 不是一个给人类敲命令的小工具，而是 ReadAny 的本�
 
 ### 2.3 外部 AI 入口
 
-- `readany mcp serve --profile readonly`
-- `readany mcp serve --profile editor`
-- `readany mcp serve --profile publisher`
+- `readai mcp serve --profile readonly`
+- `readai mcp serve --profile editor`
+- `readai mcp serve --profile publisher`
 - `initialize`
 - `tools/list`
 - `tools/call`
@@ -148,8 +148,8 @@ Reader AI 入口负责当前阅读语境里的“修本章 / 修全书 / 生成�
 
 ### 3.1 分层
 
-- `@readany/core` 放真正的领域能力
-- `@readany/cli` 放命令入口、权限、协议和安装器
+- `@readai/core` 放真正的领域能力
+- `@readai/cli` 放命令入口、权限、协议和安装器
 - MCP 放外部 AI 访问面
 - Skill 放使用说明和调用模板
 - 桌面端放图形化管理入口
@@ -265,23 +265,23 @@ Reader AI 入口负责当前阅读语境里的“修本章 / 修全书 / 生成�
 - editor / publisher profile 只能做各自允许的事
 - MCP `tools/list` 只列真实工具
 - 构建后 CLI 的 MCP stdio smoke
-- 测试必须用临时 `READANY_HOME` / `AGENT_HOME`
+- 测试必须用临时 `READAI_HOME` / `AGENT_HOME`
 
 ### 4.3 Smoke 测试
 
 必须有：
 
 ```bash
-pnpm --filter @readany/cli check
-pnpm --filter @readany/cli test
-pnpm --filter @readany/cli build
+pnpm --filter @readai/cli check
+pnpm --filter @readai/cli test
+pnpm --filter @readai/cli build
 git diff --check
 ```
 
 触碰桌面客户端或 Tauri bridge 时还要跑：
 
 ```bash
-cargo test readany_cli --lib
+cargo test readai_cli --lib
 cargo check
 pnpm --filter app build
 ```
@@ -289,8 +289,8 @@ pnpm --filter app build
 MCP smoke：
 
 ```bash
-printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n' | readany mcp serve --profile readonly
-printf '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | readany mcp serve --profile readonly
+printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n' | readai mcp serve --profile readonly
+printf '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | readai mcp serve --profile readonly
 ```
 
 ### 4.4 手工验证
@@ -323,7 +323,7 @@ printf '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | readany 
 [ ] 有权限测试
 [ ] 有文档
 [ ] README / help / tools/list 状态一致
-[ ] 测试使用临时 READANY_HOME / AGENT_HOME
+[ ] 测试使用临时 READAI_HOME / AGENT_HOME
 ```
 
 MCP tool 额外要求：
@@ -465,7 +465,7 @@ M5 可以停下来验收：
 
 ## 8. 验收记录
 
-每次 milestone 验收后，都要在 `docs/readany-cli/acceptance/` 下补一份记录。
+每次 milestone 验收后，都要在 `docs/readai-cli/acceptance/` 下补一份记录。
 
 模板见：[acceptance/TEMPLATE.md](acceptance/TEMPLATE.md)
 

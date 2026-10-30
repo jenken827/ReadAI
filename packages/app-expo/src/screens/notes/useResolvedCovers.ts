@@ -2,7 +2,7 @@
  * useResolvedCovers — resolves relative book cover paths to absolute platform paths.
  * Shared between NotesView and StatsScreen.
  */
-import { getPlatformService } from "@readany/core/services";
+import { getPlatformService } from "@readai/core/services";
 import { useEffect, useState } from "react";
 
 const EMPTY_ITEMS: readonly [] = [];

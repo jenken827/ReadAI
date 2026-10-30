@@ -38,7 +38,7 @@ export type UninstallResult = {
   extraRemoved?: string[];
 };
 
-const MANAGED_SHIM_MARKER = "readany-cli-managed";
+const MANAGED_SHIM_MARKER = "readai-cli-managed";
 
 function getDefaultUserBinDir(platformName: NodeJS.Platform): string {
   if (platformName === "win32") {
@@ -67,7 +67,7 @@ export function resolveShimPath(options: InstallOptions): {
     mode === "global"
       ? (options.globalBinDir ?? getDefaultGlobalBinDir(platformName))
       : (options.userBinDir ?? getDefaultUserBinDir(platformName));
-  const commandName = platformName === "win32" ? "readany.cmd" : "readany";
+  const commandName = platformName === "win32" ? "readai.cmd" : "readai";
 
   return {
     path: join(binDir, commandName),
@@ -97,7 +97,7 @@ async function pathsReferenceSameFile(firstPath: string, secondPath: string): Pr
 
 async function targetLooksLikeReadAnyCli(targetPath: string): Promise<boolean> {
   const targetName = basename(targetPath);
-  if (!["readany", "readany.js", "readany.ts"].includes(targetName)) return false;
+  if (!["readai", "readai.js", "readai.ts"].includes(targetName)) return false;
   const content = await readFile(targetPath, "utf8").catch(() => "");
   return content.includes(MANAGED_SHIM_MARKER);
 }
@@ -128,7 +128,7 @@ async function assertManagedShim(shimPath: string, binPath: string): Promise<voi
 }
 
 function pathShimCandidates(platformName: NodeJS.Platform, pathEnv: string): string[] {
-  const commandName = platformName === "win32" ? "readany.cmd" : "readany";
+  const commandName = platformName === "win32" ? "readai.cmd" : "readai";
   const paths = pathEnv
     .split(delimiter)
     .filter(Boolean)

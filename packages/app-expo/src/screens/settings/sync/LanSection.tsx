@@ -1,5 +1,5 @@
-import { type LANQRData, createLANServer } from "@readany/core/sync/lan-server";
-import type { ISyncBackend } from "@readany/core/sync/sync-backend";
+import { type LANQRData, createLANServer } from "@readai/core/sync/lan-server";
+import type { ISyncBackend } from "@readai/core/sync/sync-backend";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import Constants from "expo-constants";
 import { Scan } from "lucide-react-native";
@@ -164,7 +164,7 @@ export function LanSection({
         onPress: async () => {
           setLanConnectionState("connecting");
           try {
-            const { createLANBackend } = require("@readany/core/sync/lan-backend");
+            const { createLANBackend } = require("@readai/core/sync/lan-backend");
             const serverUrl = `http://${lanManualIP}:${lanManualPort}`;
             const deviceName = Constants.deviceName || "Mobile";
             const backend = createLANBackend(serverUrl, lanManualPairCode, deviceName);
@@ -206,7 +206,7 @@ export function LanSection({
       setScannerLocked(true);
       setShowScanner(false);
       try {
-        const { parseLANQRData, createLANBackend } = require("@readany/core/sync/lan-backend");
+        const { parseLANQRData, createLANBackend } = require("@readai/core/sync/lan-backend");
         const qrData = parseLANQRData(data);
         if (qrData) {
           setLanManualIP(qrData.ip);

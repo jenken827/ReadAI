@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { decodeConfig, encodeConfig } from "@readany/core/utils";
+import { decodeConfig, encodeConfig } from "@readai/core/utils";
 import { Check, Copy, Download, X } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";

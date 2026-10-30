@@ -1,5 +1,5 @@
-import { UPDATE_API_URL, versionFromTag } from "@readany/core/app-identity";
-import i18n from "@readany/core/i18n";
+import { UPDATE_API_URL, versionFromTag } from "@readai/core/app-identity";
+import i18n from "@readai/core/i18n";
 import { readCommitHash } from "../build-info";
 /**
  * ExpoPlatformService — IPlatformService implementation for Expo / React Native.
@@ -21,7 +21,7 @@ import type {
   IPlatformService,
   IWebSocket,
   WebSocketOptions,
-} from "@readany/core/services";
+} from "@readai/core/services";
 import * as Clipboard from "expo-clipboard";
 import Constants from "expo-constants";
 import * as DocumentPicker from "expo-document-picker";
@@ -32,7 +32,7 @@ import * as SecureStore from "expo-secure-store";
 import * as Sharing from "expo-sharing";
 
 /** Simple KV storage keys tracking (SecureStore doesn't have getAllKeys) */
-const KV_KEYS_INDEX = "__readany_kv_keys__";
+const KV_KEYS_INDEX = "__readai_kv_keys__";
 const SQLITE_OPERATION_QUEUES = new Map<string, Promise<void>>();
 
 export class ExpoPlatformService implements IPlatformService {

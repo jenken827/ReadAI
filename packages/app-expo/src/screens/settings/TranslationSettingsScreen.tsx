@@ -5,7 +5,7 @@ import {
   TRANSLATOR_LANGS,
   TRANSLATOR_PROVIDERS,
   type TranslationTargetLang,
-} from "@readany/core/types/translation";
+} from "@readai/core/types/translation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

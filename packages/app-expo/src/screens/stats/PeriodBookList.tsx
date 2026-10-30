@@ -1,6 +1,6 @@
 import { useColors } from "@/styles/theme";
-import type { PeriodBookStats } from "@readany/core/stats";
-import { getBookProgressPercent } from "@readany/core/utils";
+import type { PeriodBookStats } from "@readai/core/stats";
+import { getBookProgressPercent } from "@readai/core/utils";
 import { useTranslation } from "react-i18next";
 import { Image, Text, View } from "react-native";
 import { makeStyles } from "./stats-styles";

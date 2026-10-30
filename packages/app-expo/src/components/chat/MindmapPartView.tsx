@@ -1,5 +1,5 @@
 import { fontSize as fs, useColors } from "@/styles/theme";
-import type { MindmapPart } from "@readany/core/types/message";
+import type { MindmapPart } from "@readai/core/types/message";
 import { useCallback, useMemo } from "react";
 import { Dimensions, ScrollView, Text, View } from "react-native";
 import Svg, { G, Line, Rect, Text as SvgText } from "react-native-svg";

@@ -11,22 +11,22 @@ const steps = [
   {
     name: "CLI typecheck",
     command: "pnpm",
-    args: ["--filter", "@readany/cli", "check"],
+    args: ["--filter", "@readai/cli", "check"],
   },
   {
     name: "CLI tests",
     command: "pnpm",
-    args: ["--filter", "@readany/cli", "test"],
+    args: ["--filter", "@readai/cli", "test"],
   },
   {
     name: "CLI build",
     command: "pnpm",
-    args: ["--filter", "@readany/cli", "build"],
+    args: ["--filter", "@readai/cli", "build"],
   },
   {
     name: "External agent MCP smoke",
     command: "pnpm",
-    args: ["--filter", "@readany/cli", "smoke:agent"],
+    args: ["--filter", "@readai/cli", "smoke:agent"],
   },
 ];
 
@@ -35,7 +35,7 @@ if (!skipRust) {
     {
       name: "Tauri CLI bridge tests",
       command: "cargo",
-      args: ["test", "readany_cli::tests", "--", "--nocapture"],
+      args: ["test", "readai_cli::tests", "--", "--nocapture"],
       cwd: resolve(repoRoot, "packages/app/src-tauri"),
     },
     {

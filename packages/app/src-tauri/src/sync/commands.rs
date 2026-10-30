@@ -21,7 +21,7 @@ fn is_preferred_interface(name: &str) -> bool {
 /// Get the path to the app's database file
 fn db_path(app: &AppHandle) -> Result<String, String> {
     let app_dir = storage::resolve_data_root(app)?;
-    Ok(app_dir.join("readany.db").to_string_lossy().to_string())
+    Ok(app_dir.join("readai.db").to_string_lossy().to_string())
 }
 
 /// Create a snapshot of the database via VACUUM INTO.

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Platform } from "react-native";
-import { getPlatformService } from "@readany/core/services";
-import { checkForUpdate } from "@readany/core/update";
+import { getPlatformService } from "@readai/core/services";
+import { checkForUpdate } from "@readai/core/update";
 import { useUpdateStore } from "@/stores/update-store";
 
 /**

@@ -4,8 +4,8 @@ import {
   createBuiltinEmbeddingService,
   EmbeddingService,
   normalizeEmbeddingEndpoint,
-} from "@readany/core/rag";
-import { setLocalEmbeddingEngine } from "@readany/core/ai/local-embedding-service";
+} from "@readai/core/rag";
+import { setLocalEmbeddingEngine } from "@readai/core/ai/local-embedding-service";
 import { useVectorModelStore } from "@/stores/vector-model-store";
 
 let nativeEmbeddingEngineLoaded = false;

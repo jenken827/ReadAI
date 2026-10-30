@@ -8,7 +8,7 @@ Cloudflare Worker for creating GitHub Issues from in-app feedback.
 2. Store it as a Worker secret:
 
 ```bash
-pnpm --filter @readany/feedback-worker secret:token
+pnpm --filter @readai/feedback-worker secret:token
 ```
 
 3. Create a KV namespace for server-side rate limiting:
@@ -24,7 +24,7 @@ Copy the returned namespace id into `wrangler.toml` and uncomment the
 5. Deploy:
 
 ```bash
-pnpm --filter @readany/feedback-worker deploy
+pnpm --filter @readai/feedback-worker deploy
 ```
 
 ## Client Configuration
@@ -32,13 +32,13 @@ pnpm --filter @readany/feedback-worker deploy
 Desktop:
 
 ```bash
-VITE_FEEDBACK_WORKER_URL=https://readany-feedback-worker.<account>.workers.dev
+VITE_FEEDBACK_WORKER_URL=https://readai-feedback-worker.<account>.workers.dev
 ```
 
 Expo:
 
 ```bash
-EXPO_PUBLIC_FEEDBACK_WORKER_URL=https://readany-feedback-worker.<account>.workers.dev
+EXPO_PUBLIC_FEEDBACK_WORKER_URL=https://readai-feedback-worker.<account>.workers.dev
 ```
 
 Without these variables, the app keeps using the local mock mode.

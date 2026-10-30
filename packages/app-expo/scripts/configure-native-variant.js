@@ -5,13 +5,13 @@ const { getAppVariantConfig } = require("./app-variant");
 const appRoot = path.resolve(__dirname, "..");
 const iosRoot = path.join(appRoot, "ios");
 
-// Native identifiers written by a previous run — upstream (`com.readany.app`)
+// Native identifiers written by a previous run — upstream (`com.readai.app`)
 // or this fork (`com.shifangyuan.readai`) — are replaced with the variant that
 // is being built, so the script works no matter which variant generated the
 // iOS project.
-const BUNDLE_ID_PATTERN = /com\.(?:readany\.app|shifangyuan\.readai)(?:\.(?:dev|preview))?/g;
+const BUNDLE_ID_PATTERN = /com\.(?:readai\.app|shifangyuan\.readai)(?:\.(?:dev|preview))?/g;
 const SCHEME_STRING_PATTERN =
-  /<string>(exp\+)?(?:readany|readai)(?:-(?:dev|preview))?<\/string>/g;
+  /<string>(exp\+)?(?:readai|readai)(?:-(?:dev|preview))?<\/string>/g;
 
 function replaceRequired(content, pattern, replacement, label) {
   pattern.lastIndex = 0;

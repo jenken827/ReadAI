@@ -1,6 +1,6 @@
 mod db;
 mod pointer_caps;
-mod readany_cli;
+mod readai_cli;
 mod storage;
 mod sync;
 mod transfer;
@@ -51,7 +51,7 @@ pub fn run() {
             vector::vector_rebuild,
             vector::vector_reinit,
             vector::vector_shutdown,
-            readany_cli::readany_cli_run,
+            readai_cli::readai_cli_run,
         ])
         .setup(|app| {
             let app_handle = app.handle().clone();

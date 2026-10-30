@@ -1,5 +1,5 @@
 import { useColors, withOpacity } from "@/styles/theme";
-import type { StatsChartBlock } from "@readany/core/stats";
+import type { StatsChartBlock } from "@readai/core/stats";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { makeStyles } from "./stats-styles";

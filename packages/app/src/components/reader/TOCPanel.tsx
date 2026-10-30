@@ -1,6 +1,6 @@
 import { useAnnotationStore } from "@/stores/annotation-store";
 import { useReaderStore } from "@/stores/reader-store";
-import type { Bookmark } from "@readany/core/types";
+import type { Bookmark } from "@readai/core/types";
 import {
   BookOpen,
   Bookmark as BookmarkIcon,

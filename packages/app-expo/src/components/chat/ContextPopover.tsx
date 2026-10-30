@@ -2,7 +2,7 @@ import { BookOpenIcon, CheckIcon } from "@/components/ui/Icon";
 import { useLibraryStore } from "@/stores/library-store";
 import { fontSize as fs, fontWeight as fw, radius, useColors, withOpacity } from "@/styles/theme";
 import type { ThemeColors } from "@/styles/theme";
-import { useChatReaderStore } from "@readany/core/stores";
+import { useChatReaderStore } from "@readai/core/stores";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

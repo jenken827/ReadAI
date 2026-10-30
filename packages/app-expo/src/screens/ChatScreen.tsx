@@ -28,8 +28,8 @@ import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { resolveActiveAIConfig } from "@/lib/ai/resolve-active-ai-config";
 import { useChatStore } from "@/stores/chat-store";
 import { useSettingsStore } from "@/stores/settings-store";
-import { getPlatformService } from "@readany/core/services";
-import type { AttachedQuote } from "@readany/core/types";
+import { getPlatformService } from "@readai/core/services";
+import type { AttachedQuote } from "@readai/core/types";
 import {
   convertToMessageV2,
   exportChatAsJSON,
@@ -40,7 +40,7 @@ import {
   getMonthLabel,
   groupThreadsByTime,
   mergeMessagesWithStreaming,
-} from "@readany/core/utils";
+} from "@readai/core/utils";
 import * as Clipboard from "expo-clipboard";
 import { Alert } from "react-native";
 

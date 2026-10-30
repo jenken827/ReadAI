@@ -1,5 +1,5 @@
 /**
- * @readany/core stores — re-export all stores
+ * @readai/core stores — re-export all stores
  */
 
 // Persistence utilities

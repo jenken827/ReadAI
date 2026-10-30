@@ -31,7 +31,7 @@ import {
   groupEdgeTTSVoices,
   type TTSProviderType,
   type TTSProfile,
-} from "@readany/core/tts";
+} from "@readai/core/tts";
 import { Cloud, Headphones, Mic, Play, Settings2, Square, Zap } from "lucide-react";
 import type { TFunction } from "i18next";
 /**

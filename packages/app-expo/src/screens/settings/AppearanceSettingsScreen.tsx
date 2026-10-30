@@ -12,8 +12,8 @@ import { useTheme } from "@/styles/ThemeContext";
 import type { ThemeMode } from "@/styles/ThemeContext";
 import type { ThemeColors } from "@/styles/theme";
 import { fontSize, fontWeight, radius, spacing } from "@/styles/theme";
-import { changeAndPersistLanguage } from "@readany/core/i18n";
-import type { EinkMode } from "@readany/core/types";
+import { changeAndPersistLanguage } from "@readai/core/i18n";
+import type { EinkMode } from "@readai/core/types";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -124,7 +124,7 @@ export default function AppearanceSettingsScreen() {
     setLang(code);
     setShowLangPicker(false);
     try {
-      const { changeAndPersistLanguage } = await import("@readany/core/i18n");
+      const { changeAndPersistLanguage } = await import("@readai/core/i18n");
       await changeAndPersistLanguage(code);
     } catch (err) {
       console.warn("[Settings] Failed to change and persist language:", err);

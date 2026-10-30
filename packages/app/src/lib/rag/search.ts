@@ -1,9 +1,9 @@
 /**
- * Proxy re-export — actual implementation lives in @readany/core/rag
+ * Proxy re-export — actual implementation lives in @readai/core/rag
  */
 export {
   search,
   configureSearch,
   invalidateChunkCache,
   clearChunkCache,
-} from "@readany/core/rag/search";
+} from "@readai/core/rag/search";

@@ -1,7 +1,7 @@
 import { extractBookMetadata } from "@/lib/book/metadata-extractor";
-import { getPlatformService } from "@readany/core/services";
-import type { Book } from "@readany/core/types";
-import type { ExtractedBookMetadata } from "@readany/core/utils";
+import { getPlatformService } from "@readai/core/services";
+import type { Book } from "@readai/core/types";
+import type { ExtractedBookMetadata } from "@readai/core/utils";
 
 const MOBILE_DETAILS_METADATA_MAX_BYTES = 32 * 1024 * 1024;
 

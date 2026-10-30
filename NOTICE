@@ -1,0 +1,16 @@
+ReadAI
+======
+
+ReadAI is an independent, unofficial fork of ReadAny, started from ReadAny v1.3.6
+(https://github.com/codedogQBY/ReadAny), which is licensed under the GNU General
+Public License v3.0 or later.
+
+Upstream copyright notices and license terms are retained. This repository is a
+modified version: changes made here since v1.3.6 are recorded in the git history
+and are released under the same license, GPL-3.0-or-later. See LICENSE for the
+full license text.
+
+The names "ReadAny" and "ReadAI" are used only to identify the upstream project
+and this fork. No trademark rights are granted by the license.
+
+Source code: https://github.com/shifangyuan/ReadAI

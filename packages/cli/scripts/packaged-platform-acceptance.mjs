@@ -12,7 +12,7 @@ import {
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const cliRoot = resolve(scriptDir, "..");
-const defaultBinPath = resolve(cliRoot, "dist/bin/readany.js");
+const defaultBinPath = resolve(cliRoot, "dist/bin/readai.js");
 
 function parseArgs(argv) {
   const options = {
@@ -22,7 +22,7 @@ function parseArgs(argv) {
     evidencePath: undefined,
     workspacePath: undefined,
     agentHome: process.env.AGENT_HOME,
-    readanyHome: process.env.READANY_HOME,
+    readaiHome: process.env.READAI_HOME,
     withSkillInstall: false,
     repairBinDir: undefined,
     draftExport: false,
@@ -54,8 +54,8 @@ function parseArgs(argv) {
     } else if (arg === "--agent-home") {
       options.agentHome = next;
       index += 1;
-    } else if (arg === "--readany-home") {
-      options.readanyHome = next;
+    } else if (arg === "--readai-home") {
+      options.readaiHome = next;
       index += 1;
     } else if (arg === "--with-skill-install") {
       options.withSkillInstall = true;
@@ -86,18 +86,18 @@ function usage() {
   return `ReadAny packaged platform acceptance helper
 
 Usage:
-  pnpm --filter @readany/cli acceptance:packaged -- --package-source <dmg|msi|appimage|...> [options]
+  pnpm --filter @readai/cli acceptance:packaged -- --package-source <dmg|msi|appimage|...> [options]
 
 Readonly by default:
-  --cli <path>                 CLI executable or built readany.js. Defaults to dist/bin/readany.js.
+  --cli <path>                 CLI executable or built readai.js. Defaults to dist/bin/readai.js.
   --package-source <label>     Package artifact/source label for the platform matrix.
   --platform <name>            Platform label; defaults to process.platform.
-  --readany-home <path>        ReadAny data root; defaults to READANY_HOME.
+  --readai-home <path>        ReadAny data root; defaults to READAI_HOME.
   --evidence <path>            Write JSON evidence to this path.
   --workspace <path>           Acceptance workspace root or workspace.json.
 
 Explicit write mode:
-  --repair-bin-dir <path>       Run readany repair --user in this temp bin dir for install/repair evidence.
+  --repair-bin-dir <path>       Run readai repair --user in this temp bin dir for install/repair evidence.
   --with-skill-install         Run skill install/status/uninstall. Use --agent-home with a temp dir for QA.
   --agent-home <path>          Agent home used by skill commands.
   --draft-export               Run EPUB draft create/validate/export/inspect/discard on this packaged CLI.
@@ -123,7 +123,7 @@ function commandForCli(cliPath) {
 }
 
 function commandDisplay(cli, args) {
-  return ["readany", ...args].join(" ");
+  return ["readai", ...args].join(" ");
 }
 
 function summarizeJson(value) {
@@ -363,7 +363,7 @@ async function main() {
   const cli = commandForCli(cliPath);
   const env = {
     ...process.env,
-    ...(options.readanyHome ? { READANY_HOME: resolveInputPath(options.readanyHome) } : {}),
+    ...(options.readaiHome ? { READAI_HOME: resolveInputPath(options.readaiHome) } : {}),
     ...(options.agentHome ? { AGENT_HOME: resolveInputPath(options.agentHome) } : {}),
   };
   const checks = [];
@@ -387,8 +387,8 @@ async function main() {
   const mcp = await callMcp(cli, env);
   const initialize = mcp.responses[0];
   const toolsList = mcp.responses[1];
-  if (initialize?.result?.serverInfo?.name !== "readany") {
-    throw new Error("MCP initialize did not return readany serverInfo.");
+  if (initialize?.result?.serverInfo?.name !== "readai") {
+    throw new Error("MCP initialize did not return readai serverInfo.");
   }
   if (!Array.isArray(toolsList?.result?.tools) || toolsList.result.tools.length === 0) {
     throw new Error("MCP tools/list returned no tools.");
@@ -396,13 +396,13 @@ async function main() {
   checks.push("mcp.initialize.tools.list");
   commands.push({
     name: "mcp.initialize.tools.list",
-    command: "readany mcp serve --profile readonly",
+    command: "readai mcp serve --profile readonly",
     status: mcp.code,
     ok: true,
     data: {
       serverName: initialize.result.serverInfo.name,
       toolCount: toolsList.result.tools.length,
-      hasSafetyMetadata: toolsList.result.tools.every((tool) => tool._meta?.["readany/minimumProfile"]),
+      hasSafetyMetadata: toolsList.result.tools.every((tool) => tool._meta?.["readai/minimumProfile"]),
     },
   });
 
@@ -436,7 +436,7 @@ async function main() {
       if (validate.validation?.valid !== true) {
         throw new Error("epub.validate did not pass for packaged draft export.");
       }
-      const exportPath = join(exportDir, `readany-packaged-${options.platform}-${Date.now()}.epub`);
+      const exportPath = join(exportDir, `readai-packaged-${options.platform}-${Date.now()}.epub`);
       assertCommand(
         checks,
         commands,
@@ -500,7 +500,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     environment: createEnvironmentEvidence(options, cliPath),
     commandSource: cli.display,
-    readanyHome: env.READANY_HOME,
+    readaiHome: env.READAI_HOME,
     agentHome: env.AGENT_HOME,
     version,
     doctor,
@@ -510,7 +510,7 @@ async function main() {
     mcp: {
       serverName: initialize.result.serverInfo.name,
       toolCount: toolsList.result.tools.length,
-      hasSafetyMetadata: toolsList.result.tools.every((tool) => tool._meta?.["readany/minimumProfile"]),
+      hasSafetyMetadata: toolsList.result.tools.every((tool) => tool._meta?.["readai/minimumProfile"]),
     },
     checks,
     commands,
@@ -537,9 +537,9 @@ async function main() {
           "readonly/editor/publisher MCP config copy confirmation",
         ],
         commands: [
-          "readany repair --user --json",
-          "readany doctor --json",
-          "readany mcp config --client generic --profile readonly --json",
+          "readai repair --user --json",
+          "readai doctor --json",
+          "readai mcp config --client generic --profile readonly --json",
         ],
       },
       {
@@ -551,9 +551,9 @@ async function main() {
           "export path and exported EPUB open/reimport result",
         ],
         commands: [
-          "readany epub draft create <book-id> --profile editor --json",
-          "readany epub validate <draft-id> --profile publisher --json",
-          "readany epub export <draft-id> --output <path> --profile publisher --json",
+          "readai epub draft create <book-id> --profile editor --json",
+          "readai epub validate <draft-id> --profile publisher --json",
+          "readai epub export <draft-id> --output <path> --profile publisher --json",
         ],
       },
     ],

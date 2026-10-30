@@ -77,7 +77,7 @@ function usage() {
   return `ReadAny acceptance record scaffold
 
 Usage:
-  pnpm --filter @readany/cli acceptance:scaffold -- --evidence <real-sample.json> [options]
+  pnpm --filter @readai/cli acceptance:scaffold -- --evidence <real-sample.json> [options]
 
 Options:
   --evidence <path>              acceptance:real JSON evidence.
@@ -161,7 +161,7 @@ function packagedSkillText(packagedEvidence) {
 function packagedMcpText(packagedEvidence) {
   const mcp = packagedEvidence.mcp ?? {};
   return [
-    value(mcp.serverName, "readany"),
+    value(mcp.serverName, "readai"),
     `tools: ${value(mcp.toolCount)}`,
     `safety metadata: ${mcp.hasSafetyMetadata === true ? "yes" : "TBD"}`,
   ].join(" / ");
@@ -324,18 +324,18 @@ function renderCommandBlock(options, workspaceFile, workspace) {
   if (workspaceFile) {
     const closureSuffix = workspaceClosureCommandSuffix(workspace);
     return `\`\`\`bash
-pnpm --filter @readany/cli acceptance:status -- --workspace ${workspaceFile}
-pnpm --filter @readany/cli acceptance:validate -- --workspace ${workspaceFile} --strict-m5
-pnpm --filter @readany/cli acceptance:finalize -- --workspace ${workspaceFile}${closureSuffix}
-pnpm --filter @readany/cli acceptance:assemble -- --workspace ${workspaceFile}${closureSuffix}
+pnpm --filter @readai/cli acceptance:status -- --workspace ${workspaceFile}
+pnpm --filter @readai/cli acceptance:validate -- --workspace ${workspaceFile} --strict-m5
+pnpm --filter @readai/cli acceptance:finalize -- --workspace ${workspaceFile}${closureSuffix}
+pnpm --filter @readai/cli acceptance:assemble -- --workspace ${workspaceFile}${closureSuffix}
 \`\`\``;
   }
 
   return `\`\`\`bash
-pnpm --filter @readany/cli acceptance:real -- --evidence <evidence-json>
-pnpm --filter @readany/cli acceptance:validate -- --record <acceptance-record.md> --evidence <evidence-json> --evidence <agent-evidence-json> --evidence <desktop-evidence-json> --evidence <macos-packaged-evidence-json> --evidence <windows-packaged-evidence-json> --evidence <linux-packaged-evidence-json> --strict-m5
-pnpm --filter @readany/cli acceptance:finalize -- --record <acceptance-record.md> --evidence <evidence-json> --evidence <agent-evidence-json> --evidence <desktop-evidence-json> --evidence <macos-packaged-evidence-json> --evidence <windows-packaged-evidence-json> --evidence <linux-packaged-evidence-json> --release <release-label> --reviewer <name> --output <final-manifest.json>
-pnpm --filter @readany/cli acceptance:assemble -- --record <acceptance-record.md> --evidence <evidence-json> --evidence <agent-evidence-json> --evidence <desktop-evidence-json> --evidence <macos-packaged-evidence-json> --evidence <windows-packaged-evidence-json> --evidence <linux-packaged-evidence-json> --release <release-label> --reviewer <name> --output-dir <acceptance-bundle-dir>
+pnpm --filter @readai/cli acceptance:real -- --evidence <evidence-json>
+pnpm --filter @readai/cli acceptance:validate -- --record <acceptance-record.md> --evidence <evidence-json> --evidence <agent-evidence-json> --evidence <desktop-evidence-json> --evidence <macos-packaged-evidence-json> --evidence <windows-packaged-evidence-json> --evidence <linux-packaged-evidence-json> --strict-m5
+pnpm --filter @readai/cli acceptance:finalize -- --record <acceptance-record.md> --evidence <evidence-json> --evidence <agent-evidence-json> --evidence <desktop-evidence-json> --evidence <macos-packaged-evidence-json> --evidence <windows-packaged-evidence-json> --evidence <linux-packaged-evidence-json> --release <release-label> --reviewer <name> --output <final-manifest.json>
+pnpm --filter @readai/cli acceptance:assemble -- --record <acceptance-record.md> --evidence <evidence-json> --evidence <agent-evidence-json> --evidence <desktop-evidence-json> --evidence <macos-packaged-evidence-json> --evidence <windows-packaged-evidence-json> --evidence <linux-packaged-evidence-json> --release <release-label> --reviewer <name> --output-dir <acceptance-bundle-dir>
 \`\`\``;
 }
 
@@ -358,7 +358,7 @@ function renderRecord(evidence, options, packagedEvidences, agentEvidences, desk
 - Node 版本：${value(evidence.environment?.node)}
 - pnpm 版本：${value(evidence.environment?.pnpm)}
 - ReadAny CLI 版本：${value(evidence.environment?.cliVersion ?? evidence.doctor?.version)}
-- 样本数据位置：${value(evidence.readanyHome)}
+- 样本数据位置：${value(evidence.readaiHome)}
 - 样本数据 hash：${sampleHash}
 - 外部 agent 客户端：${agentEvidences.length > 0 ? agentEvidences.map(agentClientLabel).join(", ") : "TBD"}
 - 桌面包来源：${options.desktopPackage}
@@ -452,7 +452,7 @@ ${agentRows(agentEvidences)}
 
 ## 打包 / 安装矩阵
 
-| 平台 | 包来源 | 安装 | \`readany doctor --json\` | Skill install/status | MCP initialize/tools/list | Draft export | 结果 |
+| 平台 | 包来源 | 安装 | \`readai doctor --json\` | Skill install/status | MCP initialize/tools/list | Draft export | 结果 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 ${packageMatrixRows(packagedEvidences)}
 

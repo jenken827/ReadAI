@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { invoke } from "@tauri-apps/api/core";
-import { cn } from "@readany/core/utils";
+import { cn } from "@readai/core/utils";
 import {
   AlertCircle,
   BookOpen,
@@ -255,7 +255,7 @@ function parseCliJson<T>(result: CliRunResult): CommandResult<T> {
       ok: false,
       error: {
         code: "empty_cli_output",
-        message: result.stderr.trim() || "readany CLI returned no JSON output.",
+        message: result.stderr.trim() || "readai CLI returned no JSON output.",
       },
     };
   }
@@ -267,7 +267,7 @@ function parseCliJson<T>(result: CliRunResult): CommandResult<T> {
         ok: false,
         error: {
           code: "cli_failed",
-          message: result.stderr.trim() || "readany CLI command failed.",
+          message: result.stderr.trim() || "readai CLI command failed.",
           details: parsed,
         },
       };
@@ -292,7 +292,7 @@ function unwrapCommand<T>(result: CliRunResult, key: string): T {
   }
   const value = parsed.data[key];
   if (!value) {
-    throw new Error(`readany CLI response did not include ${key}.`);
+    throw new Error(`readai CLI response did not include ${key}.`);
   }
   return value;
 }
@@ -302,7 +302,7 @@ async function runDraftAction(
   draftId: string,
   options: Record<string, unknown> = {},
 ): Promise<CliRunResult> {
-  return invoke<CliRunResult>("readany_cli_run", {
+  return invoke<CliRunResult>("readai_cli_run", {
     action,
     options: { draftId, ...options },
   });
@@ -375,8 +375,8 @@ function metadataDraftToPatch(draft: EpubMetadataDraft): EpubMetadataPatch {
 }
 
 function defaultExportName(snapshot: DraftWorkspaceSnapshot) {
-  const title = snapshot.inspect?.metadata.title?.trim() || snapshot.history?.bookId || "readany-draft";
-  return `${title.replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) || "readany-draft"}.epub`;
+  const title = snapshot.inspect?.metadata.title?.trim() || snapshot.history?.bookId || "readai-draft";
+  return `${title.replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) || "readai-draft"}.epub`;
 }
 
 export function EpubDraftWorkspace({ draftId }: EpubDraftWorkspaceProps) {

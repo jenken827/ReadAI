@@ -12,15 +12,15 @@ import {
   withOpacity,
 } from "@/styles/theme";
 import { useNavigation } from "@react-navigation/native";
-import { BUILTIN_EMBEDDING_MODELS } from "@readany/core/ai/builtin-embedding-models";
-import { clearModelCache, loadEmbeddingPipeline } from "@readany/core/ai/local-embedding-service";
+import { BUILTIN_EMBEDDING_MODELS } from "@readai/core/ai/builtin-embedding-models";
+import { clearModelCache, loadEmbeddingPipeline } from "@readai/core/ai/local-embedding-service";
 import { ensureNativeEmbeddingEngine } from "@/lib/rag/configure-search";
-import type { VectorModelConfig } from "@readany/core/types";
+import type { VectorModelConfig } from "@readai/core/types";
 import {
   EmbeddingEndpointTestError,
   normalizeEmbeddingEndpointUrl,
   testEmbeddingEndpoint,
-} from "@readany/core/utils/api";
+} from "@readai/core/utils/api";
 /**
  * VectorModelSettingsScreen — Mobile version only supports remote embedding APIs.
  * Local embedding is not supported to reduce APK size by ~100MB.

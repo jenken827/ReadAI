@@ -26,14 +26,14 @@ ReadAny CLI 不是给人手敲命令玩的独立小工具，而是 ReadAny 的�
 
 ### 第一类：CLI 自身
 
-- `readany --version`
-- `readany doctor`
-- `readany install`
-- `readany uninstall`
-- `readany tools list`
-- `readany skill install`
-- `readany skill uninstall`
-- `readany skill status`
+- `readai --version`
+- `readai doctor`
+- `readai install`
+- `readai uninstall`
+- `readai tools list`
+- `readai skill install`
+- `readai skill uninstall`
+- `readai skill status`
 
 ### 第二类：只读数据能力
 
@@ -50,7 +50,7 @@ ReadAny CLI 不是给人手敲命令玩的独立小工具，而是 ReadAny 的�
 
 ### 第三类：外部 AI 入口
 
-- `readany mcp serve --profile readonly`
+- `readai mcp serve --profile readonly`
 - `tools/list`
 - `tools/call`
 - 审计日志
@@ -102,7 +102,7 @@ Draft 工作区：用户手动编辑、看 diff、撤销、导出。
 
 ## 3. 这些能力放在哪一层做
 
-### `@readany/core`
+### `@readai/core`
 
 放真正的业务能力：
 
@@ -113,7 +113,7 @@ Draft 工作区：用户手动编辑、看 diff、撤销、导出。
 - 导出规则
 - 审计结构
 
-### `@readany/cli`
+### `@readai/cli`
 
 放命令入口和协议层：
 
@@ -259,10 +259,10 @@ Skill 只负责告诉外部 AI：
 
 设置页不要复制业务逻辑，只调用 CLI：
 
-- `readany doctor --json`
-- `readany skill install`
-- `readany skill uninstall`
-- `readany mcp serve --profile readonly`
+- `readai doctor --json`
+- `readai skill install`
+- `readai skill uninstall`
+- `readai mcp serve --profile readonly`
 
 精排编辑页也不要绕过 draft 规则。用户手动编辑时，客户端应调用同一套 draft service，把修改写成 operation history，而不是直接改 EPUB 文件。
 
@@ -329,7 +329,7 @@ Skill 只负责告诉外部 AI：
 [ ] MCP tool 已注册，或明确不需要 MCP
 [ ] profile / scope 正确
 [ ] readonly 拒绝写入
-[ ] 测试使用临时 READANY_HOME / AGENT_HOME
+[ ] 测试使用临时 READAI_HOME / AGENT_HOME
 [ ] 文档和 tools/list 一致
 [ ] 审计日志不记录完整大正文和敏感参数
 ```
@@ -366,7 +366,7 @@ M5：普通用户能通过桌面端完成接入，高级用户能通过 CLI/MCP 
 
 ### 测试硬要求
 
-- 必须使用临时 `READANY_HOME`
+- 必须使用临时 `READAI_HOME`
 - 必须使用临时 `AGENT_HOME`
 - 不能读写开发者真实书库
 - 不能把规划中的工具写进 `tools/list`
@@ -377,42 +377,42 @@ M5：普通用户能通过桌面端完成接入，高级用户能通过 CLI/MCP 
 
 满足下面这些就算 M1 通过：
 
-- `readany --version`
-- `readany doctor --json`
-- `readany skill status --json`
-- `readany tools list --json`
-- `readany books list --json`
-- `readany books search "keyword" --json`
-- `readany notes search "keyword" --json`
-- `readany highlights search "keyword" --json`
-- `readany rag search "keyword" --book <book-id> --json`
-- `readany mcp serve --profile readonly`
+- `readai --version`
+- `readai doctor --json`
+- `readai skill status --json`
+- `readai tools list --json`
+- `readai books list --json`
+- `readai books search "keyword" --json`
+- `readai notes search "keyword" --json`
+- `readai highlights search "keyword" --json`
+- `readai rag search "keyword" --book <book-id> --json`
+- `readai mcp serve --profile readonly`
 - `tools/list` 只返回真实实现的工具
 
 ### M2 验收
 
-- `readany chapters list <book-id> --json`
-- `readany chapter get <book-id> <chapter-id> --chunk-start 1 --chunk-count 20 --json`
-- `readany rag search "keyword" --book <book-id> --json`
+- `readai chapters list <book-id> --json`
+- `readai chapter get <book-id> <chapter-id> --chunk-start 1 --chunk-count 20 --json`
+- `readai rag search "keyword" --book <book-id> --json`
 
 ### M3 验收
 
-- `readany epub draft create <book-id> --profile editor --json`
-- `readany epub chapter read <draft-id> <chapter-id> --profile editor --json`
-- `readany epub chapter patch ... --json`
-- `readany epub metadata patch ... --json`
-- `readany epub history <draft-id> --profile editor --json`
-- `readany epub diff <draft-id> --profile editor --json`
-- `readany epub undo <draft-id> <operation-id> --profile editor --json`
-- `readany epub toc rebuild ... --json`
+- `readai epub draft create <book-id> --profile editor --json`
+- `readai epub chapter read <draft-id> <chapter-id> --profile editor --json`
+- `readai epub chapter patch ... --json`
+- `readai epub metadata patch ... --json`
+- `readai epub history <draft-id> --profile editor --json`
+- `readai epub diff <draft-id> --profile editor --json`
+- `readai epub undo <draft-id> <operation-id> --profile editor --json`
+- `readai epub toc rebuild ... --json`
 - AI 能修本章，也能修全书
 - 用户能查看 operation history、source/draft EPUB entry diff，并撤销可回滚的 patch
 - 原始 EPUB hash 不变
 
 ### M4 验收
 
-- `readany epub validate <draft-id> --json`
-- `readany epub export <draft-id> --output <path> --json`
+- `readai epub validate <draft-id> --json`
+- `readai epub export <draft-id> --output <path> --json`
 - 桌面端设置页能完整管理 CLI / Skill / MCP
 
 ### 完整验收

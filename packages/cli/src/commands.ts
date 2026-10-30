@@ -264,7 +264,7 @@ export function createMcpConfig(
   const profileName = server.args[4];
   const jsonConfig = {
     mcpServers: {
-      readany: server,
+      readai: server,
     },
   };
 
@@ -274,7 +274,7 @@ export function createMcpConfig(
       format: "toml",
       profile: profileName,
       snippet: [
-        "[mcp_servers.readany]",
+        "[mcp_servers.readai]",
         `command = ${JSON.stringify(server.command)}`,
         `args = ${JSON.stringify(server.args)}`,
       ].join("\n"),
@@ -284,7 +284,7 @@ export function createMcpConfig(
   if (parsedClient === "opencode") {
     const opencodeConfig = {
       mcp: {
-        readany: {
+        readai: {
           type: "local",
           command: [server.command, ...server.args],
           enabled: true,
@@ -317,48 +317,48 @@ export function createHelpText(): string {
   return `ReadAny CLI ${CLI_VERSION}
 
 Usage:
-  readany --version
-  readany agent setup [--user|--global] [--json] [--client generic|claude|cursor|codex|opencode|all] [--profile readonly|editor|publisher] [--user-bin-dir <dir>] [--global-bin-dir <dir>]
-  readany agent uninstall [--user|--global] [--json] [--user-bin-dir <dir>] [--global-bin-dir <dir>] [--remove-path-shims]
-  readany install [--user|--global] [--json] [--user-bin-dir <dir>] [--global-bin-dir <dir>]
-  readany repair [--user|--global] [--json] [--user-bin-dir <dir>] [--global-bin-dir <dir>]
-  readany uninstall [--user|--global] [--json] [--user-bin-dir <dir>] [--global-bin-dir <dir>] [--remove-path-shims]
-  readany doctor [--json] [--profile readonly]
-  readany skill install
-  readany skill update
-  readany skill uninstall
-  readany skill status [--json]
-  readany tools list [--json]
-  readany audit list [--json] [--limit 50] [--source cli|mcp] [--failed] [--action-prefix ...] [--date YYYY-MM-DD]
-  readany books list [--json] [--limit 50]
-  readany books search <query> [--json]
-  readany book get <book-id> [--json]
-  readany chapters list <book-id> [--json]
-  readany chapter get <book-id> <chapter-id> [--json] [--chunk-start 1] [--chunk-count 5] [--limit 12000]
-  readany context get [--json] [--limit 12000] [--include-selection true|false] [--include-surrounding-text true|false] [--include-highlights true|false]
-  readany bookmarks list <book-id> [--json]
-  readany skills list [--json]
-  readany epub inspect <book-id> [--json] [--profile editor]
-  readany epub draft create <book-id> [--json] [--profile editor]
-  readany epub draft discard <draft-id> [--json] [--profile editor] [--reason "..."]
-  readany epub chapter read <draft-id> <chapter-id> [--json] [--profile editor] [--limit 12000] [--format text|xhtml]
-  readany epub chapter patch <draft-id> <chapter-id> --xhtml <file> [--json] [--profile editor]
-  readany epub chapters patch <draft-id> --patch <file> [--json] [--profile editor]
-  readany epub metadata patch <draft-id> --patch <file> [--json] [--profile editor]
-  readany epub toc rebuild <draft-id> [--json] [--profile editor]
-  readany epub history <draft-id> [--json] [--profile editor]
-  readany epub diff <draft-id> [--json] [--profile editor]
-  readany epub undo <draft-id> <operation-id> [--json] [--profile editor]
-  readany epub validate <draft-id> [--json] [--profile publisher]
-  readany epub export <draft-id> --output <path> [--json] [--profile publisher] [--overwrite]
-  readany notes search <query> [--json] [--book <book-id>]
-  readany notes export <book-id> --output <path> [--json] [--profile publisher] [--format markdown] [--overwrite]
-  readany highlights search <query> [--json] [--book <book-id>]
-  readany knowledge search <query> [--json] [--book <book-id>] [--limit 20] [--content-limit 240]
-  readany knowledge export --output <path> [--json] [--profile publisher] [--format markdown|json|obsidian] [--limit 1000] [--overwrite]
-  readany rag search <query> --book <book-id> [--json] [--mode bm25|hybrid|vector] [--limit 5]
-  readany mcp serve --profile readonly
-  readany mcp config [--json] [--profile readonly|editor|publisher] [--client generic|claude|cursor|codex|opencode]
+  readai --version
+  readai agent setup [--user|--global] [--json] [--client generic|claude|cursor|codex|opencode|all] [--profile readonly|editor|publisher] [--user-bin-dir <dir>] [--global-bin-dir <dir>]
+  readai agent uninstall [--user|--global] [--json] [--user-bin-dir <dir>] [--global-bin-dir <dir>] [--remove-path-shims]
+  readai install [--user|--global] [--json] [--user-bin-dir <dir>] [--global-bin-dir <dir>]
+  readai repair [--user|--global] [--json] [--user-bin-dir <dir>] [--global-bin-dir <dir>]
+  readai uninstall [--user|--global] [--json] [--user-bin-dir <dir>] [--global-bin-dir <dir>] [--remove-path-shims]
+  readai doctor [--json] [--profile readonly]
+  readai skill install
+  readai skill update
+  readai skill uninstall
+  readai skill status [--json]
+  readai tools list [--json]
+  readai audit list [--json] [--limit 50] [--source cli|mcp] [--failed] [--action-prefix ...] [--date YYYY-MM-DD]
+  readai books list [--json] [--limit 50]
+  readai books search <query> [--json]
+  readai book get <book-id> [--json]
+  readai chapters list <book-id> [--json]
+  readai chapter get <book-id> <chapter-id> [--json] [--chunk-start 1] [--chunk-count 5] [--limit 12000]
+  readai context get [--json] [--limit 12000] [--include-selection true|false] [--include-surrounding-text true|false] [--include-highlights true|false]
+  readai bookmarks list <book-id> [--json]
+  readai skills list [--json]
+  readai epub inspect <book-id> [--json] [--profile editor]
+  readai epub draft create <book-id> [--json] [--profile editor]
+  readai epub draft discard <draft-id> [--json] [--profile editor] [--reason "..."]
+  readai epub chapter read <draft-id> <chapter-id> [--json] [--profile editor] [--limit 12000] [--format text|xhtml]
+  readai epub chapter patch <draft-id> <chapter-id> --xhtml <file> [--json] [--profile editor]
+  readai epub chapters patch <draft-id> --patch <file> [--json] [--profile editor]
+  readai epub metadata patch <draft-id> --patch <file> [--json] [--profile editor]
+  readai epub toc rebuild <draft-id> [--json] [--profile editor]
+  readai epub history <draft-id> [--json] [--profile editor]
+  readai epub diff <draft-id> [--json] [--profile editor]
+  readai epub undo <draft-id> <operation-id> [--json] [--profile editor]
+  readai epub validate <draft-id> [--json] [--profile publisher]
+  readai epub export <draft-id> --output <path> [--json] [--profile publisher] [--overwrite]
+  readai notes search <query> [--json] [--book <book-id>]
+  readai notes export <book-id> --output <path> [--json] [--profile publisher] [--format markdown] [--overwrite]
+  readai highlights search <query> [--json] [--book <book-id>]
+  readai knowledge search <query> [--json] [--book <book-id>] [--limit 20] [--content-limit 240]
+  readai knowledge export --output <path> [--json] [--profile publisher] [--format markdown|json|obsidian] [--limit 1000] [--overwrite]
+  readai rag search <query> --book <book-id> [--json] [--mode bm25|hybrid|vector] [--limit 5]
+  readai mcp serve --profile readonly
+  readai mcp config [--json] [--profile readonly|editor|publisher] [--client generic|claude|cursor|codex|opencode]
 `;
 }
 
@@ -409,7 +409,7 @@ function quoteShellArg(value: string): string {
 }
 
 function createAgentSetupCommand(command: ParsedCommand): string {
-  const args = ["readany", "agent", "setup"];
+  const args = ["readai", "agent", "setup"];
   if (command.mode === "global") args.push("--global");
   else args.push("--user");
 
@@ -427,7 +427,7 @@ function createAgentSetupCommand(command: ParsedCommand): string {
 }
 
 function createAgentUninstallCommand(command: ParsedCommand): string {
-  const args = ["readany", "agent", "uninstall"];
+  const args = ["readai", "agent", "uninstall"];
   if (command.mode === "global") args.push("--global");
   else args.push("--user");
   args.push("--json");
@@ -482,17 +482,17 @@ const CLIENT_SKILL_CLIENTS: ClientSkillClient[] = [
 function getClientSkillLinkPath(client: ClientSkillClient, env: NodeJS.ProcessEnv): string {
   if (client === "agents") {
     const agentsHome = env.AGENTS_HOME ? resolve(env.AGENTS_HOME) : join(homedir(), ".agents");
-    return join(agentsHome, "skills", "readany");
+    return join(agentsHome, "skills", "readai");
   }
 
   if (client === "codex") {
     const codexHome = env.CODEX_HOME ? resolve(env.CODEX_HOME) : join(homedir(), ".codex");
-    return join(codexHome, "skills", "readany");
+    return join(codexHome, "skills", "readai");
   }
 
   if (client === "claude") {
     const claudeHome = env.CLAUDE_HOME ? resolve(env.CLAUDE_HOME) : join(homedir(), ".claude");
-    return join(claudeHome, "skills", "readany");
+    return join(claudeHome, "skills", "readai");
   }
 
   if (client === "opencode") {
@@ -502,11 +502,11 @@ function getClientSkillLinkPath(client: ClientSkillClient, env: NodeJS.ProcessEn
           env.XDG_CONFIG_HOME ? resolve(env.XDG_CONFIG_HOME) : join(homedir(), ".config"),
           "opencode",
         );
-    return join(opencodeHome, "skills", "readany");
+    return join(opencodeHome, "skills", "readai");
   }
 
   const cursorHome = env.CURSOR_HOME ? resolve(env.CURSOR_HOME) : join(homedir(), ".cursor");
-  return join(cursorHome, "skills", "readany");
+  return join(cursorHome, "skills", "readai");
 }
 
 function getRequestedClientSkillLinks(
@@ -683,7 +683,7 @@ async function uninstallAgent(
     skill: await uninstallSkill(paths.skillFile),
     clientSkillLinks: await uninstallClientSkillLinks(env, paths.skillDir),
     nextSteps: [
-      "Remove any readany MCP server snippet from external agent client configs that were edited manually.",
+      "Remove any readai MCP server snippet from external agent client configs that were edited manually.",
     ],
   };
 }

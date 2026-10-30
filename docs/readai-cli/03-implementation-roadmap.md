@@ -6,7 +6,7 @@
 
 - 文档先写清楚能力边界。
 - registry 只注册真实实现的工具。
-- 测试使用临时 `READANY_HOME` / `AGENT_HOME`。
+- 测试使用临时 `READAI_HOME` / `AGENT_HOME`。
 - 默认只读，写入能力必须通过 profile 和 scope。
 - 不破坏原始 EPUB、原始数据库和同步配置。
 
@@ -36,10 +36,10 @@
 
 目标：
 
-- `readany doctor`
-- `readany install`
-- `readany uninstall`
-- `readany --version`
+- `readai doctor`
+- `readai install`
+- `readai uninstall`
+- `readai --version`
 
 要求：
 
@@ -50,18 +50,18 @@
 建议实现：
 
 - 新建 `packages/cli`。
-- 增加 `bin.readany`。
+- 增加 `bin.readai`。
 - 使用 TypeScript 实现入口。
 - 输出默认支持文本和 JSON。
 
 可验收命令：
 
 ```bash
-pnpm --filter @readany/cli build
-pnpm --filter @readany/cli test
-pnpm --filter @readany/cli check
-readany --version
-readany doctor --json
+pnpm --filter @readai/cli build
+pnpm --filter @readai/cli test
+pnpm --filter @readai/cli check
+readai --version
+readai doctor --json
 ```
 
 ## Phase 2 - 本地读取能力
@@ -94,37 +94,37 @@ readany doctor --json
 可验收命令：
 
 ```bash
-readany books list --json
-readany books search "agent" --json
-readany book get <book-id> --json
+readai books list --json
+readai books search "agent" --json
+readai book get <book-id> --json
 ```
 
 实现要点：
 
-- CLI 通过 Node 平台服务复用 `@readany/core` 的数据库 query 层。
+- CLI 通过 Node 平台服务复用 `@readai/core` 的数据库 query 层。
 - 只读命令先打通书、笔记、高亮、书签、技能等核心数据对象。
 - 章节内容读取后续再接 EPUB/资源解析链路，不在这一阶段硬造假数据。
 
 当前已实现命令：
 
 ```text
-readany books list
-readany books search <query>
-readany book get <book-id>
-readany chapters list <book-id>
-readany chapter get <book-id> <chapter-id>
-readany notes search <query>
-readany highlights search <query>
-readany bookmarks list <book-id>
-readany skills list
-readany rag search <query> --book <book-id>
-readany epub inspect <book-id> --profile editor
-readany epub draft create <book-id> --profile editor
-readany epub chapter read <draft-id> <chapter-id> --profile editor
-readany epub chapter patch <draft-id> <chapter-id> --xhtml <file> --profile editor
-readany epub metadata patch <draft-id> --patch <file> --profile editor
-readany epub history <draft-id> --profile editor
-readany epub diff <draft-id> --profile editor
+readai books list
+readai books search <query>
+readai book get <book-id>
+readai chapters list <book-id>
+readai chapter get <book-id> <chapter-id>
+readai notes search <query>
+readai highlights search <query>
+readai bookmarks list <book-id>
+readai skills list
+readai rag search <query> --book <book-id>
+readai epub inspect <book-id> --profile editor
+readai epub draft create <book-id> --profile editor
+readai epub chapter read <draft-id> <chapter-id> --profile editor
+readai epub chapter patch <draft-id> <chapter-id> --xhtml <file> --profile editor
+readai epub metadata patch <draft-id> --patch <file> --profile editor
+readai epub history <draft-id> --profile editor
+readai epub diff <draft-id> --profile editor
 ```
 
 当前章节命令优先基于已经写入 `chunks` 表的 indexed content 聚合章节目录和正文；没有 chunks 且书籍是 EPUB 时，会 fallback 到真实 EPUB spine/manifest；没有 chunks 且书籍是 PDF 时，会 fallback 到 page text。
@@ -134,7 +134,7 @@ readany epub diff <draft-id> --profile editor
 
 目标：
 
-- `readany mcp serve`
+- `readai mcp serve`
 - 外部 AI 可发现 ReadAny。
 - 能调用基础只读工具。
 
@@ -190,8 +190,8 @@ epub.export
 Phase 3 完整通过还需要补齐：
 
 - MCP profile 权限测试覆盖。
-- MCP stdio smoke 脚本或 fixture。已落地：`packages/cli/src/build-smoke.test.ts` 会启动构建后的 `dist/bin/readany.js mcp serve --profile readonly`，并通过 stdin 验证 `initialize`、`tools/list`、`tools/call`。
-- 审计日志最小记录。已落地：CLI / MCP 调用写入 `READANY_HOME/logs/cli`，`readany audit list --json` 和 MCP `audit.list` 可读取最近记录，测试覆盖不记录完整工具参数。
+- MCP stdio smoke 脚本或 fixture。已落地：`packages/cli/src/build-smoke.test.ts` 会启动构建后的 `dist/bin/readai.js mcp serve --profile readonly`，并通过 stdin 验证 `initialize`、`tools/list`、`tools/call`。
+- 审计日志最小记录。已落地：CLI / MCP 调用写入 `READAI_HOME/logs/cli`，`readai audit list --json` 和 MCP `audit.list` 可读取最近记录，测试覆盖不记录完整工具参数。
 - 客户端可复制的 MCP 配置片段。
 
 ## Phase 4 - Draft / Edit
@@ -296,16 +296,16 @@ Phase 3 完整通过还需要补齐：
 命令：
 
 ```bash
-readany skill install
-readany skill uninstall
-readany skill status
-readany skill update
+readai skill install
+readai skill uninstall
+readai skill status
+readai skill update
 ```
 
 可验收：
 
-- skill 安装到 `~/.agent/skills/readany` 或 `$AGENT_HOME/skills/readany`。
-- `agent setup --client codex|claude|cursor|opencode` 创建客户端 managed symlink；`agent setup --client all` 额外创建 `~/.agents/skills/readany` 兼容链接。
+- skill 安装到 `~/.agent/skills/readai` 或 `$AGENT_HOME/skills/readai`。
+- `agent setup --client codex|claude|cursor|opencode` 创建客户端 managed symlink；`agent setup --client all` 额外创建 `~/.agents/skills/readai` 兼容链接。
 - 卸载只删除 ReadAny 管理的文件。
 - `doctor` 可以识别 skill 状态。
 - skill 内容列出安全规则、默认 readonly、draft-first、MCP 启动命令。
@@ -345,8 +345,8 @@ Phase 7 完成标准：
 
 - `设置 -> 外部 AI 访问` tab。
 - 受限 Tauri command：只允许调用 ReadAny CLI allowlist 动作，不开放任意 shell。
-- 桌面包资源配置：`packages/cli/dist/` 打包到 `readany-cli/`，设置页管理动作（version / doctor / mcp config / tools list / skill status/install/update/uninstall / install / uninstall）优先使用资源内 CLI，再回退到开发仓库 CLI 和 PATH；书库读取和 draft/export 动作仍走 PATH 中已安装的 `readany`。
-- Tauri 打包前置命令：先构建 `@readany/cli`，再构建 app；Rust preflight 测试校验 CLI dist 资源映射和 bundle resolver 路径一致。
+- 桌面包资源配置：`packages/cli/dist/` 打包到 `readai-cli/`，设置页管理动作（version / doctor / mcp config / tools list / skill status/install/update/uninstall / install / uninstall）优先使用资源内 CLI，再回退到开发仓库 CLI 和 PATH；书库读取和 draft/export 动作仍走 PATH 中已安装的 `readai`。
+- Tauri 打包前置命令：先构建 `@readai/cli`，再构建 app；Rust preflight 测试校验 CLI dist 资源映射和 bundle resolver 路径一致。
 - CLI version / doctor / tools list / skill status 展示。
 - `doctor --json` 的 runtime / distribution 证据已在设置页展示：包含执行来源、built bundle、desktop resource bundle、native binary、Node runtime、native sqlite 和 entrypoint，可作为 packaged app 验收截图锚点。
 - Skill install / update / uninstall。

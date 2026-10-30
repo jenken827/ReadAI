@@ -11,7 +11,7 @@ import { useEinkModalAnimation } from "@/hooks/use-eink";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { useColors } from "@/styles/theme";
 import { fontSize } from "@/styles/theme";
-import type { TOCItem } from "@readany/core/types";
+import type { TOCItem } from "@readai/core/types";
 import { Modal, Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";

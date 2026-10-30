@@ -1,4 +1,4 @@
-import type { IVectorDB, VectorRecord, VectorSearchResult } from "@readany/core/rag/vector-db";
+import type { IVectorDB, VectorRecord, VectorSearchResult } from "@readai/core/rag/vector-db";
 import { invoke } from "@tauri-apps/api/core";
 
 interface TauriVectorRecord {

@@ -16,7 +16,7 @@ skill       -> 外部 AI 的使用说明与调用模板
 ```text
 External AI
   -> MCP client
-  -> readany mcp serve
+  -> readai mcp serve
   -> packages/cli tool registry
   -> packages/cli command/data adapter
   -> packages/core domain/query layer
@@ -27,7 +27,7 @@ CLI 命令行调用链：
 
 ```text
 Human / script
-  -> readany <command>
+  -> readai <command>
   -> packages/cli command runner
   -> packages/core
 ```
@@ -44,7 +44,7 @@ packages/app-expo
 其中：
 
 - `packages/core` 放共享业务能力。
-- `packages/cli` 放 `readany` 命令行入口。
+- `packages/cli` 放 `readai` 命令行入口。
 - `packages/app` 提供图形设置页和本地管理入口。
 - `packages/app-expo` 只做轻量查看或确认，不承担 CLI 安装职责。
 
@@ -61,7 +61,7 @@ CLI 是人类、脚本和 agent 的统一入口，承担：
 - 创建 draft、应用 patch、执行导出。
 - 安装和卸载 skill 到通用 agent 目录。
 
-CLI 不应该直接实现业务逻辑。业务逻辑优先沉到 `@readany/core`，CLI 只做：
+CLI 不应该直接实现业务逻辑。业务逻辑优先沉到 `@readai/core`，CLI 只做：
 
 - 参数解析。
 - 权限检查。
@@ -76,7 +76,7 @@ CLI 不应该直接实现业务逻辑。业务逻辑优先沉到 `@readany/core`
 packages/cli/src/platform/node-platform.ts
 ```
 
-它负责在 Node 环境里复用 `@readany/core` 的数据库和查询层。后续新能力优先进入 core，再由 CLI 适配调用；不要把 EPUB 解析、RAG、draft 规则直接堆在命令解析文件里。
+它负责在 Node 环境里复用 `@readai/core` 的数据库和查询层。后续新能力优先进入 core，再由 CLI 适配调用；不要把 EPUB 解析、RAG、draft 规则直接堆在命令解析文件里。
 
 ## Skill 角色
 
@@ -86,25 +86,25 @@ Skill 的职责：
 
 - 告诉 agent 可用能力。
 - 告诉 agent 约束。
-- 告诉 agent 如何调用 `readany mcp serve` 或 CLI 子命令。
+- 告诉 agent 如何调用 `readai mcp serve` 或 CLI 子命令。
 
 Skill 的存放位置应该是通用 agent home，不属于 ReadAny 私有目录。
 
 建议默认位置：
 
 ```text
-~/.agent/skills/readany/SKILL.md
+~/.agent/skills/readai/SKILL.md
 ```
 
 如果用户设置了 `AGENT_HOME`，优先使用：
 
 ```text
-$AGENT_HOME/skills/readany/SKILL.md
+$AGENT_HOME/skills/readai/SKILL.md
 ```
 
 ReadAny 只管理自己安装的 skill，不扫描或修改其他 skill。
 
-为了让具体客户端能自动发现，`agent setup --client codex|claude|cursor|opencode` 会把 canonical skill 链接到已知用户 skill 目录；`agent setup --client all` 还会创建 `~/.agents/skills/readany` 兼容链接。未知客户端仍通过 MCP 配置接入。
+为了让具体客户端能自动发现，`agent setup --client codex|claude|cursor|opencode` 会把 canonical skill 链接到已知用户 skill 目录；`agent setup --client all` 还会创建 `~/.agents/skills/readai` 兼容链接。未知客户端仍通过 MCP 配置接入。
 
 ## MCP 角色
 
@@ -120,7 +120,7 @@ MCP 是面向外部 AI 的主接口。
 MCP server 默认使用 stdio，便于 Codex、Claude Desktop / Claude Code、Cursor、OpenCode 等本地 agent 启动：
 
 ```bash
-readany mcp serve --profile readonly
+readai mcp serve --profile readonly
 ```
 
 第一阶段 MCP 使用 stdio JSON-RPC：
@@ -134,8 +134,8 @@ readany mcp serve --profile readonly
 如果未来需要常驻后台服务，再增加：
 
 ```bash
-readany daemon start
-readany daemon stop
+readai daemon start
+readai daemon stop
 ```
 
 ## 安全模型
@@ -268,11 +268,11 @@ CLI 需要能识别：
 环境变量约定：
 
 ```text
-READANY_HOME  ReadAny 本地数据根目录，测试和外部启动时可显式传入。
+READAI_HOME  ReadAny 本地数据根目录，测试和外部启动时可显式传入。
 AGENT_HOME    通用 agent home，用于安装 ~/.agent 风格的 skill。
 ```
 
-测试必须显式传 `READANY_HOME` / `AGENT_HOME`，避免读写开发者真实书库。
+测试必须显式传 `READAI_HOME` / `AGENT_HOME`，避免读写开发者真实书库。
 
 ## 审计日志
 

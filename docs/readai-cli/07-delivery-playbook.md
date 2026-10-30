@@ -21,12 +21,12 @@ ReadAny CLI 要成为 ReadAny 的本地能力网关，让外部 AI 可以在安�
 
 ## 交付原则
 
-- 能力先进入 `@readany/core` 或清晰的领域服务，再由 CLI/MCP 调用。
+- 能力先进入 `@readai/core` 或清晰的领域服务，再由 CLI/MCP 调用。
 - MCP `tools/list` 只返回已经真实实现并有测试的工具。
 - 默认 profile 是 `readonly`。
 - 写入能力必须先落到 draft，不直接修改原始 EPUB。
 - 导出、同步、批量修改、覆盖文件都必须有权限和确认。
-- 测试必须使用临时 `READANY_HOME` / `AGENT_HOME`。
+- 测试必须使用临时 `READAI_HOME` / `AGENT_HOME`。
 - 文档、命令、tool registry、测试必须保持一致。
 
 ## 功能清单
@@ -38,26 +38,26 @@ ReadAny CLI 要成为 ReadAny 的本地能力网关，让外部 AI 可以在安�
 必须完成：
 
 - 独立 `packages/cli` package。
-- `readany --version`。
-- `readany doctor --json`。
-- `readany install` / `readany uninstall`。
-- `readany skill install` / `readany skill uninstall` / `readany skill status --json`。
-- `readany tools list --json`。
+- `readai --version`。
+- `readai doctor --json`。
+- `readai install` / `readai uninstall`。
+- `readai skill install` / `readai skill uninstall` / `readai skill status --json`。
+- `readai tools list --json`。
 - 书籍、笔记、高亮、书签的只读 CLI 命令。
-- indexed chapter view：`readany chapters list <book-id>`、`readany chapter get <book-id> <chapter-id>`。
-- RAG 检索：`readany rag search <query> --book <book-id> --mode bm25|hybrid|vector`。BM25 总是可用；hybrid 在 embedding 未配置或失败时回退 BM25；vector 需要桌面端远程向量模型配置或 `READANY_EMBEDDING_MODEL` 环境配置。
-- EPUB inspect：`readany epub inspect <book-id> --profile editor`。
-- EPUB draft create：`readany epub draft create <book-id> --profile editor`。
-- EPUB draft chapter read：`readany epub chapter read <draft-id> <chapter-id> --profile editor`。
-- EPUB draft chapter patch：`readany epub chapter patch <draft-id> <chapter-id> --xhtml <file> --profile editor`。
-- EPUB draft chapters batch patch：`readany epub chapters patch <draft-id> --patch <file> --profile editor`，先预检整个 JSON plan 的章节目标和 XHTML，再写入 draft，避免半批成功。
-- EPUB draft metadata patch：`readany epub metadata patch <draft-id> --patch <file> --profile editor`。
-- EPUB draft toc rebuild：`readany epub toc rebuild <draft-id> --profile editor`。
-- EPUB draft history：`readany epub history <draft-id> --profile editor`。
-- EPUB draft diff：`readany epub diff <draft-id> --profile editor`。
-- EPUB draft validate：`readany epub validate <draft-id> --profile publisher`。
-- EPUB draft export：`readany epub export <draft-id> --profile publisher --output <path>`。
-- `readany mcp serve --profile readonly`。
+- indexed chapter view：`readai chapters list <book-id>`、`readai chapter get <book-id> <chapter-id>`。
+- RAG 检索：`readai rag search <query> --book <book-id> --mode bm25|hybrid|vector`。BM25 总是可用；hybrid 在 embedding 未配置或失败时回退 BM25；vector 需要桌面端远程向量模型配置或 `READANY_EMBEDDING_MODEL` 环境配置。
+- EPUB inspect：`readai epub inspect <book-id> --profile editor`。
+- EPUB draft create：`readai epub draft create <book-id> --profile editor`。
+- EPUB draft chapter read：`readai epub chapter read <draft-id> <chapter-id> --profile editor`。
+- EPUB draft chapter patch：`readai epub chapter patch <draft-id> <chapter-id> --xhtml <file> --profile editor`。
+- EPUB draft chapters batch patch：`readai epub chapters patch <draft-id> --patch <file> --profile editor`，先预检整个 JSON plan 的章节目标和 XHTML，再写入 draft，避免半批成功。
+- EPUB draft metadata patch：`readai epub metadata patch <draft-id> --patch <file> --profile editor`。
+- EPUB draft toc rebuild：`readai epub toc rebuild <draft-id> --profile editor`。
+- EPUB draft history：`readai epub history <draft-id> --profile editor`。
+- EPUB draft diff：`readai epub diff <draft-id> --profile editor`。
+- EPUB draft validate：`readai epub validate <draft-id> --profile publisher`。
+- EPUB draft export：`readai epub export <draft-id> --profile publisher --output <path>`。
+- `readai mcp serve --profile readonly`。
 - MCP `initialize`、`tools/list`、`tools/call`。
 - MCP 只暴露真实实现的工具；当前除 `epub.inspect`、`epub.draft.create`、`epub.draft.discard`、`epub.chapter.read`、`epub.chapter.patch`、`epub.chapters.patch`、`epub.metadata.patch`、`epub.toc.rebuild`、`epub.history`、`epub.diff`、`epub.undo` 需要 editor profile，`notes.export`、`knowledge.export`、`epub.validate` 和 `epub.export` 需要 publisher profile 外，其余 MCP 工具都走 readonly profile。
 - 最小审计日志：记录来源、动作、profile、是否成功、错误码，不记录正文。
@@ -85,10 +85,10 @@ readonly profile 无法调用任何写入工具。
 
 必须完成：
 
-- `readany chapters list <book-id> --json`。
-- `readany chapter get <book-id> <chapter-id> --chunk-start 1 --chunk-count 20 --json`。
-- `readany context get --json`。
-- `readany rag search <query> --book <book-id> --json`。
+- `readai chapters list <book-id> --json`。
+- `readai chapter get <book-id> <chapter-id> --chunk-start 1 --chunk-count 20 --json`。
+- `readai context get --json`。
+- `readai rag search <query> --book <book-id> --json`。
 - MCP tools：`chapters.list`、`chapters.get`、`context.get`、`rag.search`。
 - 当前书、当前章、选区上下文的资源表达。
 - 大正文分页或范围读取，避免一次返回整本书。
@@ -105,12 +105,12 @@ readonly profile 无法调用任何写入工具。
 
 必须完成：
 
-- `readany epub draft create <book-id> --profile editor --json`。
-- `readany epub chapter patch <draft-id> <chapter-id> --xhtml <file> --json`。
-- `readany epub metadata patch <draft-id> --patch <file> --json`。
-- `readany epub history <draft-id> --profile editor --json`。
-- `readany epub diff <draft-id> --json`。
-- `readany epub toc rebuild <draft-id> --json`。
+- `readai epub draft create <book-id> --profile editor --json`。
+- `readai epub chapter patch <draft-id> <chapter-id> --xhtml <file> --json`。
+- `readai epub metadata patch <draft-id> --patch <file> --json`。
+- `readai epub history <draft-id> --profile editor --json`。
+- `readai epub diff <draft-id> --json`。
+- `readai epub toc rebuild <draft-id> --json`。
 - draft operation history。
 - source/draft EPUB entry diff。
 - patch 失败可回滚。
@@ -127,9 +127,9 @@ AI 可以修当前章或全书 draft，用户可以查看 diff、撤销、继续
 
 必须完成：
 
-- `readany epub validate <draft-id> --json`。
-- `readany epub export <draft-id> --output <path> --json`。
-- `readany notes export <book-id> --output <path> --profile publisher --json`。
+- `readai epub validate <draft-id> --json`。
+- `readai epub export <draft-id> --output <path> --json`。
+- `readai notes export <book-id> --output <path> --profile publisher --json`。
 - knowledge export。
 - 桌面客户端设置页：外部 AI 访问。
 - 设置页可安装/卸载/修复 CLI。
@@ -181,30 +181,30 @@ AI 可以修当前章或全书 draft，用户可以查看 diff、撤销、继续
 验收：
 
 ```bash
-pnpm --filter @readany/cli check
-pnpm --filter @readany/cli test
-pnpm --filter @readany/cli build
-node packages/cli/dist/bin/readany.js --version
-node packages/cli/dist/bin/readany.js doctor --json
+pnpm --filter @readai/cli check
+pnpm --filter @readai/cli test
+pnpm --filter @readai/cli build
+node packages/cli/dist/bin/readai.js --version
+node packages/cli/dist/bin/readai.js doctor --json
 ```
 
 ### 2. 数据读取层
 
 实现：
 
-- CLI 通过 Node platform adapter 调用 `@readany/core`。
+- CLI 通过 Node platform adapter 调用 `@readai/core`。
 - 只读命令使用真实本地数据库或测试 fixture。
 - 返回结果分页，字段稳定。
 
 验收：
 
 ```bash
-node packages/cli/dist/bin/readany.js books list --json
-node packages/cli/dist/bin/readany.js books search "keyword" --json
-node packages/cli/dist/bin/readany.js book get <book-id> --json
-node packages/cli/dist/bin/readany.js notes search "keyword" --json
-node packages/cli/dist/bin/readany.js highlights search "keyword" --json
-node packages/cli/dist/bin/readany.js rag search "keyword" --book <book-id> --json
+node packages/cli/dist/bin/readai.js books list --json
+node packages/cli/dist/bin/readai.js books search "keyword" --json
+node packages/cli/dist/bin/readai.js book get <book-id> --json
+node packages/cli/dist/bin/readai.js notes search "keyword" --json
+node packages/cli/dist/bin/readai.js highlights search "keyword" --json
+node packages/cli/dist/bin/readai.js rag search "keyword" --book <book-id> --json
 ```
 
 ### 3. Tool Registry 和 MCP
@@ -220,10 +220,10 @@ node packages/cli/dist/bin/readany.js rag search "keyword" --book <book-id> --js
 
 ```bash
 printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n' \
-  | node packages/cli/dist/bin/readany.js mcp serve --profile readonly
+  | node packages/cli/dist/bin/readai.js mcp serve --profile readonly
 
 printf '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
-  | node packages/cli/dist/bin/readany.js mcp serve --profile readonly
+  | node packages/cli/dist/bin/readai.js mcp serve --profile readonly
 ```
 
 必须检查：
@@ -236,7 +236,7 @@ printf '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
 
 实现：
 
-- 安装到 `$AGENT_HOME/skills/readany` 或 `~/.agent/skills/readany`。
+- 安装到 `$AGENT_HOME/skills/readai` 或 `~/.agent/skills/readai`。
 - `agent setup --client codex|claude|cursor|opencode` 额外验证客户端目录的 managed symlink；`agent setup --client all` 验证所有已知 symlink 和 `~/.agents` 兼容链接。
 - Skill 内容包含 MCP 配置、权限边界、draft-first 规则。
 - 卸载只删除 ReadAny 管理的文件。
@@ -244,9 +244,9 @@ printf '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
 验收：
 
 ```bash
-AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readany.js skill install
-AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readany.js skill status --json
-AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readany.js skill uninstall
+AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readai.js skill install
+AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readai.js skill status --json
+AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readai.js skill uninstall
 ```
 
 ### 5. Desktop 设置页
@@ -266,13 +266,13 @@ AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readany.js skill uninstall
 - `doctor --json` 失败项可读。
 - Skill 可安装和卸载。
 - MCP 配置复制后可在外部 agent 使用。
-- 未全局安装 `readany` 时，桌面端仍可通过随包 CLI 安装用户级 shim。
+- 未全局安装 `readai` 时，桌面端仍可通过随包 CLI 安装用户级 shim。
 
 当前工程状态：
 
-- Tauri 已配置把 `packages/cli/dist/` 打包到 `readany-cli/` 资源目录。
-- Tauri `beforeBuildCommand` 已配置先构建 `@readany/cli` 再构建 app，避免打包资源缺少 CLI dist；Rust preflight 测试会校验这个命令、资源映射和 `readany-cli/bin/readany.js` resolver 路径。
-- 受限 Tauri command 会优先解析 `READANY_DESKTOP_CLI_BIN`、bundle resource、开发仓库 CLI，然后才使用 PATH 中的 `readany`。
+- Tauri 已配置把 `packages/cli/dist/` 打包到 `readai-cli/` 资源目录。
+- Tauri `beforeBuildCommand` 已配置先构建 `@readai/cli` 再构建 app，避免打包资源缺少 CLI dist；Rust preflight 测试会校验这个命令、资源映射和 `readai-cli/bin/readai.js` resolver 路径。
+- 受限 Tauri command 会优先解析 `READANY_DESKTOP_CLI_BIN`、bundle resource、开发仓库 CLI，然后才使用 PATH 中的 `readai`。
 - CLI 仍是 Node bundle。管理命令已经懒加载数据层，不需要 `better-sqlite3`；书库读取和 MCP 数据工具仍需要 Node / native module 运行时，完整无 Node 依赖的用户体验需要后续 native binary 化。
 
 ### 6. Draft 和 Export
@@ -289,11 +289,11 @@ AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readany.js skill uninstall
 
 ```bash
 ORIGINAL_HASH="$(shasum -a 256 sample.epub)"
-readany epub draft create <book-id> --profile editor --json
-readany epub chapter patch <draft-id> <chapter-id> --xhtml chapter.xhtml --json
-readany epub metadata patch <draft-id> --patch metadata.json --json
-readany epub validate <draft-id> --json
-readany epub export <draft-id> --output exported.epub --json
+readai epub draft create <book-id> --profile editor --json
+readai epub chapter patch <draft-id> <chapter-id> --xhtml chapter.xhtml --json
+readai epub metadata patch <draft-id> --patch metadata.json --json
+readai epub validate <draft-id> --json
+readai epub export <draft-id> --output exported.epub --json
 shasum -a 256 sample.epub
 ```
 
@@ -332,7 +332,7 @@ shasum -a 256 sample.epub
 - MCP stdio 请求/响应。
 - readonly 权限拒绝写工具。
 - Skill 安装到临时 `AGENT_HOME`。
-- 审计日志写入临时 `READANY_HOME`。
+- 审计日志写入临时 `READAI_HOME`。
 
 要求：
 
@@ -364,7 +364,7 @@ packages/cli/fixtures/patches/chapter-title.patch.json
 每个 milestone 至少留一份验收记录：
 
 ```text
-docs/readany-cli/acceptance/YYYY-MM-DD-Mx.md
+docs/readai-cli/acceptance/YYYY-MM-DD-Mx.md
 ```
 
 记录内容：
@@ -386,13 +386,13 @@ M5 结束前不要只停在 Markdown 记录；还需要：
 
 M1：
 
-- `pnpm --filter @readany/cli check` 输出通过。
-- `pnpm --filter @readany/cli test` 输出通过。
-- `pnpm --filter @readany/cli build` 输出通过。
+- `pnpm --filter @readai/cli check` 输出通过。
+- `pnpm --filter @readai/cli test` 输出通过。
+- `pnpm --filter @readai/cli build` 输出通过。
 - build smoke 覆盖构建后 CLI 的 MCP stdio `initialize`、`tools/list`、`tools/call`。
 - `tools/list` 不包含未实现工具。
 - readonly 权限拒绝写工具的测试。
-- 临时 `READANY_HOME` 下产生 audit log。
+- 临时 `READAI_HOME` 下产生 audit log。
 
 M2：
 
@@ -413,7 +413,7 @@ M4：
 - 导出 EPUB 重新导入成功。
 - 设置页截图或测试记录。
 - MCP 配置复制后在外部 agent 成功列 tools。
-- `readany audit list --json` 或 MCP `audit.list` 能看到导出记录。
+- `readai audit list --json` 或 MCP `audit.list` 能看到导出记录。
 
 ## 不通过条件
 
@@ -461,14 +461,14 @@ ReadAny 需要一个本地 CLI/MCP 入口，让外部 AI 在 readonly profile �
 ## 范围
 
 - `packages/cli`
-- `readany doctor/install/uninstall`
-- `readany skill install/uninstall/status`
-- `readany books/list/search`
-- `readany book get`
-- `readany notes search`
-- `readany highlights search`
-- `readany rag search --book <book-id>`
-- `readany mcp serve --profile readonly`
+- `readai doctor/install/uninstall`
+- `readai skill install/uninstall/status`
+- `readai books/list/search`
+- `readai book get`
+- `readai notes search`
+- `readai highlights search`
+- `readai rag search --book <book-id>`
+- `readai mcp serve --profile readonly`
 - 最小审计日志
 
 ## 不做
@@ -480,12 +480,12 @@ ReadAny 需要一个本地 CLI/MCP 入口，让外部 AI 在 readonly profile �
 
 ## 验收
 
-- `pnpm --filter @readany/cli check`
-- `pnpm --filter @readany/cli test`
-- `pnpm --filter @readany/cli build`
-- `readany tools list --json` 只包含真实工具
+- `pnpm --filter @readai/cli check`
+- `pnpm --filter @readai/cli test`
+- `pnpm --filter @readai/cli build`
+- `readai tools list --json` 只包含真实工具
 - readonly profile 无写入能力
-- 测试使用临时 `READANY_HOME` / `AGENT_HOME`
+- 测试使用临时 `READAI_HOME` / `AGENT_HOME`
 ```
 
 ### Issue 2 - Desktop External AI Access settings
@@ -555,7 +555,7 @@ ReadAny 需要一个本地 CLI/MCP 入口，让外部 AI 在 readonly profile �
 
 - 未索引 PDF 的 fallback 页级或章节级正文
 - `chapters.list`、`chapters.get` 的未索引 EPUB fallback 回归覆盖
-- `readany rag search <query> --book <book-id>` 的 vector / hybrid 模式
+- `readai rag search <query> --book <book-id>` 的 vector / hybrid 模式
 - MCP: `chapters.list`、`chapters.get` 的 fallback 回归覆盖，以及 `rag.search` 的完整模式
 - 分页、范围读取、引用定位
 

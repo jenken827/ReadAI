@@ -1,4 +1,4 @@
-import type { SessionEventSource } from "@readany/core/hooks";
+import type { SessionEventSource } from "@readai/core/hooks";
 /**
  * React Native SessionEventSource — uses AppState for visibility
  * and PanResponder touch events for activity detection.

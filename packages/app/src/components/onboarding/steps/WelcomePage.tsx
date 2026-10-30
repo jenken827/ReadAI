@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { useSettingsStore } from "@readany/core/stores/settings-store";
+import { useSettingsStore } from "@readai/core/stores/settings-store";
 import { Bot, Languages, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

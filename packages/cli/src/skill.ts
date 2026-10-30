@@ -27,7 +27,7 @@ export type SkillUninstallResult = {
   path: string;
 };
 
-const MANAGED_MARKER = "<!-- readany-cli-managed -->";
+const MANAGED_MARKER = "<!-- readai-cli-managed -->";
 
 function renderMcpToolList(): string {
   return listTools()
@@ -41,7 +41,7 @@ function renderMcpToolList(): string {
 export function createSkillContent(version = CLI_VERSION): string {
   return `${MANAGED_MARKER}
 ---
-name: readany
+name: readai
 description: Use ReadAny CLI and MCP to safely access the user's local ReadAny library, notes, knowledge base, RAG context, and EPUB draft workflows.
 ---
 
@@ -71,8 +71,8 @@ Use this skill when the user asks an external AI agent to search, read, organize
 
 - \`all\` setup links this managed skill into all known user skill discovery directories.
 - \`codex\`, \`claude\`, \`cursor\`, and \`opencode\` setup link this managed skill into the known client skill directory.
-- \`agents\` is a compatibility link under \`~/.agents/skills/readany\` for clients that follow OpenCode's agent-compatible lookup.
-- \`generic\` setup only installs the CLI and canonical skill under \`$AGENT_HOME/skills/readany\`.
+- \`agents\` is a compatibility link under \`~/.agents/skills/readai\` for clients that follow OpenCode's agent-compatible lookup.
+- \`generic\` setup only installs the CLI and canonical skill under \`$AGENT_HOME/skills/readai\`.
 
 ## MCP Tools
 
@@ -81,48 +81,48 @@ ${renderMcpToolList()}
 ## Commands
 
 \`\`\`bash
-readany agent setup --user --client generic --profile readonly --json
-readany agent setup --user --client codex --profile readonly --json
-readany agent setup --user --client claude --profile readonly --json
-readany agent setup --user --client cursor --profile readonly --json
-readany agent setup --user --client opencode --profile readonly --json
-readany agent setup --user --client all --profile readonly --json
-readany doctor --json
-readany mcp serve --profile readonly
-readany mcp config --profile readonly --client generic --json
-readany mcp config --profile readonly --client codex --json
-readany mcp config --profile readonly --client claude --json
-readany mcp config --profile readonly --client cursor --json
-readany mcp config --profile readonly --client opencode --json
-readany tools list --json
-readany books list --json
-readany books search <query> --json
-readany book get <book-id> --json
-readany chapters list <book-id> --json
-readany chapter get <book-id> <chapter-id> --json --limit 12000
-readany context get --json --limit 12000
-readany bookmarks list <book-id> --json
-readany skills list --json
-readany notes search <query> --json --book <book-id>
-readany highlights search <query> --json --book <book-id>
-readany knowledge search <query> --json --book <book-id>
-readany rag search <query> --book <book-id> --json
-readany epub inspect <book-id> --profile editor --json
-readany epub draft create <book-id> --profile editor --json
-readany epub chapter read <draft-id> <chapter-id> --format xhtml --profile editor --json
-readany epub chapter patch <draft-id> <chapter-id> --xhtml <file> --profile editor --json
-readany epub chapters patch <draft-id> --patch <file> --profile editor --json
-readany epub metadata patch <draft-id> --patch <file> --profile editor --json
-readany epub toc rebuild <draft-id> --profile editor --json
-readany epub history <draft-id> --profile editor --json
-readany epub diff <draft-id> --profile editor --json
-readany epub undo <draft-id> <operation-id> --profile editor --json
-readany epub draft discard <draft-id> --profile editor --reason "finished" --json
-readany epub validate <draft-id> --profile publisher --json
-readany epub export <draft-id> --output <path> --profile publisher --json
-readany notes export <book-id> --output <path> --profile publisher --json
-readany knowledge export --output <path> --profile publisher --json
-readany skill status --json
+readai agent setup --user --client generic --profile readonly --json
+readai agent setup --user --client codex --profile readonly --json
+readai agent setup --user --client claude --profile readonly --json
+readai agent setup --user --client cursor --profile readonly --json
+readai agent setup --user --client opencode --profile readonly --json
+readai agent setup --user --client all --profile readonly --json
+readai doctor --json
+readai mcp serve --profile readonly
+readai mcp config --profile readonly --client generic --json
+readai mcp config --profile readonly --client codex --json
+readai mcp config --profile readonly --client claude --json
+readai mcp config --profile readonly --client cursor --json
+readai mcp config --profile readonly --client opencode --json
+readai tools list --json
+readai books list --json
+readai books search <query> --json
+readai book get <book-id> --json
+readai chapters list <book-id> --json
+readai chapter get <book-id> <chapter-id> --json --limit 12000
+readai context get --json --limit 12000
+readai bookmarks list <book-id> --json
+readai skills list --json
+readai notes search <query> --json --book <book-id>
+readai highlights search <query> --json --book <book-id>
+readai knowledge search <query> --json --book <book-id>
+readai rag search <query> --book <book-id> --json
+readai epub inspect <book-id> --profile editor --json
+readai epub draft create <book-id> --profile editor --json
+readai epub chapter read <draft-id> <chapter-id> --format xhtml --profile editor --json
+readai epub chapter patch <draft-id> <chapter-id> --xhtml <file> --profile editor --json
+readai epub chapters patch <draft-id> --patch <file> --profile editor --json
+readai epub metadata patch <draft-id> --patch <file> --profile editor --json
+readai epub toc rebuild <draft-id> --profile editor --json
+readai epub history <draft-id> --profile editor --json
+readai epub diff <draft-id> --profile editor --json
+readai epub undo <draft-id> <operation-id> --profile editor --json
+readai epub draft discard <draft-id> --profile editor --reason "finished" --json
+readai epub validate <draft-id> --profile publisher --json
+readai epub export <draft-id> --output <path> --profile publisher --json
+readai notes export <book-id> --output <path> --profile publisher --json
+readai knowledge export --output <path> --profile publisher --json
+readai skill status --json
 \`\`\`
 
 Managed by ReadAny CLI ${version}.

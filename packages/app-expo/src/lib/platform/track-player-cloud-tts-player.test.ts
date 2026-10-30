@@ -1,4 +1,4 @@
-import { DEFAULT_TTS_CONFIG } from "@readany/core/tts";
+import { DEFAULT_TTS_CONFIG } from "@readai/core/tts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { fetchXiaomiTTSWav, stop, reset } = vi.hoisted(() => ({
@@ -7,8 +7,8 @@ const { fetchXiaomiTTSWav, stop, reset } = vi.hoisted(() => ({
   reset: vi.fn(() => Promise.resolve()),
 }));
 
-vi.mock("@readany/core/tts", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@readany/core/tts")>()),
+vi.mock("@readai/core/tts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@readai/core/tts")>()),
   fetchXiaomiTTSWav,
 }));
 vi.mock("expo-file-system", () => ({

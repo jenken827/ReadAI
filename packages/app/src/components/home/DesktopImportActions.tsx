@@ -19,7 +19,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { useAppStore } from "@/stores/app-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useSyncStore } from "@/stores/sync-store";
-import { cn } from "@readany/core/utils";
+import { cn } from "@readai/core/utils";
 import {
   createImportDuplicateIndex,
   DEFAULT_WEBDAV_IMPORT_REMOTE_ROOT,
@@ -34,8 +34,8 @@ import {
   WebDavImportService,
   type WebDavImportSource,
   type WebDavImportSourceKind,
-} from "@readany/core";
-import { SYNC_SECRET_KEYS } from "@readany/core/sync/sync-backend";
+} from "@readai/core";
+import { SYNC_SECRET_KEYS } from "@readai/core/sync/sync-backend";
 import { mkdir, remove, writeFile } from "@tauri-apps/plugin-fs";
 import { open } from "@tauri-apps/plugin-dialog";
 import { join, tempDir } from "@tauri-apps/api/path";
@@ -425,7 +425,7 @@ function DesktopWebDavImportBrowserDialog({
     async (items: WebDavImportEntry[]) => {
       if (!service || items.length === 0) return [];
       const tempRoot = await tempDir();
-      const workspace = await join(tempRoot, "readany-webdav-import");
+      const workspace = await join(tempRoot, "readai-webdav-import");
       await mkdir(workspace, { recursive: true });
       const tempPaths: string[] = [];
 
@@ -441,7 +441,7 @@ function DesktopWebDavImportBrowserDialog({
         const bytes = await service.downloadFile(entry.relativePath);
         const tempPath = await join(
           workspace,
-          `readany-webdav-${Date.now()}-${index}-${sanitizeFilename(entry.name)}`,
+          `readai-webdav-${Date.now()}-${index}-${sanitizeFilename(entry.name)}`,
         );
         await writeFile(tempPath, bytes);
         tempPaths.push(tempPath);

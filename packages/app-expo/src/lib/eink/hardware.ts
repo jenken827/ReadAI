@@ -4,7 +4,7 @@
  * Kept free of store imports so the settings store can read the hardware fact
  * while it builds its own defaults (see `defaultReadSettings`).
  */
-import type { EinkMode } from "@readany/core/types";
+import type { EinkMode } from "@readai/core/types";
 import EinkDisplay from "../../../modules/eink-display";
 import type { DisplayControlInfo } from "../../../modules/eink-display";
 

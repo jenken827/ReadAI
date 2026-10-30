@@ -2,7 +2,7 @@
  * BadgesPreview.tsx — Compact badge summary for the Stats page sidebar.
  * Horizontal scroll of earned badges.
  */
-import type { EarnedBadge } from "@readany/core/stats";
+import type { EarnedBadge } from "@readai/core/stats";
 import type { StatsCopy } from "./stats-copy";
 import { BadgeIcon } from "./BadgeIcon";
 

@@ -1,5 +1,5 @@
-import type { StatsChartDatum } from "@readany/core/stats";
-import { cn } from "@readany/core/utils";
+import type { StatsChartDatum } from "@readai/core/stats";
+import { cn } from "@readai/core/utils";
 import { useMemo, useRef, useState } from "react";
 import { formatCompactMinutes } from "./stats-utils";
 

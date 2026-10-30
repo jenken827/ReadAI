@@ -1,4 +1,4 @@
-import { cn } from "@readany/core/utils";
+import { cn } from "@readai/core/utils";
 import { Eye, EyeOff } from "lucide-react";
 import { type InputHTMLAttributes, useState } from "react";
 

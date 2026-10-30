@@ -1,5 +1,5 @@
 import { useColors } from "@/styles/theme";
-import type { TrendPoint } from "@readany/core/stats";
+import type { TrendPoint } from "@readai/core/stats";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, TouchableOpacity, View } from "react-native";

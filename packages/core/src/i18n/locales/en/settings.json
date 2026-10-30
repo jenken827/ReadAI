@@ -344,7 +344,7 @@
     "syncS3Region": "Region",
     "syncS3Bucket": "Bucket",
     "syncS3RemoteRoot": "Sync Folder",
-    "syncS3RemoteRootDesc": "Choose the folder prefix inside this bucket. Nested paths are supported, for example apps/readany.",
+    "syncS3RemoteRootDesc": "Choose the folder prefix inside this bucket. Nested paths are supported, for example apps/readai.",
     "syncS3AccessKeyId": "Access Key ID",
     "syncS3SecretAccessKey": "Secret Access Key",
     "syncS3PathStyle": "Use path-style URL",
@@ -451,17 +451,17 @@
       "overview": {
         "title": "External AI Access Beta",
         "description": "Checks the CLI, Skill, client discovery folders, and MCP configuration. Repair uses the currently selected profile.",
-        "mcpConfigHint": "MCP config means readany appears in common client config files. Restart or open a new session to confirm the tools are actually loaded."
+        "mcpConfigHint": "MCP config means readai appears in common client config files. Restart or open a new session to confirm the tools are actually loaded."
       },
       "cli": {
-        "title": "readany CLI",
+        "title": "readai CLI",
         "description": "The desktop app only runs approved CLI checks, not arbitrary shell commands.",
         "notInstalledOrPath": "Not installed or unavailable in PATH",
         "runtimeEvidence": "Runtime / packaging evidence"
       },
       "agent": {
         "title": "Agent bootstrap",
-        "description": "Copy this command to an external AI. It installs the readany CLI and Skill, then returns an MCP config snippet.",
+        "description": "Copy this command to an external AI. It installs the readai CLI and Skill, then returns an MCP config snippet.",
         "clientDiscoveryStatus": "Client discovery status",
         "clientDiscoveryEmpty": "Run diagnostics to show client Skill discovery status.",
         "mcpConfigStatus": "MCP config status",
@@ -501,13 +501,13 @@
         "success": "Command completed successfully.",
         "exitStatus": "Command exited with status {{status}}",
         "accessUninstalled": "External AI access and CLI have been uninstalled.",
-        "cliUninstalled": "readany CLI has been uninstalled."
+        "cliUninstalled": "readai CLI has been uninstalled."
       },
       "skillPrompt": {
-        "intro": "Please directly install and enable the readany external AI Skill for me.",
+        "intro": "Please directly install and enable the readai external AI Skill for me.",
         "execute": "Do not only explain the steps, and do not output an installation path table. Please run:",
         "mergeConfig": "If you can modify the current AI client configuration, merge the MCP config directly; otherwise give me only the shortest necessary config snippet.",
-        "done": "When finished, reply only: readany Skill is installed. Please restart or open a new session in the current AI client.",
+        "done": "When finished, reply only: readai Skill is installed. Please restart or open a new session in the current AI client.",
         "protectBooks": "Do not modify, export, or delete my book content."
       },
       "status": {
@@ -535,7 +535,7 @@
         "unmanaged": "Unmanaged",
         "checked": "Checked",
         "notFound": "Not found",
-        "containsReadAny": "Has readany",
+        "containsReadAny": "Has readai",
         "needsConfig": "Needs config"
       },
       "actions": {
@@ -599,15 +599,15 @@
           "ok": "better-sqlite3 is available for library and MCP data commands.",
           "fail": "better-sqlite3 is unavailable; library and MCP data commands may fail."
         },
-        "readanyHome": {
+        "readaiHome": {
           "name": "ReadAI home",
           "ok": "ReadAI home is writable.",
           "fail": "ReadAI home is not writable."
         },
         "skill": {
           "name": "Skill",
-          "ok": "readany Skill is installed at {{path}}.",
-          "fail": "readany Skill is not installed at {{path}}."
+          "ok": "readai Skill is installed at {{path}}.",
+          "fail": "readai Skill is not installed at {{path}}."
         }
       }
     },

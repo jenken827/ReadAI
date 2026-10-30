@@ -1,4 +1,4 @@
-import type { SessionEventSource } from "@readany/core/hooks/use-reading-session";
+import type { SessionEventSource } from "@readai/core/hooks/use-reading-session";
 import { AppState, type AppStateStatus } from "react-native";
 
 /**

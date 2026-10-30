@@ -1,9 +1,9 @@
 import { KeyboardAwareScrollView } from "@/components/ui/KeyboardAwareScrollView";
 import { useEink } from "@/hooks/use-eink";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
-import { getPlatformService } from "@readany/core/services";
-import { useSyncStore } from "@readany/core/stores";
-import { SYNC_SECRET_KEYS } from "@readany/core/sync/sync-backend";
+import { getPlatformService } from "@readai/core/services";
+import { useSyncStore } from "@readai/core/stores";
+import { SYNC_SECRET_KEYS } from "@readai/core/sync/sync-backend";
 import Constants from "expo-constants";
 /**
  * SyncSettingsScreen — Multi-backend sync configuration and status panel (mobile).
@@ -137,7 +137,7 @@ export default function SyncSettingsScreen() {
       if (config.type === "webdav") {
         setUrl(config.url);
         setUsername(config.username);
-        setRemoteRoot(config.remoteRoot ?? "readany");
+        setRemoteRoot(config.remoteRoot ?? "readai");
         setAllowInsecure(config.allowInsecure ?? false);
         setSyncIntervalInput(String(config.syncIntervalMins ?? 30));
         getPlatformService()
@@ -149,7 +149,7 @@ export default function SyncSettingsScreen() {
         setS3Endpoint(config.endpoint);
         setS3Region(config.region);
         setS3Bucket(config.bucket);
-        setS3RemoteRoot(config.remoteRoot ?? "readany");
+        setS3RemoteRoot(config.remoteRoot ?? "readai");
         setS3AccessKeyId(config.accessKeyId);
         setS3PathStyle(config.pathStyle ?? false);
         setSyncIntervalInput(String(config.syncIntervalMins ?? 30));
@@ -171,7 +171,7 @@ export default function SyncSettingsScreen() {
         if (cancelled || savedConfig?.type !== "webdav") return;
         setUrl(savedConfig.url);
         setUsername(savedConfig.username);
-        setRemoteRoot(savedConfig.remoteRoot ?? "readany");
+        setRemoteRoot(savedConfig.remoteRoot ?? "readai");
         setAllowInsecure(savedConfig.allowInsecure ?? false);
         setSyncIntervalInput(String(savedConfig.syncIntervalMins ?? 30));
         platform.kvGetItem(SYNC_SECRET_KEYS.webdav).then((pw) => {
@@ -184,7 +184,7 @@ export default function SyncSettingsScreen() {
         setS3Endpoint(savedConfig.endpoint);
         setS3Region(savedConfig.region);
         setS3Bucket(savedConfig.bucket);
-        setS3RemoteRoot(savedConfig.remoteRoot ?? "readany");
+        setS3RemoteRoot(savedConfig.remoteRoot ?? "readai");
         setS3AccessKeyId(savedConfig.accessKeyId);
         setS3PathStyle(savedConfig.pathStyle ?? false);
         setSyncIntervalInput(String(savedConfig.syncIntervalMins ?? 30));
@@ -323,12 +323,12 @@ export default function SyncSettingsScreen() {
           setUrl("");
           setUsername("");
           setPassword("");
-          setRemoteRoot("readany");
+          setRemoteRoot("readai");
           setAllowInsecure(false);
           setS3Endpoint("");
           setS3Region("auto");
           setS3Bucket("");
-          setS3RemoteRoot("readany");
+          setS3RemoteRoot("readai");
           setS3AccessKeyId("");
           setS3SecretAccessKey("");
           setS3PathStyle(false);

@@ -1,4 +1,4 @@
-import type { TTSConfig } from "@readany/core/tts";
+import type { TTSConfig } from "@readai/core/tts";
 import { ExpoAVEdgeTTSPlayer } from "./expo-av-edge-player";
 import { ExpoSpeechTTSPlayer } from "./expo-speech-player";
 import { TrackPlayerCloudTTSPlayer } from "./track-player-cloud-tts-player";

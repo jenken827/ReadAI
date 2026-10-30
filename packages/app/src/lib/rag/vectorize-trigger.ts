@@ -11,7 +11,7 @@ import {
   type VectorizeStatusCallback,
   type VectorizeTriggerConfig,
   triggerVectorizeBook as coreTriggerVectorizeBook,
-} from "@readany/core/rag";
+} from "@readai/core/rag";
 import { extractBookChapters } from "./book-extractor";
 
 export type { VectorizeStatusCallback };

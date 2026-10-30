@@ -3,9 +3,9 @@ import { KeyboardAwareScrollView } from "@/components/ui/KeyboardAwareScrollView
 import { useTheme } from "@/styles/theme";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { getPlatformService } from "@readany/core/services";
-import { useSyncStore } from "@readany/core/stores/sync-store";
-import { SYNC_SECRET_KEYS, type WebDavConfig } from "@readany/core/sync/sync-backend";
+import { getPlatformService } from "@readai/core/services";
+import { useSyncStore } from "@readai/core/stores/sync-store";
+import { SYNC_SECRET_KEYS, type WebDavConfig } from "@readai/core/sync/sync-backend";
 import { AlertCircle, CheckCircle2, Eye, EyeOff } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

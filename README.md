@@ -59,7 +59,7 @@ See [AGENTS.md](./AGENTS.md) for the exact commands and release steps.
 
 ```bash
 pnpm install
-pnpm --filter @readany/app-expo run build:reader   # Android reader assets
+pnpm --filter @readai/app-expo run build:reader   # Android reader assets
 pnpm tauri build                                   # desktop app
 ```
 

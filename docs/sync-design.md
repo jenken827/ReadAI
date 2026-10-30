@@ -194,7 +194,7 @@ export interface RemoteFile {
 ```
 同步数据结构：
 ├── data/
-│   ├── readany.db          # SQLite 数据库
+│   ├── readai.db          # SQLite 数据库
 │   └── manifest.json       # 同步元数据
 ├── file/                    # 书籍文件
 │   ├── {file_hash}.epub

@@ -39,7 +39,7 @@ export function GeneralSettings() {
   const [migratingLibrary, setMigratingLibrary] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("readany-theme") as ThemeMode | null;
+    const saved = localStorage.getItem("readai-theme") as ThemeMode | null;
     if (saved && THEME_CONFIG[saved]) {
       setThemeState(saved);
     }
@@ -80,13 +80,13 @@ export function GeneralSettings() {
   }, []);
 
   const handleLanguageChange = async (lang: string) => {
-    const { changeAndPersistLanguage } = await import("@readany/core/i18n");
+    const { changeAndPersistLanguage } = await import("@readai/core/i18n");
     await changeAndPersistLanguage(lang);
   };
 
   const handleThemeChange = (newTheme: ThemeMode) => {
     setThemeState(newTheme);
-    localStorage.setItem("readany-theme", newTheme);
+    localStorage.setItem("readai-theme", newTheme);
     if (newTheme === "system") {
       const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       document.documentElement.setAttribute("data-theme", prefersDark ? "dark" : "light");

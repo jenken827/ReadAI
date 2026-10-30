@@ -1,6 +1,6 @@
 import * as FileSystem from "expo-file-system/legacy";
 import { InferenceSession, Tensor } from "onnxruntime-react-native";
-import type { ILocalEmbeddingEngine } from "@readany/core/ai/local-embedding-service";
+import type { ILocalEmbeddingEngine } from "@readai/core/ai/local-embedding-service";
 
 const MAX_TOKENS = 128;
 const DOWNLOAD_TIMEOUT_MS = 30_000;
@@ -34,7 +34,7 @@ export class NativeOnnxEmbeddingEngine implements ILocalEmbeddingEngine {
     if (!model) throw new Error(`Unsupported mobile local embedding model: ${modelId}`);
     if (this.session && this.vocab && this.loadedModelId === modelId) return;
     await this.dispose();
-    const directory = `${FileSystem.documentDirectory}readany-models/${modelId}`;
+    const directory = `${FileSystem.documentDirectory}readai-models/${modelId}`;
     await FileSystem.makeDirectoryAsync(directory, { intermediates: true });
     const modelPath = `${directory}/model_quantized.onnx`;
     const tokenizerPath = `${directory}/tokenizer.json`;
@@ -94,7 +94,7 @@ export class NativeOnnxEmbeddingEngine implements ILocalEmbeddingEngine {
   async clearCache(hfModelId: string): Promise<void> {
     await this.dispose();
     const modelId = Object.entries(MOBILE_MODELS).find(([, model]) => model.hfModelId === hfModelId)?.[0];
-    if (modelId) await FileSystem.deleteAsync(`${FileSystem.documentDirectory}readany-models/${modelId}`, { idempotent: true });
+    if (modelId) await FileSystem.deleteAsync(`${FileSystem.documentDirectory}readai-models/${modelId}`, { idempotent: true });
   }
 
   private async download(url: string, target: string, start: number, end: number, progress?: (p: number) => void) {

@@ -1,5 +1,5 @@
 /**
- * @readany/core — Shared platform-agnostic business logic
+ * @readai/core — Shared platform-agnostic business logic
  */
 
 // Types

@@ -51,7 +51,7 @@ public final class SystemTtsSynthesisModule: Module {
 
       let requestId = UUID().uuidString
       let outputURL = FileManager.default.temporaryDirectory
-        .appendingPathComponent("readany-system-tts-\(requestId)")
+        .appendingPathComponent("readai-system-tts-\(requestId)")
         .appendingPathExtension("caf")
 
       do {

@@ -120,7 +120,7 @@ describe("patchEpubMetadataInDraft", () => {
   });
 
   it("patches draft metadata without changing the source EPUB", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-core-metadata-"));
+    const root = await mkdtemp(join(tmpdir(), "readai-core-metadata-"));
     const dataDir = await createPlatform(root);
     const sourcePath = join(dataDir, "books", "sample.epub");
     const sourceBytes = buildEpub();

@@ -9,12 +9,12 @@ import {
   createEmptyImportBooksResult,
   createImportDuplicateIndex,
   findDuplicateBookByHash,
-} from "@readany/core";
-import * as db from "@readany/core/db/database";
-import { runWithDbRetry } from "@readany/core/db/write-retry";
-import { getPlatformService } from "@readany/core/services";
-import type { Book, BookGroup, LibraryFilter, SortField, SortOrder } from "@readany/core/types";
-import { generateId } from "@readany/core/utils";
+} from "@readai/core";
+import * as db from "@readai/core/db/database";
+import { runWithDbRetry } from "@readai/core/db/write-retry";
+import { getPlatformService } from "@readai/core/services";
+import type { Book, BookGroup, LibraryFilter, SortField, SortOrder } from "@readai/core/types";
+import { generateId } from "@readai/core/utils";
 import { create } from "zustand";
 import { debouncedSave, loadFromFS } from "./persist";
 import { useVectorModelStore } from "./vector-model-store";
@@ -361,7 +361,7 @@ async function restoreDeletedMobileBook(
 
   if (ext === "txt") {
     const sourceBytes = await platform.readFile(filePath);
-    const { TxtToEpubConverter } = await import("@readany/core/utils/txt-to-epub");
+    const { TxtToEpubConverter } = await import("@readai/core/utils/txt-to-epub");
     const bytes = ensureUtf8Bytes(sourceBytes);
     const txtFile = {
       name: fileName,
@@ -416,7 +416,7 @@ async function restoreDeletedMobileBook(
   if (ext === "umd") {
     const sourceBytes = await platform.readFile(filePath);
     const [{ UmdToEpubConverter }, pakoMod] = await Promise.all([
-      import("@readany/core/utils/umd-to-epub"),
+      import("@readai/core/utils/umd-to-epub"),
       import("pako"),
     ]);
     const pako = pakoMod.default || pakoMod;
@@ -557,7 +557,7 @@ async function inspectDeletedMobileBookCandidate(
 
   if (ext === "txt") {
     try {
-      const { TxtToEpubConverter } = await import("@readany/core/utils/txt-to-epub");
+      const { TxtToEpubConverter } = await import("@readai/core/utils/txt-to-epub");
       const platform = getPlatformService();
       const sourceBytes = await platform.readFile(filePath);
       const bytes = ensureUtf8Bytes(sourceBytes);
@@ -608,7 +608,7 @@ async function inspectDeletedMobileBookCandidate(
   if (ext === "umd") {
     try {
       const [{ UmdToEpubConverter }, pakoMod] = await Promise.all([
-        import("@readany/core/utils/umd-to-epub"),
+        import("@readai/core/utils/umd-to-epub"),
         import("pako"),
       ]);
       const pako = pakoMod.default || pakoMod;
@@ -890,7 +890,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
           // For TXT files: convert to EPUB bytes directly, skip Blob/File (slow in RN)
           if (ext === "txt") {
             try {
-              const { TxtToEpubConverter } = await import("@readany/core/utils/txt-to-epub");
+              const { TxtToEpubConverter } = await import("@readai/core/utils/txt-to-epub");
               const sourceBytes = await platform.readFile(filePath);
 
               // Hermes only supports UTF-8 in TextDecoder. Convert GBK/GB18030
@@ -1021,7 +1021,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
           if (ext === "umd") {
             try {
               const [{ UmdToEpubConverter }, pakoMod] = await Promise.all([
-                import("@readany/core/utils/umd-to-epub"),
+                import("@readai/core/utils/umd-to-epub"),
                 import("pako"),
               ]);
               const pako = pakoMod.default || pakoMod;

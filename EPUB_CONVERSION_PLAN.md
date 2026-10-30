@@ -989,7 +989,7 @@ export const convertService = new ConvertService();
 ```typescript
 // packages/app/src/lib/convert/index.ts
 
-import { convertService } from '@readany/core/convert';
+import { convertService } from '@readai/core/convert';
 import { writeFile } from '@tauri-apps/plugin-fs';
 import { save } from '@tauri-apps/plugin-dialog';
 

@@ -1,5 +1,5 @@
 import { resolveFileSrc } from "@/stores/library-store";
-import { eventBus } from "@readany/core/utils/event-bus";
+import { eventBus } from "@readai/core/utils/event-bus";
 import { useEffect, useState } from "react";
 
 let globalSyncVersion = 0;

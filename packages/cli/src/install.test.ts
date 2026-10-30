@@ -11,21 +11,21 @@ describe("cli install", () => {
   it("resolves user shim path", () => {
     expect(
       resolveShimPath({
-        binPath: "/app/readany.js",
+        binPath: "/app/readai.js",
         userBinDir: "/tmp/bin",
         platformName: "darwin",
       }),
     ).toEqual({
-      path: "/tmp/bin/readany",
+      path: "/tmp/bin/readai",
       mode: "user",
       platformName: "darwin",
     });
   });
 
   it("resolves the real CLI target when argv[1] is a managed symlink", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-cli-paths-symlink-"));
-    const binPath = join(root, "dist", "bin", "readany.js");
-    const shimPath = join(root, "bin", "readany");
+    const root = await mkdtemp(join(tmpdir(), "readai-cli-paths-symlink-"));
+    const binPath = join(root, "dist", "bin", "readai.js");
+    const shimPath = join(root, "bin", "readai");
     await mkdir(join(root, "dist", "bin"), { recursive: true });
     await mkdir(join(root, "bin"), { recursive: true });
     await writeFile(binPath, "#!/usr/bin/env node\n", "utf8");
@@ -42,12 +42,12 @@ describe("cli install", () => {
         moduleUrl: "file:///repo/packages/cli/dist/chunks/chunk-ABC123.js",
       },
     );
-    expect(resolved).toBe("/repo/packages/cli/dist/bin/readany.js");
+    expect(resolved).toBe("/repo/packages/cli/dist/bin/readai.js");
   });
 
   it("installs and uninstalls a unix symlink", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-cli-install-"));
-    const binPath = join(root, "dist", "bin", "readany.js");
+    const root = await mkdtemp(join(tmpdir(), "readai-cli-install-"));
+    const binPath = join(root, "dist", "bin", "readai.js");
     const userBinDir = join(root, "bin");
 
     const installed = await installCli({
@@ -57,7 +57,7 @@ describe("cli install", () => {
     });
     expect(installed).toMatchObject({
       installed: true,
-      path: join(userBinDir, "readany"),
+      path: join(userBinDir, "readai"),
       target: binPath,
       mode: "user",
     });
@@ -73,14 +73,14 @@ describe("cli install", () => {
       }),
     ).toEqual({
       removed: true,
-      path: join(userBinDir, "readany"),
+      path: join(userBinDir, "readai"),
       mode: "user",
     });
   });
 
   it("installs a Windows command shim", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-cli-win-install-"));
-    const binPath = join(root, "dist", "bin", "readany.js");
+    const root = await mkdtemp(join(tmpdir(), "readai-cli-win-install-"));
+    const binPath = join(root, "dist", "bin", "readai.js");
     const userBinDir = join(root, "bin");
 
     const installed = await installCli({
@@ -89,9 +89,9 @@ describe("cli install", () => {
       platformName: "win32",
     });
 
-    expect(installed.path).toBe(join(userBinDir, "readany.cmd"));
+    expect(installed.path).toBe(join(userBinDir, "readai.cmd"));
     const content = await readFile(installed.path, "utf8");
-    expect(content).toContain("readany-cli-managed");
+    expect(content).toContain("readai-cli-managed");
     expect(content).toContain(`node "${binPath}" %*`);
 
     expect(
@@ -102,22 +102,22 @@ describe("cli install", () => {
       }),
     ).toEqual({
       removed: true,
-      path: join(userBinDir, "readany.cmd"),
+      path: join(userBinDir, "readai.cmd"),
       mode: "user",
     });
   });
 
   it("replaces a unix symlink to another ReadAny CLI build", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-cli-old-managed-symlink-"));
-    const binPath = join(root, "current", "dist", "bin", "readany.js");
-    const oldBinPath = join(root, "old", "dist", "bin", "readany.js");
+    const root = await mkdtemp(join(tmpdir(), "readai-cli-old-managed-symlink-"));
+    const binPath = join(root, "current", "dist", "bin", "readai.js");
+    const oldBinPath = join(root, "old", "dist", "bin", "readai.js");
     const userBinDir = join(root, "bin");
-    const shimPath = join(userBinDir, "readany");
+    const shimPath = join(userBinDir, "readai");
     await mkdir(join(root, "current", "dist", "bin"), { recursive: true });
     await mkdir(join(root, "old", "dist", "bin"), { recursive: true });
     await mkdir(userBinDir, { recursive: true });
     await writeFile(binPath, "#!/usr/bin/env node\n", "utf8");
-    await writeFile(oldBinPath, "#!/usr/bin/env node\nconst marker = 'readany-cli-managed';\n", "utf8");
+    await writeFile(oldBinPath, "#!/usr/bin/env node\nconst marker = 'readai-cli-managed';\n", "utf8");
     await symlink(oldBinPath, shimPath);
 
     await expect(isManagedShim(shimPath, binPath)).resolves.toBe(true);
@@ -135,16 +135,16 @@ describe("cli install", () => {
   });
 
   it("removes a unix symlink to another ReadAny CLI build", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-cli-old-managed-uninstall-"));
-    const binPath = join(root, "current", "dist", "bin", "readany.js");
-    const oldBinPath = join(root, "old", "dist", "bin", "readany.js");
+    const root = await mkdtemp(join(tmpdir(), "readai-cli-old-managed-uninstall-"));
+    const binPath = join(root, "current", "dist", "bin", "readai.js");
+    const oldBinPath = join(root, "old", "dist", "bin", "readai.js");
     const userBinDir = join(root, "bin");
-    const shimPath = join(userBinDir, "readany");
+    const shimPath = join(userBinDir, "readai");
     await mkdir(join(root, "current", "dist", "bin"), { recursive: true });
     await mkdir(join(root, "old", "dist", "bin"), { recursive: true });
     await mkdir(userBinDir, { recursive: true });
     await writeFile(binPath, "#!/usr/bin/env node\n", "utf8");
-    await writeFile(oldBinPath, "#!/usr/bin/env node\nconst marker = 'readany-cli-managed';\n", "utf8");
+    await writeFile(oldBinPath, "#!/usr/bin/env node\nconst marker = 'readai-cli-managed';\n", "utf8");
     await symlink(oldBinPath, shimPath);
 
     await expect(isManagedShim(shimPath, binPath)).resolves.toBe(true);
@@ -163,15 +163,15 @@ describe("cli install", () => {
   });
 
   it("removes a Windows command shim managed by another ReadAny CLI build", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-cli-win-old-managed-"));
-    const binPath = join(root, "current", "dist", "bin", "readany.js");
-    const oldBinPath = join(root, "old", "dist", "bin", "readany.js");
+    const root = await mkdtemp(join(tmpdir(), "readai-cli-win-old-managed-"));
+    const binPath = join(root, "current", "dist", "bin", "readai.js");
+    const oldBinPath = join(root, "old", "dist", "bin", "readai.js");
     const userBinDir = join(root, "bin");
-    const shimPath = join(userBinDir, "readany.cmd");
+    const shimPath = join(userBinDir, "readai.cmd");
     await mkdir(userBinDir, { recursive: true });
     await writeFile(
       shimPath,
-      `@echo off\r\nREM readany-cli-managed\r\nnode "${oldBinPath}" %*\r\n`,
+      `@echo off\r\nREM readai-cli-managed\r\nnode "${oldBinPath}" %*\r\n`,
       "utf8",
     );
 
@@ -191,19 +191,19 @@ describe("cli install", () => {
   });
 
   it("removes additional managed CLI shims from PATH only when requested", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-cli-extra-path-shim-"));
-    const binPath = join(root, "current", "dist", "bin", "readany.js");
-    const oldBinPath = join(root, "global", "lib", "node_modules", "@readany", "cli", "dist", "bin", "readany.js");
+    const root = await mkdtemp(join(tmpdir(), "readai-cli-extra-path-shim-"));
+    const binPath = join(root, "current", "dist", "bin", "readai.js");
+    const oldBinPath = join(root, "global", "lib", "node_modules", "@readai", "cli", "dist", "bin", "readai.js");
     const userBinDir = join(root, "user-bin");
     const pathBinDir = join(root, "path-bin");
-    const pathShim = join(pathBinDir, "readany");
+    const pathShim = join(pathBinDir, "readai");
     await mkdir(join(root, "current", "dist", "bin"), { recursive: true });
-    await mkdir(join(root, "global", "lib", "node_modules", "@readany", "cli", "dist", "bin"), {
+    await mkdir(join(root, "global", "lib", "node_modules", "@readai", "cli", "dist", "bin"), {
       recursive: true,
     });
     await mkdir(pathBinDir, { recursive: true });
     await writeFile(binPath, "#!/usr/bin/env node\n", "utf8");
-    await writeFile(oldBinPath, "#!/usr/bin/env node\nconst marker = 'readany-cli-managed';\n", "utf8");
+    await writeFile(oldBinPath, "#!/usr/bin/env node\nconst marker = 'readai-cli-managed';\n", "utf8");
     await symlink(oldBinPath, pathShim);
 
     await expect(
@@ -215,7 +215,7 @@ describe("cli install", () => {
       }),
     ).resolves.toEqual({
       removed: false,
-      path: join(userBinDir, "readany"),
+      path: join(userBinDir, "readai"),
       mode: "user",
     });
     expect((await lstat(pathShim)).isSymbolicLink()).toBe(true);
@@ -230,7 +230,7 @@ describe("cli install", () => {
       }),
     ).resolves.toEqual({
       removed: false,
-      path: join(userBinDir, "readany"),
+      path: join(userBinDir, "readai"),
       mode: "user",
       extraRemoved: [pathShim],
     });
@@ -238,10 +238,10 @@ describe("cli install", () => {
   });
 
   it("does not overwrite or remove unmanaged user commands", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-cli-unmanaged-"));
-    const binPath = join(root, "dist", "bin", "readany.js");
+    const root = await mkdtemp(join(tmpdir(), "readai-cli-unmanaged-"));
+    const binPath = join(root, "dist", "bin", "readai.js");
     const userBinDir = join(root, "bin");
-    const unmanaged = join(userBinDir, "readany");
+    const unmanaged = join(userBinDir, "readai");
     await mkdir(userBinDir, { recursive: true });
     await writeFile(unmanaged, "#!/bin/sh\necho user command\n", "utf8");
 
@@ -265,11 +265,11 @@ describe("cli install", () => {
   });
 
   it("does not overwrite or remove symlinks to a different target", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-cli-other-symlink-"));
-    const binPath = join(root, "dist", "bin", "readany.js");
-    const otherTarget = join(root, "other", "readany.js");
+    const root = await mkdtemp(join(tmpdir(), "readai-cli-other-symlink-"));
+    const binPath = join(root, "dist", "bin", "readai.js");
+    const otherTarget = join(root, "other", "readai.js");
     const userBinDir = join(root, "bin");
-    const unmanaged = join(userBinDir, "readany");
+    const unmanaged = join(userBinDir, "readai");
     await mkdir(userBinDir, { recursive: true });
     await mkdir(join(root, "other"), { recursive: true });
     await writeFile(otherTarget, "#!/usr/bin/env node\n", "utf8");
@@ -297,10 +297,10 @@ describe("cli install", () => {
   });
 
   it("does not remove unmanaged Windows command shims", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-cli-win-unmanaged-"));
-    const binPath = join(root, "dist", "bin", "readany.js");
+    const root = await mkdtemp(join(tmpdir(), "readai-cli-win-unmanaged-"));
+    const binPath = join(root, "dist", "bin", "readai.js");
     const userBinDir = join(root, "bin");
-    const unmanaged = join(userBinDir, "readany.cmd");
+    const unmanaged = join(userBinDir, "readai.cmd");
     await mkdir(userBinDir, { recursive: true });
     await writeFile(unmanaged, "@echo off\r\necho user command\r\n", "utf8");
 

@@ -1,4 +1,4 @@
 /**
  * useBookShortcuts — thin re-export from core
  */
-export { useBookShortcuts } from "@readany/core/hooks/reader/useBookShortcuts";
+export { useBookShortcuts } from "@readai/core/hooks/reader/useBookShortcuts";

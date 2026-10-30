@@ -1,4 +1,4 @@
-import type { TOCItem } from "@readany/core/types";
+import type { TOCItem } from "@readai/core/types";
 /**
  * useReaderBridge — encapsulates RN ↔ WebView postMessage communication
  * for the foliate-js reader engine.

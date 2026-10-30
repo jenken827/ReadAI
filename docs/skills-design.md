@@ -111,7 +111,7 @@ Legacy Skill = 当前 Skill 类型 + skills 表记录
 ```txt
 theme-reading-cards/
   SKILL.md
-  readany.skill.json
+  readai.skill.json
   scripts/
     main.js
   references/
@@ -144,7 +144,7 @@ db.query
 
 - prompt-only skill：按现有 `skillToTool` 方式转为 AI tool。
 - agent skill：加载 prompt，并限制它只能使用 manifest 声明的 tools。
-- script skill：运行脚本，并给脚本注入 `readany` API。
+- script skill：运行脚本，并给脚本注入 `readai` API。
 
 ### 5. Access Level
 
@@ -172,12 +172,12 @@ type ToolAccess = "none" | "read" | "write" | "full";
   builtin/
     summarizer/
       SKILL.md
-      readany.skill.json
+      readai.skill.json
 
   user/
     theme-reading-cards/
       SKILL.md
-      readany.skill.json
+      readai.skill.json
       scripts/
         main.js
       references/
@@ -187,7 +187,7 @@ type ToolAccess = "none" | "read" | "write" | "full";
     novel-assistant-pack/
       character-tracker/
         SKILL.md
-        readany.skill.json
+        readai.skill.json
         scripts/
           main.js
 ```
@@ -200,7 +200,7 @@ type ToolAccess = "none" | "read" | "write" | "full";
 
 ## 六、Manifest 设计
 
-`readany.skill.json` 是 ReadAny 自己的 manifest。
+`readai.skill.json` 是 ReadAny 自己的 manifest。
 
 ```json
 {
@@ -233,7 +233,7 @@ type ToolAccess = "none" | "read" | "write" | "full";
   },
   "script": {
     "enabled": true,
-    "runtime": "readany-js",
+    "runtime": "readai-js",
     "entry": "scripts/main.js",
     "timeoutMs": 10000
   },
@@ -524,19 +524,19 @@ AI 只有在用户确认后才能调用 `skills.create`。
 
 ## 十、脚本运行时设计
 
-第一阶段建议支持 `readany-js`：
+第一阶段建议支持 `readai-js`：
 
 ```js
-export default async function run(ctx, readany) {
-  const book = await readany.reader.getCurrentBook();
-  const highlights = await readany.highlights.listByBook({ bookId: book.id });
+export default async function run(ctx, readai) {
+  const book = await readai.reader.getCurrentBook();
+  const highlights = await readai.highlights.listByBook({ bookId: book.id });
 
-  const grouped = await readany.ai.groupByTheme({
+  const grouped = await readai.ai.groupByTheme({
     items: highlights,
     instruction: "按主题整理成读书卡片"
   });
 
-  await readany.notes.create({
+  await readai.notes.create({
     bookId: book.id,
     title: `${book.title} 主题读书卡片`,
     content: grouped.markdown
@@ -626,7 +626,7 @@ prompt + allowed tools -> model decides tool calls
 有 prompt，也有脚本入口。
 
 ```txt
-script(ctx, readany) -> deterministic local automation
+script(ctx, readai) -> deterministic local automation
 ```
 
 适合：
@@ -694,7 +694,7 @@ script(ctx, readany) -> deterministic local automation
 ```txt
 theme-reading-cards.skill.zip
   SKILL.md
-  readany.skill.json
+  readai.skill.json
   scripts/main.js
   references/examples.md
 ```
@@ -738,8 +738,8 @@ theme-reading-cards.skill.zip
 
 ### Phase 4：Script Runtime
 
-- 支持 `readany-js`。
-- 注入 `readany` API。
+- 支持 `readai-js`。
+- 注入 `readai` API。
 - 增加 timeout、事务、运行日志。
 - 桌面端和移动端都先支持无 Node import 的纯 JS。
 
@@ -760,7 +760,7 @@ theme-reading-cards.skill.zip
 
 ## 十五、开放问题
 
-- `readany-js` 是否使用 JS `Function` / `eval`，还是引入 QuickJS 这类隔离 runtime？
+- `readai-js` 是否使用 JS `Function` / `eval`，还是引入 QuickJS 这类隔离 runtime？
 - 移动端是否允许 `db.execute`，还是第一版只允许封装好的 write API？
 - full access 是否默认只给用户自己通过对话创建的 skill？
 - AI 生成脚本后是否必须先 dry-run？

@@ -17,7 +17,7 @@ import { blurActiveElement } from "@/lib/ui/blur-active-element";
 import { useAppStore } from "@/stores/app-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useReaderStore } from "@/stores/reader-store";
-import type { Book, BookGroup, SortField } from "@readany/core/types";
+import type { Book, BookGroup, SortField } from "@readai/core/types";
 import {
   ArrowDownAZ,
   ArrowLeft,
@@ -266,8 +266,8 @@ export function HomePage() {
       : visibleBooks.length;
 
   type MixedItem =
-    | { type: "group"; group: BookGroup; books: import("@readany/core/types").Book[] }
-    | { type: "book"; book: import("@readany/core/types").Book };
+    | { type: "group"; group: BookGroup; books: import("@readai/core/types").Book[] }
+    | { type: "book"; book: import("@readai/core/types").Book };
 
   const mixedItems = useMemo((): MixedItem[] => {
     if (!isGroupView || activeGroupId || hasSearch) return [];

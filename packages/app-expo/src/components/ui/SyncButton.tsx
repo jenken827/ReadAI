@@ -1,6 +1,6 @@
 import { RefreshCwIcon } from "@/components/ui/Icon";
 import { useEink } from "@/hooks/use-eink";
-import { useSyncStore } from "@readany/core/stores";
+import { useSyncStore } from "@readai/core/stores";
 import { useCallback, useEffect, useRef } from "react";
 import { Animated, Easing, TouchableOpacity } from "react-native";
 

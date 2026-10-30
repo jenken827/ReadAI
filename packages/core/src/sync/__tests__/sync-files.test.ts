@@ -600,11 +600,11 @@ describe("sync-files", () => {
       expect(result.filesDownloaded).toBe(1);
       expect(backend.getFileToPath).toHaveBeenCalledWith(
         `${REMOTE_BOOKS_ROOT}/Test Book-book-1/Test Book.epub`,
-        expect.stringMatching(/^\/tmp\/readany-transfer-.*\.epub$/),
+        expect.stringMatching(/^\/tmp\/readai-transfer-.*\.epub$/),
         expect.any(Function),
       );
       expect(mockAdapter.copyFile).toHaveBeenCalledWith(
-        expect.stringMatching(/^\/tmp\/readany-transfer-.*\.epub$/),
+        expect.stringMatching(/^\/tmp\/readai-transfer-.*\.epub$/),
         "/appdata/books/book-1.epub",
       );
       expect(mockAdapter.writeFileBytes).not.toHaveBeenCalled();
@@ -1171,11 +1171,11 @@ describe("sync-files", () => {
       expect(result).toBe("ok");
       expect(backend.getFileToPath).toHaveBeenCalledWith(
         `${REMOTE_BOOKS_ROOT}/Test Book-book-1/Test Book.epub`,
-        expect.stringMatching(/^\/tmp\/readany-transfer-.*\.epub$/),
+        expect.stringMatching(/^\/tmp\/readai-transfer-.*\.epub$/),
         expect.any(Function),
       );
       expect(mockAdapter.copyFile).toHaveBeenCalledWith(
-        expect.stringMatching(/^\/tmp\/readany-transfer-.*\.epub$/),
+        expect.stringMatching(/^\/tmp\/readai-transfer-.*\.epub$/),
         "/appdata/books/book-1.epub",
       );
       expect(mockAdapter.writeFileBytes).not.toHaveBeenCalled();
@@ -1201,7 +1201,7 @@ describe("sync-files", () => {
 
       expect(result).toBe("ok");
       expect(mockAdapter.copyFile).toHaveBeenCalledWith(
-        expect.stringMatching(/^\/tmp\/readany-transfer-.*\.epub$/),
+        expect.stringMatching(/^\/tmp\/readai-transfer-.*\.epub$/),
         "/appdata/books/book-1.epub",
       );
       expect(mockUpdateBook).toHaveBeenCalledWith("book-1", {

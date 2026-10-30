@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { getSkills, upsertSkill } from "@/lib/db/database";
-import { builtinSkills } from "@readany/core/ai/skills/builtin-skills";
-import type { Skill } from "@readany/core/types";
+import { builtinSkills } from "@readai/core/ai/skills/builtin-skills";
+import type { Skill } from "@readai/core/types";
 import {
   BookOpen,
   Compass,

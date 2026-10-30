@@ -3,7 +3,7 @@
  * Small, focused components with consistent styling tokens.
  */
 import { useResolvedSrc } from "@/hooks/use-resolved-src";
-import { cn } from "@readany/core/utils";
+import { cn } from "@readai/core/utils";
 import type { ReactNode } from "react";
 import type { MetricTileData } from "./stats-utils";
 

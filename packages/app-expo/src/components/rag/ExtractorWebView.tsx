@@ -1,4 +1,4 @@
-import type { ChapterData } from "@readany/core/rag";
+import type { ChapterData } from "@readai/core/rag";
 import { Asset } from "expo-asset";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";

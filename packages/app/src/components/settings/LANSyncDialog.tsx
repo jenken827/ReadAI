@@ -1,12 +1,12 @@
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useSyncStore } from "@/stores/sync-store";
-import type { LANConnectionState } from "@readany/core/sync/lan-backend";
+import type { LANConnectionState } from "@readai/core/sync/lan-backend";
 import {
   type LANQRData,
   type LANServerStatus,
   createLANServer,
-} from "@readany/core/sync/lan-server";
-import { createLANBackend } from "@readany/core/sync/lan-backend";
+} from "@readai/core/sync/lan-server";
+import { createLANBackend } from "@readai/core/sync/lan-backend";
 /**
  * LANSyncDialog — LAN sync configuration dialog with QR code and manual connection.
  */

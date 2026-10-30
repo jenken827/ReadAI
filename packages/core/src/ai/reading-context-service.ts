@@ -16,7 +16,7 @@ import type { ReadingContext } from "../types/chat";
 
 type ReadingContextListener = (context: ReadingContext | null) => void;
 
-const STORE_DIR = "readany-store";
+const STORE_DIR = "readai-store";
 const SNAPSHOT_FILE = "reader-context.json";
 
 class ReadingContextService {

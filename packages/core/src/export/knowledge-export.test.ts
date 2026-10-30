@@ -100,7 +100,7 @@ describe("exportKnowledgeLibrary", () => {
   });
 
   it("writes a full library export and returns metadata", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-core-knowledge-export-"));
+    const root = await mkdtemp(join(tmpdir(), "readai-core-knowledge-export-"));
     await useTestPlatform(root);
     const outputPath = join(root, "exports", "knowledge.md");
 
@@ -164,7 +164,7 @@ describe("exportKnowledgeLibrary", () => {
   });
 
   it("rejects overwriting an existing export unless explicitly allowed", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-core-knowledge-export-"));
+    const root = await mkdtemp(join(tmpdir(), "readai-core-knowledge-export-"));
     await useTestPlatform(root);
     const outputPath = join(root, "knowledge.json");
     await writeFile(outputPath, "existing", "utf8");

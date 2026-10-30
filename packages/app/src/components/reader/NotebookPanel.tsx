@@ -4,11 +4,11 @@ import { MarkdownEditor } from "@/components/ui/markdown-editor";
 import { useAnnotationStore } from "@/stores/annotation-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useNotebookStore } from "@/stores/notebook-store";
-import { type ExportFormat, annotationExporter } from "@readany/core/export";
-import { createSelectionNoteMutation, isPageLevelNote } from "@readany/core/reader";
-import type { Highlight, Note } from "@readany/core/types";
-import { HIGHLIGHT_COLOR_HEX } from "@readany/core/types";
-import { cn } from "@readany/core/utils";
+import { type ExportFormat, annotationExporter } from "@readai/core/export";
+import { createSelectionNoteMutation, isPageLevelNote } from "@readai/core/reader";
+import type { Highlight, Note } from "@readai/core/types";
+import { HIGHLIGHT_COLOR_HEX } from "@readai/core/types";
+import { cn } from "@readai/core/utils";
 import {
   ChevronDown,
   ChevronRight,

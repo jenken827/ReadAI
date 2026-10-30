@@ -1,5 +1,5 @@
 import { useSyncStore } from "@/stores/sync-store";
-import { cn } from "@readany/core/utils";
+import { cn } from "@readai/core/utils";
 import { RefreshCw } from "lucide-react";
 import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";

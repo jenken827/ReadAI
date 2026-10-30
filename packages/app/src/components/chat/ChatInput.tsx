@@ -3,7 +3,7 @@
  * Supports attached context quotes that display as chips above the textarea.
  */
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import type { AttachedQuote } from "@readany/core/types";
+import type { AttachedQuote } from "@readai/core/types";
 import { Brain, EyeOff, Quote, Send, Square, X } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

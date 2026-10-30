@@ -12,9 +12,9 @@
  */
 import { Audio } from "expo-av";
 import { File, Paths } from "expo-file-system";
-import type { ITTSPlayer, TTSConfig } from "@readany/core/tts";
-import { fetchEdgeTTSAudio } from "@readany/core/tts";
-import { splitIntoChunks } from "@readany/core/tts";
+import type { ITTSPlayer, TTSConfig } from "@readai/core/tts";
+import { fetchEdgeTTSAudio } from "@readai/core/tts";
+import { splitIntoChunks } from "@readai/core/tts";
 
 const CHUNK_MAX_CHARS = 500;
 

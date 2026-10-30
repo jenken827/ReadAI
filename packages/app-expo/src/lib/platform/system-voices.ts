@@ -1,6 +1,6 @@
 import * as Speech from "expo-speech";
 import { Platform } from "react-native";
-import { compareVoiceLanguage } from "@readany/core/tts";
+import { compareVoiceLanguage } from "@readai/core/tts";
 import SystemTtsSynthesis from "../../../modules/system-tts-synthesis";
 
 export const DEFAULT_SYSTEM_VOICE_VALUE = "__default__";

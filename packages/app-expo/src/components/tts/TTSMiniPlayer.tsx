@@ -12,7 +12,7 @@ import { pushRoute } from "@/lib/navigationRef";
 import { useReaderStore } from "@/stores/reader-store";
 import { useTTSStore } from "@/stores";
 import { fontSize, radius, useColors, withOpacity } from "@/styles/theme";
-import { eventBus } from "@readany/core/utils/event-bus";
+import { eventBus } from "@readai/core/utils/event-bus";
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {

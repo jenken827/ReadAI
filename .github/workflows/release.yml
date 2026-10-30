@@ -155,13 +155,13 @@ jobs:
           echo "READAI_ANDROID_VERSION_CODE=$((MAJOR * 1000000 + MINOR * 1000 + PATCH))" >> "$GITHUB_ENV"
 
       - name: Build reader assets
-        run: pnpm --filter @readany/app-expo run build:reader
+        run: pnpm --filter @readai/app-expo run build:reader
 
       - name: Generate native Android project
-        run: pnpm --filter @readany/app-expo exec expo prebuild --platform android --no-install
+        run: pnpm --filter @readai/app-expo exec expo prebuild --platform android --no-install
 
       - name: Sync native variant
-        run: pnpm --filter @readany/app-expo run sync:native-variant
+        run: pnpm --filter @readai/app-expo run sync:native-variant
 
       - name: Decode release keystore
         env:

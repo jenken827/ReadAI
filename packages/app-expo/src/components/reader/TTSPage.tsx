@@ -18,7 +18,7 @@ import {
   type TTSConfig,
   type TTSPlayState,
   getTTSVoiceLabel,
-} from "@readany/core/tts";
+} from "@readai/core/tts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

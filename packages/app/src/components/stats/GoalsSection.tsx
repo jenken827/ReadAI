@@ -1,8 +1,8 @@
 /**
  * GoalsSection.tsx — Goal progress rings and inline goal form.
  */
-import type { GoalProgress, StatsDimension } from "@readany/core/stats";
-import { cn } from "@readany/core/utils";
+import type { GoalProgress, StatsDimension } from "@readai/core/stats";
+import { cn } from "@readai/core/utils";
 import { useState } from "react";
 import type { StatsCopy } from "./stats-copy";
 import { formatCharacterCount } from "./stats-utils";

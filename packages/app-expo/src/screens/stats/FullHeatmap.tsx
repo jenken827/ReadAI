@@ -1,5 +1,5 @@
 import { useColors, withOpacity } from "@/styles/theme";
-import type { DailyStats } from "@readany/core/stats";
+import type { DailyStats } from "@readai/core/stats";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";

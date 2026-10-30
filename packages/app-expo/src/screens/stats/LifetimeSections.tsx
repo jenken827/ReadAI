@@ -3,7 +3,7 @@
  * Extracted from StatsSections.tsx.
  */
 import { useColors, withOpacity } from "@/styles/theme";
-import type { StatsChartBlock, StatsReport } from "@readany/core/stats";
+import type { StatsChartBlock, StatsReport } from "@readai/core/stats";
 import { Text, View } from "react-native";
 import { BarChart } from "./BarChart";
 import { makeStyles } from "./stats-styles";

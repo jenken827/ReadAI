@@ -1,5 +1,5 @@
-import type { ChapterData } from "@readany/core/rag";
-import type { Book } from "@readany/core/types";
+import type { ChapterData } from "@readai/core/rag";
+import type { Book } from "@readai/core/types";
 
 export type AutoVectorizeCallback = (bookId: string, progress: { status: string; progress: number }) => void;
 

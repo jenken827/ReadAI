@@ -118,7 +118,7 @@ async function flushLogs(): Promise<void> {
 
 /**
  * Date embedded in a log file name ("app-2026-09-05.log", and also rotated or
- * legacy names like "app-2026-09-05.1.log" / "readany-2026-09-05.log").
+ * legacy names like "app-2026-09-05.1.log" / "readai-2026-09-05.log").
  * Returns null for anything that is not a dated .log file, so unrelated files in
  * the directory are left alone.
  */
@@ -172,7 +172,7 @@ export async function getLogDirectoryPath(): Promise<string> {
  * List every log file in the log directory, newest first.
  *
  * This backs a page that shows logs verbatim, so nothing is hidden here: rotated
- * and legacy names (`app-2026-09-05.1.log`, `readany-….log`) and undated `.log`
+ * and legacy names (`app-2026-09-05.1.log`, `readai-….log`) and undated `.log`
  * files are all included, and the newest line of defence against "why is this old
  * file still here?" is simply being able to see it. Non-`.log` files are ignored.
  */

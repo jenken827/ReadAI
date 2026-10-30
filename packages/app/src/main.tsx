@@ -1,6 +1,6 @@
 import "./polyfills";
-import { i18nReady } from "@readany/core/i18n";
-import { initI18nLanguage } from "@readany/core/i18n";
+import { i18nReady } from "@readai/core/i18n";
+import { initI18nLanguage } from "@readai/core/i18n";
 /**
  * Entry point — mount React app + beforeunload protection
  */
@@ -8,9 +8,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./styles/globals.css";
-import { setEmbeddingWorkerFactory, setStreamingFetch } from "@readany/core/ai";
-import { onLibraryChanged } from "@readany/core/events/library-events";
-import { installFeedbackLogCapture, setFeedbackWorkerUrl } from "@readany/core/feedback";
+import { setEmbeddingWorkerFactory, setStreamingFetch } from "@readai/core/ai";
+import { onLibraryChanged } from "@readai/core/events/library-events";
+import { installFeedbackLogCapture, setFeedbackWorkerUrl } from "@readai/core/feedback";
 import {
   createBuiltinEmbeddingService,
   EmbeddingService,
@@ -18,8 +18,8 @@ import {
   clearSearchConfiguration,
   configureSearch,
   setVectorDB,
-} from "@readany/core/rag";
-import { setPlatformService } from "@readany/core/services";
+} from "@readai/core/rag";
+import { setPlatformService } from "@readai/core/services";
 import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
 import { TauriPlatformService } from "./lib/platform/tauri-platform-service";
 import { syncLegacyDesktopLibraryRootConfig } from "./lib/storage/desktop-library-root";
@@ -50,7 +50,7 @@ setStreamingFetch(tauriFetch as typeof globalThis.fetch);
 // import.meta.url is available inside the worker (needed by @huggingface/transformers / onnxruntime-web)
 setEmbeddingWorkerFactory(
   () =>
-    new Worker(new URL("@readany/core/ai/embedding-worker", import.meta.url), { type: "module" }),
+    new Worker(new URL("@readai/core/ai/embedding-worker", import.meta.url), { type: "module" }),
 );
 
 /**
@@ -112,7 +112,7 @@ i18nReady.then(() => {
   desktopDataRootReady.catch(console.error);
 
   // Restore saved theme from localStorage
-  const savedTheme = localStorage.getItem("readany-theme");
+  const savedTheme = localStorage.getItem("readai-theme");
   if (savedTheme === "system") {
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.setAttribute("data-theme", prefersDark ? "dark" : "light");

@@ -61,11 +61,11 @@ ReadAny CLI 是 ReadAny 的本地能力网关，不是单纯给人类敲命令�
 必须提供：
 
 ```bash
-readany --version
-readany doctor --json
-readany install
-readany uninstall
-readany tools list --json
+readai --version
+readai doctor --json
+readai install
+readai uninstall
+readai tools list --json
 ```
 
 怎么做：
@@ -87,12 +87,12 @@ readany tools list --json
 测试和验收：
 
 ```bash
-pnpm --filter @readany/cli check
-pnpm --filter @readany/cli test
-pnpm --filter @readany/cli build
-node packages/cli/dist/bin/readany.js --version
-node packages/cli/dist/bin/readany.js doctor --json
-node packages/cli/dist/bin/readany.js tools list --json
+pnpm --filter @readai/cli check
+pnpm --filter @readai/cli test
+pnpm --filter @readai/cli build
+node packages/cli/dist/bin/readai.js --version
+node packages/cli/dist/bin/readai.js doctor --json
+node packages/cli/dist/bin/readai.js tools list --json
 ```
 
 必须保留的证据：
@@ -111,18 +111,18 @@ node packages/cli/dist/bin/readany.js tools list --json
 必须提供：
 
 ```bash
-readany skill install
-readany skill uninstall
-readany skill status --json
-readany mcp serve --profile readonly
-readany mcp config --profile readonly --client generic --json
+readai skill install
+readai skill uninstall
+readai skill status --json
+readai mcp serve --profile readonly
+readai mcp config --profile readonly --client generic --json
 ```
 
 Skill 安装位置：
 
 ```text
-$AGENT_HOME/skills/readany
-~/.agent/skills/readany
+$AGENT_HOME/skills/readai
+~/.agent/skills/readai
 ```
 
 怎么做：
@@ -135,7 +135,7 @@ $AGENT_HOME/skills/readany
 
 Skill 必须说明：
 
-- 默认使用 `readany mcp serve --profile readonly`。
+- 默认使用 `readai mcp serve --profile readonly`。
 - `readonly` 只能读取和搜索。
 - 写入必须走 draft。
 - editor / publisher profile 需要用户显式开启。
@@ -150,13 +150,13 @@ Skill 必须说明：
 测试和验收：
 
 ```bash
-AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readany.js skill install --json
-AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readany.js skill status --json
-AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readany.js skill uninstall --json
+AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readai.js skill install --json
+AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readai.js skill status --json
+AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readai.js skill uninstall --json
 printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n' \
-  | node packages/cli/dist/bin/readany.js mcp serve --profile readonly
+  | node packages/cli/dist/bin/readai.js mcp serve --profile readonly
 printf '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
-  | node packages/cli/dist/bin/readany.js mcp serve --profile readonly
+  | node packages/cli/dist/bin/readai.js mcp serve --profile readonly
 ```
 
 必须保留的证据：
@@ -171,19 +171,19 @@ printf '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
 必须提供：
 
 ```bash
-readany books list --json
-readany books search <query> --json
-readany book get <book-id> --json
-readany chapters list <book-id> --json
-readany chapter get <book-id> <chapter-id> --chunk-start 1 --chunk-count 20 --json
-readany context get --json
-readany notes search <query> --json
-readany highlights search <query> --json
-readany bookmarks list <book-id> --json
-readany skills list --json
-readany rag search <query> --book <book-id> --mode bm25 --json
-readany rag search <query> --book <book-id> --mode hybrid --json
-readany rag search <query> --book <book-id> --mode vector --json
+readai books list --json
+readai books search <query> --json
+readai book get <book-id> --json
+readai chapters list <book-id> --json
+readai chapter get <book-id> <chapter-id> --chunk-start 1 --chunk-count 20 --json
+readai context get --json
+readai notes search <query> --json
+readai highlights search <query> --json
+readai bookmarks list <book-id> --json
+readai skills list --json
+readai rag search <query> --book <book-id> --mode bm25 --json
+readai rag search <query> --book <book-id> --mode hybrid --json
+readai rag search <query> --book <book-id> --mode vector --json
 ```
 
 MCP tools：
@@ -222,16 +222,16 @@ audit.list
 测试和验收：
 
 ```bash
-node packages/cli/dist/bin/readany.js books list --json
-node packages/cli/dist/bin/readany.js books search "keyword" --json
-node packages/cli/dist/bin/readany.js chapter get <book-id> <chapter-id> --chunk-start 1 --chunk-count 5 --json
-node packages/cli/dist/bin/readany.js context get --json
-node packages/cli/dist/bin/readany.js rag search "keyword" --book <book-id> --mode bm25 --json
+node packages/cli/dist/bin/readai.js books list --json
+node packages/cli/dist/bin/readai.js books search "keyword" --json
+node packages/cli/dist/bin/readai.js chapter get <book-id> <chapter-id> --chunk-start 1 --chunk-count 5 --json
+node packages/cli/dist/bin/readai.js context get --json
+node packages/cli/dist/bin/readai.js rag search "keyword" --book <book-id> --mode bm25 --json
 ```
 
 必须保留的证据：
 
-- fixture 或临时 `READANY_HOME`，不能使用开发者真实书库。
+- fixture 或临时 `READAI_HOME`，不能使用开发者真实书库。
 - indexed EPUB、未索引 EPUB、未索引 PDF 至少各一条读取证据。
 - 大正文范围参数生效证据。
 - reader context snapshot 存在和清理后的返回证据。
@@ -248,15 +248,15 @@ inspect -> draft create -> chapter read -> patch -> metadata patch -> toc rebuil
 必须提供：
 
 ```bash
-readany epub inspect <book-id> --profile editor --json
-readany epub draft create <book-id> --profile editor --json
-readany epub draft discard <draft-id> --profile editor --json
-readany epub chapter read <draft-id> <chapter-id> --profile editor --format text|xhtml --json
-readany epub chapter patch <draft-id> <chapter-id> --xhtml <file> --profile editor --json
-readany epub metadata patch <draft-id> --patch <file> --profile editor --json
-readany epub toc rebuild <draft-id> --profile editor --json
-readany epub history <draft-id> --profile editor --json
-readany epub diff <draft-id> --profile editor --json
+readai epub inspect <book-id> --profile editor --json
+readai epub draft create <book-id> --profile editor --json
+readai epub draft discard <draft-id> --profile editor --json
+readai epub chapter read <draft-id> <chapter-id> --profile editor --format text|xhtml --json
+readai epub chapter patch <draft-id> <chapter-id> --xhtml <file> --profile editor --json
+readai epub metadata patch <draft-id> --patch <file> --profile editor --json
+readai epub toc rebuild <draft-id> --profile editor --json
+readai epub history <draft-id> --profile editor --json
+readai epub diff <draft-id> --profile editor --json
 ```
 
 怎么做：
@@ -305,16 +305,16 @@ AI 必须能做：
 测试和验收：
 
 ```bash
-node packages/cli/dist/bin/readany.js epub inspect <book-id> --profile editor --json
-node packages/cli/dist/bin/readany.js epub draft create <book-id> --profile editor --json
-node packages/cli/dist/bin/readany.js epub chapter read <draft-id> <chapter-id> --profile editor --format xhtml --json
-node packages/cli/dist/bin/readany.js epub chapter patch <draft-id> <chapter-id> --xhtml <fixture.xhtml> --profile editor --json
-node packages/cli/dist/bin/readany.js epub metadata patch <draft-id> --patch <fixture.json> --profile editor --json
-node packages/cli/dist/bin/readany.js epub toc rebuild <draft-id> --profile editor --json
-node packages/cli/dist/bin/readany.js epub history <draft-id> --profile editor --json
-node packages/cli/dist/bin/readany.js epub diff <draft-id> --profile editor --json
-node packages/cli/dist/bin/readany.js epub undo <draft-id> <operation-id> --profile editor --json
-node packages/cli/dist/bin/readany.js epub draft discard <draft-id> --profile editor --reason "test cleanup" --json
+node packages/cli/dist/bin/readai.js epub inspect <book-id> --profile editor --json
+node packages/cli/dist/bin/readai.js epub draft create <book-id> --profile editor --json
+node packages/cli/dist/bin/readai.js epub chapter read <draft-id> <chapter-id> --profile editor --format xhtml --json
+node packages/cli/dist/bin/readai.js epub chapter patch <draft-id> <chapter-id> --xhtml <fixture.xhtml> --profile editor --json
+node packages/cli/dist/bin/readai.js epub metadata patch <draft-id> --patch <fixture.json> --profile editor --json
+node packages/cli/dist/bin/readai.js epub toc rebuild <draft-id> --profile editor --json
+node packages/cli/dist/bin/readai.js epub history <draft-id> --profile editor --json
+node packages/cli/dist/bin/readai.js epub diff <draft-id> --profile editor --json
+node packages/cli/dist/bin/readai.js epub undo <draft-id> <operation-id> --profile editor --json
+node packages/cli/dist/bin/readai.js epub draft discard <draft-id> --profile editor --reason "test cleanup" --json
 ```
 
 桌面 draft 工作区还必须验证：
@@ -338,11 +338,11 @@ node packages/cli/dist/bin/readany.js epub draft discard <draft-id> --profile ed
 必须提供：
 
 ```bash
-readany epub validate <draft-id> --profile publisher --json
-readany epub export <draft-id> --profile publisher --output <path> --json
-readany notes export <book-id> --output <path> --profile publisher --format markdown --json
-readany knowledge export --output <path> --profile publisher --format obsidian --json
-readany knowledge search "keyword" --json
+readai epub validate <draft-id> --profile publisher --json
+readai epub export <draft-id> --profile publisher --output <path> --json
+readai notes export <book-id> --output <path> --profile publisher --format markdown --json
+readai knowledge export --output <path> --profile publisher --format obsidian --json
+readai knowledge search "keyword" --json
 ```
 
 怎么做：
@@ -366,11 +366,11 @@ readany knowledge search "keyword" --json
 测试和验收：
 
 ```bash
-node packages/cli/dist/bin/readany.js epub validate <draft-id> --profile publisher --json
-node packages/cli/dist/bin/readany.js epub export <draft-id> --profile publisher --output <tmp-output.epub> --json
-node packages/cli/dist/bin/readany.js notes export <book-id> --profile publisher --output <tmp-output.md> --format markdown --json
-node packages/cli/dist/bin/readany.js knowledge export --profile publisher --output <tmp-output-dir> --format obsidian --json
-node packages/cli/dist/bin/readany.js audit list --json
+node packages/cli/dist/bin/readai.js epub validate <draft-id> --profile publisher --json
+node packages/cli/dist/bin/readai.js epub export <draft-id> --profile publisher --output <tmp-output.epub> --json
+node packages/cli/dist/bin/readai.js notes export <book-id> --profile publisher --output <tmp-output.md> --format markdown --json
+node packages/cli/dist/bin/readai.js knowledge export --profile publisher --output <tmp-output-dir> --format obsidian --json
+node packages/cli/dist/bin/readai.js audit list --json
 ```
 
 必须保留的证据：
@@ -429,7 +429,7 @@ Draft 工作区 -> 用户编辑 / diff / history / validate / export
 
 ```bash
 pnpm --filter app build
-cd packages/app/src-tauri && cargo test readany_cli --lib
+cd packages/app/src-tauri && cargo test readai_cli --lib
 cd packages/app/src-tauri && cargo check
 ```
 
@@ -475,7 +475,7 @@ cd packages/app/src-tauri && cargo check
 - 大结果如何分页、限流或范围读取。
 - 错误码是什么。
 
-### 3.2 `@readany/core`
+### 3.2 `@readai/core`
 
 放真实业务能力：
 
@@ -494,7 +494,7 @@ cd packages/app/src-tauri && cargo check
 - CLI 不绕过 core 直接读写业务状态。
 - core 返回稳定结构，CLI 负责展示和协议适配。
 
-### 3.3 `@readany/cli`
+### 3.3 `@readai/cli`
 
 放入口和协议：
 
@@ -571,29 +571,29 @@ Skill 只负责告诉外部 AI：
 CLI 相关改动必须跑：
 
 ```bash
-pnpm --filter @readany/cli check
-pnpm --filter @readany/cli test
-pnpm --filter @readany/cli build
+pnpm --filter @readai/cli check
+pnpm --filter @readai/cli test
+pnpm --filter @readai/cli build
 git diff --check
 ```
 
 触碰 core EPUB 能力时补跑：
 
 ```bash
-pnpm --filter @readany/core test -- src/epub/inspect.test.ts src/epub/draft.test.ts src/epub/chapter.test.ts src/epub/metadata.test.ts src/epub/diff.test.ts src/epub/validate.test.ts src/epub/export.test.ts
+pnpm --filter @readai/core test -- src/epub/inspect.test.ts src/epub/draft.test.ts src/epub/chapter.test.ts src/epub/metadata.test.ts src/epub/diff.test.ts src/epub/validate.test.ts src/epub/export.test.ts
 ```
 
 触碰 reader context 时补跑：
 
 ```bash
-pnpm --filter @readany/core test -- src/ai/reading-context-service.test.ts
-pnpm --filter @readany/cli test -- src/commands.test.ts src/mcp.test.ts
+pnpm --filter @readai/core test -- src/ai/reading-context-service.test.ts
+pnpm --filter @readai/cli test -- src/commands.test.ts src/mcp.test.ts
 ```
 
 触碰桌面客户端或 Tauri bridge 时补跑：
 
 ```bash
-cargo test readany_cli --lib
+cargo test readai_cli --lib
 cargo check
 pnpm --filter app build
 ```
@@ -601,7 +601,7 @@ pnpm --filter app build
 触碰打包资源、安装器或设置页时补跑：
 
 ```bash
-pnpm --filter @readany/cli build
+pnpm --filter @readai/cli build
 pnpm --filter app tauri info
 ```
 
@@ -626,7 +626,7 @@ pnpm --filter app tauri info
 
 必须覆盖：
 
-- 临时 `READANY_HOME` seed 数据。
+- 临时 `READAI_HOME` seed 数据。
 - 临时 `AGENT_HOME` skill 安装。
 - CLI 读书库。
 - MCP `initialize`。
@@ -652,8 +652,8 @@ pnpm --filter app tauri info
 外部 agent 验收：
 
 ```bash
-pnpm --filter @readany/cli build
-pnpm --filter @readany/cli smoke:agent
+pnpm --filter @readai/cli build
+pnpm --filter @readai/cli smoke:agent
 ```
 
 这条自动 smoke 使用 built CLI 的 stdio MCP 模拟外部 agent，覆盖 readonly 发现/搜索、PDF fallback 章节读取、readonly 写入拒绝、editor draft 批量章节修改和 toc rebuild、publisher validate/export、audit 摘要、原 EPUB hash 不变，以及导出 EPUB 重新入库后的 inspect / chapter read 检查。它只能作为可复现前置证据，不能替代 Codex / Claude Desktop / Cursor 的真实客户端手工验收。
@@ -661,13 +661,13 @@ pnpm --filter @readany/cli smoke:agent
 真实样本验收辅助：
 
 ```bash
-pnpm --filter @readany/cli acceptance:real -- \
-  --readany-home <real-readany-home> \
+pnpm --filter @readai/cli acceptance:real -- \
+  --readai-home <real-readai-home> \
   --book <book-id> \
   --epub-book <epub-book-id> \
   --pdf-book <pdf-book-id> \
   --rag-query "<query>" \
-  --evidence docs/readany-cli/acceptance/evidence/real-sample.json
+  --evidence docs/readai-cli/acceptance/evidence/real-sample.json
 ```
 
 该脚本使用 built CLI 对真实书库样本执行 doctor、books/chapter/RAG/knowledge/context/audit 检查，默认只读，stdout 只输出脱敏摘要，完整 evidence 会记录 `doctor --json` 诊断、CLI distribution、样本书文件路径、字节数、SHA-256 和可回跳 citation targets；`manualAcceptanceRequired` 会列出还需要人工补齐的证据和建议命令。显式加 `--draft-export --export-dir <dir>` 时才创建 EPUB draft、validate、export、inspect 导出 EPUB，并默认 discard draft 清理验收工作区。它只负责生成可复现 JSON 证据，不替代样本来源说明、真实外部 agent 和打包矩阵验收。
@@ -683,15 +683,15 @@ pnpm cli:preflight
 最终验收记录结构闸门：
 
 ```bash
-pnpm --filter @readany/cli acceptance:validate -- \
-  --record docs/readany-cli/acceptance/<m5-record>.md \
-  --evidence docs/readany-cli/acceptance/evidence/real-sample.json \
-  --evidence docs/readany-cli/acceptance/evidence/<agent-codex>.json \
-  --evidence docs/readany-cli/acceptance/evidence/<agent-claude-or-cursor>.json \
-  --evidence docs/readany-cli/acceptance/evidence/<desktop-settings>.json \
-  --evidence docs/readany-cli/acceptance/evidence/<packaged-macos>.json \
-  --evidence docs/readany-cli/acceptance/evidence/<packaged-windows>.json \
-  --evidence docs/readany-cli/acceptance/evidence/<packaged-linux>.json \
+pnpm --filter @readai/cli acceptance:validate -- \
+  --record docs/readai-cli/acceptance/<m5-record>.md \
+  --evidence docs/readai-cli/acceptance/evidence/real-sample.json \
+  --evidence docs/readai-cli/acceptance/evidence/<agent-codex>.json \
+  --evidence docs/readai-cli/acceptance/evidence/<agent-claude-or-cursor>.json \
+  --evidence docs/readai-cli/acceptance/evidence/<desktop-settings>.json \
+  --evidence docs/readai-cli/acceptance/evidence/<packaged-macos>.json \
+  --evidence docs/readai-cli/acceptance/evidence/<packaged-windows>.json \
+  --evidence docs/readai-cli/acceptance/evidence/<packaged-linux>.json \
   --strict-m5
 ```
 
@@ -700,18 +700,18 @@ pnpm --filter @readany/cli acceptance:validate -- \
 最终归档：
 
 ```bash
-pnpm --filter @readany/cli acceptance:finalize -- \
-  --record docs/readany-cli/acceptance/<m5-record>.md \
-  --evidence docs/readany-cli/acceptance/evidence/real-sample.json \
-  --evidence docs/readany-cli/acceptance/evidence/<agent-codex>.json \
-  --evidence docs/readany-cli/acceptance/evidence/<agent-claude-or-cursor>.json \
-  --evidence docs/readany-cli/acceptance/evidence/<desktop-settings>.json \
-  --evidence docs/readany-cli/acceptance/evidence/<packaged-macos>.json \
-  --evidence docs/readany-cli/acceptance/evidence/<packaged-windows>.json \
-  --evidence docs/readany-cli/acceptance/evidence/<packaged-linux>.json \
+pnpm --filter @readai/cli acceptance:finalize -- \
+  --record docs/readai-cli/acceptance/<m5-record>.md \
+  --evidence docs/readai-cli/acceptance/evidence/real-sample.json \
+  --evidence docs/readai-cli/acceptance/evidence/<agent-codex>.json \
+  --evidence docs/readai-cli/acceptance/evidence/<agent-claude-or-cursor>.json \
+  --evidence docs/readai-cli/acceptance/evidence/<desktop-settings>.json \
+  --evidence docs/readai-cli/acceptance/evidence/<packaged-macos>.json \
+  --evidence docs/readai-cli/acceptance/evidence/<packaged-windows>.json \
+  --evidence docs/readai-cli/acceptance/evidence/<packaged-linux>.json \
   --release <release-label> \
   --reviewer <name> \
-  --output docs/readany-cli/acceptance/<m5-manifest>.json
+  --output docs/readai-cli/acceptance/<m5-manifest>.json
 ```
 
 `acceptance:finalize` 不会绕过 strict M5；只有 strict 校验通过后才会写出最终 manifest，并把 record/evidence SHA-256、git commit/branch 和验证结果一起归档。
@@ -724,7 +724,7 @@ full preflight 在上述基础上额外执行 `pnpm --filter app build`，适合
 
 ```text
 复制 MCP 配置
-  -> agent 启动 readany mcp serve --profile readonly
+  -> agent 启动 readai mcp serve --profile readonly
   -> tools/list 可见
   -> books.list 成功
   -> context.get 可返回 snapshot 或 empty
@@ -734,7 +734,7 @@ full preflight 在上述基础上额外执行 `pnpm --filter app build`，适合
 
 ### 4.5 测试硬要求
 
-- 使用临时 `READANY_HOME`。
+- 使用临时 `READAI_HOME`。
 - 使用临时 `AGENT_HOME`。
 - 不读写开发者真实书库。
 - 不依赖真实用户阅读上下文。
@@ -762,7 +762,7 @@ full preflight 在上述基础上额外执行 `pnpm --filter app build`，适合
 [ ] 有权限测试
 [ ] 有文档
 [ ] README / help / tools/list 状态一致
-[ ] 测试使用临时 READANY_HOME / AGENT_HOME
+[ ] 测试使用临时 READAI_HOME / AGENT_HOME
 ```
 
 MCP tool 额外要求：
@@ -810,9 +810,9 @@ M1 停止线：
 必须满足：
 
 - CLI check / test / build 全过。
-- `readany doctor --json` 可解析。
-- `readany skill status --json` 可解析。
-- `readany tools list --json` 只列真实工具。
+- `readai doctor --json` 可解析。
+- `readai skill status --json` 可解析。
+- `readai tools list --json` 只列真实工具。
 - readonly MCP 可 `initialize`、`tools/list`、`tools/call`。
 - 构建后 CLI 的 MCP stdio smoke 通过。
 - readonly 写工具返回 `permission_denied`。
@@ -922,13 +922,13 @@ M5 停止线：
 每个 milestone 完成时，复制：
 
 ```text
-docs/readany-cli/acceptance/TEMPLATE.md
+docs/readai-cli/acceptance/TEMPLATE.md
 ```
 
 保存为：
 
 ```text
-docs/readany-cli/acceptance/YYYY-MM-DD-Mx.md
+docs/readai-cli/acceptance/YYYY-MM-DD-Mx.md
 ```
 
 记录：

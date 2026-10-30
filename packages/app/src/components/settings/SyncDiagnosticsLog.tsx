@@ -10,9 +10,9 @@
  * that same file first, which the periodic 3s flush does anyway) and writes to the
  * clipboard on demand. It never touches the database or the sync engine.
  */
-import { collectLogs } from "@readany/core/feedback";
-import { getPlatformService } from "@readany/core/services";
-import { filterSyncLines } from "@readany/core/sync";
+import { collectLogs } from "@readai/core/feedback";
+import { getPlatformService } from "@readai/core/services";
+import { filterSyncLines } from "@readai/core/sync";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

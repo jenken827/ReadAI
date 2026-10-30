@@ -11,9 +11,9 @@ import { registerIframeEventHandlers } from "@/lib/reader/iframe-event-handlers"
 import type {
   ChapterParagraph,
   ChapterTranslationResult,
-} from "@readany/core/translation/chapter-translator";
-import { cleanText, isTTSFootnoteMarker, shouldSkipTTSNode } from "@readany/core/tts";
-import type { ViewSettings } from "@readany/core/types";
+} from "@readai/core/translation/chapter-translator";
+import { cleanText, isTTSFootnoteMarker, shouldSkipTTSNode } from "@readai/core/tts";
+import type { ViewSettings } from "@readai/core/types";
 import { Overlayer } from "foliate-js/overlayer.js";
 import { marked } from "marked";
 /**
@@ -41,7 +41,7 @@ const THEME_COLORS: Record<AppTheme, { bg: string; fg: string; link: string }> =
   sepia: { bg: "#f0e6d2", fg: "#3d2b1f", link: "#6b4c2a" },
 };
 
-const READER_OVERRIDE_STYLE_ID = "__readany_reader_overrides__";
+const READER_OVERRIDE_STYLE_ID = "__readai_reader_overrides__";
 
 function getAppTheme(): AppTheme {
   if (typeof document === "undefined") return "dark";
@@ -366,7 +366,7 @@ function getSelectionAdvanceIntent(
   }
 }
 
-const REMOTE_FONT_LINK_ATTR = "data-readany-remote-font-link";
+const REMOTE_FONT_LINK_ATTR = "data-readai-remote-font-link";
 
 function normalizeTTSSegmentText(text?: string | null) {
   return cleanText(String(text || ""));
@@ -899,7 +899,7 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
         doc.documentElement.style.backgroundColor = background;
         if (doc.body) doc.body.style.backgroundColor = background;
         if (!filter) {
-          doc.documentElement.style.setProperty("--readany-pdf-filter", "none");
+          doc.documentElement.style.setProperty("--readai-pdf-filter", "none");
           return;
         }
         let cache = pdfPageLightCacheRef.current.get(bookKey);
@@ -914,7 +914,7 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
           cache.set(index, isLight);
         }
         doc.documentElement.style.setProperty(
-          "--readany-pdf-filter",
+          "--readai-pdf-filter",
           isLight ? filter : "none",
         );
       },
@@ -940,12 +940,12 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
           doc.documentElement.style.backgroundColor = background;
           if (doc.body) doc.body.style.backgroundColor = background;
           if (!filter) {
-            doc.documentElement.style.setProperty("--readany-pdf-filter", "none");
+            doc.documentElement.style.setProperty("--readai-pdf-filter", "none");
             continue;
           }
           const isLight = cache?.get(index);
           doc.documentElement.style.setProperty(
-            "--readany-pdf-filter",
+            "--readai-pdf-filter",
             isLight === false ? "none" : filter,
           );
         }
@@ -1110,7 +1110,7 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
         for (const content of contents) {
           if (!content?.overlayer) continue;
           try {
-            content.overlayer.remove("readany-tts-engine-hl");
+            content.overlayer.remove("readai-tts-engine-hl");
           } catch {
             // no-op
           }
@@ -1119,7 +1119,7 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
         try {
           const overlayer = renderTarget.overlayer;
           if (!overlayer) return cfi;
-          overlayer.add("readany-tts-engine-hl", renderRange, Overlayer.highlight, {
+          overlayer.add("readai-tts-engine-hl", renderRange, Overlayer.highlight, {
             color: ttsHighlightStateRef.current.color || "rgba(96, 165, 250, 0.35)",
           });
         } catch {
@@ -1641,7 +1641,7 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
             return;
           }
 
-          const tempKey = `readany-temp-tts:${cfi}`;
+          const tempKey = `readai-temp-tts:${cfi}`;
           const paintTemporaryHighlight = (attempt = 0) => {
             try {
               const resolved = view.resolveCFI?.(cfi);
@@ -1872,11 +1872,11 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
             const doc = contents[0].doc as Document;
 
             // Inject translation CSS once
-            if (!doc.getElementById("readany-chapter-translation-style")) {
+            if (!doc.getElementById("readai-chapter-translation-style")) {
               const style = doc.createElement("style");
-              style.id = "readany-chapter-translation-style";
+              style.id = "readai-chapter-translation-style";
               style.textContent = `
-                .readany-translation {
+                .readai-translation {
                   color: #6b7280;
                   font-size: 0.9em;
                   line-height: 1.5;
@@ -1886,8 +1886,8 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
                   border-left: 2px solid #d1d5db;
                   opacity: 0.85;
                 }
-                .readany-translation[data-hidden="true"] { display: none; }
-                .readany-translation[data-solo="true"] {
+                .readai-translation[data-hidden="true"] { display: none; }
+                .readai-translation[data-solo="true"] {
                   color: inherit;
                   font-size: inherit;
                   line-height: inherit;
@@ -1899,7 +1899,7 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
                 }
                 [data-translate-id][data-original-hidden="true"] { display: none; }
                 @media (prefers-color-scheme: dark) {
-                  .readany-translation { color: #9ca3af; border-left-color: #4b5563; }
+                  .readai-translation { color: #9ca3af; border-left-color: #4b5563; }
                 }
               `;
               doc.head.appendChild(style);
@@ -1913,7 +1913,7 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
               if (!el) continue;
               el.setAttribute("data-original-hidden", String(!visibility.originalVisible));
               // Skip if already injected
-              if (el.nextElementSibling?.classList?.contains("readany-translation")) {
+              if (el.nextElementSibling?.classList?.contains("readai-translation")) {
                 const existing = el.nextElementSibling as HTMLElement;
                 existing.setAttribute("data-hidden", String(!visibility.translationVisible));
                 existing.setAttribute(
@@ -1924,7 +1924,7 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
               }
 
               const div = doc.createElement("div");
-              div.className = "readany-translation";
+              div.className = "readai-translation";
               div.setAttribute("data-para-id", result.paragraphId);
               div.setAttribute("data-hidden", String(!visibility.translationVisible));
               div.setAttribute(
@@ -1947,10 +1947,10 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
             if (!contents?.[0]?.doc) return;
             const doc = contents[0].doc as Document;
 
-            const elements = doc.querySelectorAll(".readany-translation");
+            const elements = doc.querySelectorAll(".readai-translation");
             elements.forEach((el) => el.remove());
 
-            const style = doc.getElementById("readany-chapter-translation-style");
+            const style = doc.getElementById("readai-chapter-translation-style");
             style?.remove();
           } catch (err) {
             console.error("[removeChapterTranslations] Error:", err);
@@ -1973,7 +1973,7 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
             });
 
             // Update translation visibility
-            const translations = doc.querySelectorAll(".readany-translation");
+            const translations = doc.querySelectorAll(".readai-translation");
             translations.forEach((el) => {
               const translationEl = el as HTMLElement;
               translationEl.setAttribute("data-hidden", String(!translationVisible));
@@ -2113,7 +2113,7 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
         // Inject ruby annotations if enabled for this book
         void (async () => {
           try {
-            const { useRubyStore } = await import("@readany/core/stores/ruby-store");
+            const { useRubyStore } = await import("@readai/core/stores/ruby-store");
             const rubyMode = useRubyStore.getState().getBookRuby(bookKey);
             if (rubyMode && rubyMode.startsWith("zh")) {
               const { isPinyinDictLoaded } = await import("@/lib/ruby/pinyin-processor");
@@ -2413,9 +2413,9 @@ export const FoliateViewer = forwardRef<FoliateViewerHandle, FoliateViewerProps>
       (doc: Document) => {
         // Avoid double-registering
         // biome-ignore lint: runtime flag on Document
-        if ((doc as any).__readany_selection_registered) return;
+        if ((doc as any).__readai_selection_registered) return;
         // biome-ignore lint: runtime flag on Document
-        (doc as any).__readany_selection_registered = true;
+        (doc as any).__readai_selection_registered = true;
 
         let originalScrollLeft = 0;
         let pageDebounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -3230,9 +3230,9 @@ function syncReaderOverrideStyles(view: FoliateView, css: string) {
 }
 
 function normalizeBrOnlyParagraphs(doc: Document) {
-  const docWithMarker = doc as Document & { __readanyBrParagraphsNormalized?: boolean };
-  if (docWithMarker.__readanyBrParagraphsNormalized) return;
-  docWithMarker.__readanyBrParagraphsNormalized = true;
+  const docWithMarker = doc as Document & { __readaiBrParagraphsNormalized?: boolean };
+  if (docWithMarker.__readaiBrParagraphsNormalized) return;
+  docWithMarker.__readaiBrParagraphsNormalized = true;
 
   const body = doc.body;
   if (!body || body.querySelectorAll("p").length > 2) return;
@@ -3314,7 +3314,7 @@ function normalizeBrParagraphContainer(doc: Document, container: Element) {
     }
 
     const paragraph = doc.createElement("p");
-    paragraph.className = "__readany_br_paragraph";
+    paragraph.className = "__readai_br_paragraph";
     for (const node of pending) paragraph.appendChild(node);
     fragment.appendChild(paragraph);
     pending = [];
@@ -3349,7 +3349,7 @@ function normalizeBrParagraphContainer(doc: Document, container: Element) {
     return false;
   }
   container.replaceChildren(fragment);
-  container.setAttribute("data-readany-br-paragraphs", "");
+  container.setAttribute("data-readai-br-paragraphs", "");
   return true;
 }
 
@@ -3513,21 +3513,21 @@ function getRendererStyles(
   const readerFontOverride =
     settings.useBookFonts === false
       ? `html, body {
-  font-family: var(--readany-font-family) !important;
+  font-family: var(--readai-font-family) !important;
 }
 body *:not(svg):not(svg *):not(math):not(math *):not(pre):not(pre *):not(code):not(code *):not(kbd):not(kbd *):not(samp):not(samp *) {
-  font-family: var(--readany-font-family) !important;
+  font-family: var(--readai-font-family) !important;
 }
 `
       : `:where(html) {
-  font-family: var(--readany-font-family);
+  font-family: var(--readai-font-family);
 }
 `;
 
   return `${settings.customFontFaceCSS ? `/* Custom font faces */\n${settings.customFontFaceCSS}\n\n` : ""}/* Font styles */
 html {
   --theme-bg-color: ${bgColor};
-  --readany-font-family: ${fontFamily};
+  --readai-font-family: ${fontFamily};
   --serif-font: ${quoteName(fontTheme.serif)};
   --sans-serif-font: ${quoteName(fontTheme.sansSerif)};
   --cjk-font: ${quoteName(fontTheme.cjk)};

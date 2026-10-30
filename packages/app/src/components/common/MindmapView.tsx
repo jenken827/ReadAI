@@ -1,4 +1,4 @@
-import { getPlatformService } from "@readany/core/services";
+import { getPlatformService } from "@readai/core/services";
 import { Download, Maximize2, Minimize2, RotateCcw } from "lucide-react";
 import { Transformer } from "markmap-lib";
 import { Markmap } from "markmap-view";

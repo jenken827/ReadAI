@@ -3,7 +3,7 @@
  * Centralises all translation keys so components only import a flat `StatsCopy` object.
  */
 import type { TFunction } from "i18next";
-import type { StatsDimension } from "@readany/core/stats";
+import type { StatsDimension } from "@readai/core/stats";
 
 export type StatsCopy = ReturnType<typeof getStatsCopy>;
 type GoalPeriod = "monthly" | "yearly";

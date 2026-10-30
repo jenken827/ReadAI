@@ -1,6 +1,6 @@
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
-import i18n from "@readany/core/i18n";
+import i18n from "@readai/core/i18n";
 
 export function startTour() {
   const d = driver({

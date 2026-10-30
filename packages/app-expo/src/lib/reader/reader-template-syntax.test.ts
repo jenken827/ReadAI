@@ -53,7 +53,7 @@ describe("reader.html inline scripts", () => {
     for (const code of inlineScripts(template)) {
       expect(built).toContain(code);
     }
-    expect(built).not.toContain("__READANY_FOLIATE_BUNDLE_INSERT_POINT_7f3a9b2e__");
+    expect(built).not.toContain("__READAI_FOLIATE_BUNDLE_INSERT_POINT_7f3a9b2e__");
     expect(built).toContain("foliate-view");
   });
 });

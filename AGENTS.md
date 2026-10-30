@@ -25,11 +25,15 @@
 
 ## 不要改名（兼容性红线）
 
-- workspace 包名 `@readany/*` 与 CLI 二进制 `readany`：改名会牵动全部 import 与构建脚本，
-  收益只是内部整洁。
-- 同步远端根目录（`ReadAny-Sync`）、S3 逻辑前缀（`readany/...`）、数据库文件名：
-  改了会读不到旧数据，也破坏与旧版本之间的迁移。
-- `packages/cli` 的 `READANY_HOME` 环境变量：外部 Skill / 文档已经在用。
+远程数据沿用 `readany` 命名空间，改了会读不到旧数据，也会破坏新旧版本互相同步：
+
+- WebDAV / S3 的逻辑路径：`/readany/sync`、`/readany/data`，以及 S3 前缀映射里的 `readany`
+- 远端根目录默认值 `readany`（`DEFAULT_WEBDAV_REMOTE_ROOT` / `DEFAULT_S3_REMOTE_ROOT` 与设置页默认值）
+- LAN 同步协议标识 `readany-lan-sync`
+
+其余标识已统一为 `readai`：workspace 包名 `@readai/*`、CLI 二进制 `readai`、`READAI_HOME`、
+数据库文件名 `readai.db` / `readai_local.db`、SecureStore / CSS / DOM 前缀
+（`readai-*`、`__readai_*`）。判断标准：只有跨设备或云端已经存在的数据才算红线。
 
 只改**用户可见身份**：显示名、包名、窗口标题、更新源、文案、媒体元数据、导出标题。
 
@@ -49,8 +53,8 @@
 - 签名材料（keystore、updater 私钥、密码）**永不入库**，只放 CI secrets 与密码管理器。
   `release/`、`*.apk`、`*.exe`、`latest.json` 已在 `.gitignore` 里。
 - 发布前自检：`node scripts/bump-version.js --check`、`node scripts/check-identity.js`、
-  `pnpm --filter @readany/core exec tsc --noEmit`（core / app / app-expo / cli 各跑一遍）、
-  `pnpm --filter @readany/core test`、`pnpm --filter @readany/app-expo test`。
+  `pnpm --filter @readai/core exec tsc --noEmit`（core / app / app-expo / cli 各跑一遍）、
+  `pnpm --filter @readai/core test`、`pnpm --filter @readai/app-expo test`。
 - 本地打 Android 包需要先 `expo prebuild`，再用
   `packages/app-expo/scripts/configure-release-signing.js` 注入签名（环境变量见脚本头注释）。
   不要用 debug keystore 发布。
@@ -58,8 +62,8 @@
 ## 代码约定
 
 - pnpm workspace； Biome 负责 lint/format：`pnpm lint`、`pnpm lint:fix`。
-- 测试：`pnpm --filter @readany/core test`、`pnpm --filter @readany/app-expo test`、`pnpm --filter @readany/cli test`。
-- 阅读器资源由 `pnpm --filter @readany/app-expo run build:reader` 生成，别手改 `reader.html`。
+- 测试：`pnpm --filter @readai/core test`、`pnpm --filter @readai/app-expo test`、`pnpm --filter @readai/cli test`。
+- 阅读器资源由 `pnpm --filter @readai/app-expo run build:reader` 生成，别手改 `reader.html`。
 - 品牌资源：logo 母版是 `packages/app/public/logo.svg`；`pnpm branding` 由它重新生成
   favicon / PWA / Expo（icon、adaptive、splash）/ Tauri 全套图标，别手改生成出来的 PNG。
 - 提交前必须跑泄漏检查（脚本在本机文档仓库，仓库里不写本机路径、域名、服务名、密钥）。

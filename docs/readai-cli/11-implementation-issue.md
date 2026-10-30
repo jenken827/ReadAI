@@ -1,6 +1,6 @@
 # ReadAny CLI Implementation Issue
 
-这份文档可以直接作为 `feat/readany-cli` 后续工程 issue 的正文使用。它把我们要做什么、怎么做、怎么测试、怎么验收、做到什么程度为止写成执行清单。
+这份文档可以直接作为 `feat/readai-cli` 后续工程 issue 的正文使用。它把我们要做什么、怎么做、怎么测试、怎么验收、做到什么程度为止写成执行清单。
 
 总控说明见 [00-overview-and-acceptance.md](00-overview-and-acceptance.md)。本 issue 里的“当前已实现”只描述已经接线的能力；未完成的完整引用回跳验收记录、多平台打包验收和 native binary 安装体验必须继续拆 issue 验收。
 
@@ -30,23 +30,23 @@ ReadAny 需要把本地阅读能力开放给外部 AI agent，但开放的是受
 - 写入必须 draft-first。
 - 导出默认生成新文件，不覆盖原书。
 - MCP `tools/list` 只暴露真实实现、测试通过、文档同步的工具。
-- Skill 安装到通用 agent 目录：`$AGENT_HOME/skills/readany` 或 `~/.agent/skills/readany`；Codex / Claude / Cursor / OpenCode 通过 managed symlink 自动发现，`--client all` 额外写入 `~/.agents/skills/readany` 兼容链接。
+- Skill 安装到通用 agent 目录：`$AGENT_HOME/skills/readai` 或 `~/.agent/skills/readai`；Codex / Claude / Cursor / OpenCode 通过 managed symlink 自动发现，`--client all` 额外写入 `~/.agents/skills/readai` 兼容链接。
 - 桌面设置页只管 CLI、Skill、MCP、profile 和诊断；用户精排入口在书籍详情、Reader AI 和 draft 工作区。
 
 ## 当前已实现
 
-当前分支：`feat/readany-cli`。
+当前分支：`feat/readai-cli`。
 
 已实现能力：
 
 - `packages/cli` 独立 package。
-- `readany doctor/install/uninstall/tools list`。
-- `readany skill install/uninstall/status`。
+- `readai doctor/install/uninstall/tools list`。
+- `readai skill install/uninstall/status`。
 - 只读书库、笔记、高亮、书签、skills 查询。
 - indexed chunks 章节读取和未索引 EPUB/PDF fallback。
 - BM25 RAG over chunks。
 - stdio MCP：`initialize`、`tools/list`、`tools/call`。
-- 审计日志读取：`readany audit list --json` 和 MCP `audit.list` 可读取最近 CLI/MCP 调用元数据。
+- 审计日志读取：`readai audit list --json` 和 MCP `audit.list` 可读取最近 CLI/MCP 调用元数据。
 - EPUB draft 链路：`inspect`、`draft create`、`draft discard`、`chapter read`、`chapter patch`、`metadata patch`、`toc rebuild`、`history`、`diff`、`validate`、`export`。
 - notes export：单本书 notes/highlights 导出为 Markdown、JSON、Obsidian 或 Notion 文件。
 - 桌面端 `设置 -> 外部 AI 访问` 入口，可管理 CLI / Skill / readonly MCP 配置。
@@ -110,11 +110,11 @@ epub.export
 
 需要：
 
-- `readany --version`
-- `readany doctor --json`
-- `readany install`
-- `readany uninstall`
-- `readany tools list --json`
+- `readai --version`
+- `readai doctor --json`
+- `readai install`
+- `readai uninstall`
+- `readai tools list --json`
 - 用户安装桌面客户端后，客户端能安装、卸载或修复 CLI。
 - CLI 自己可以安装自己、卸载自己，桌面端只是调用入口。
 - `bookmarks.list` 和 `skills.list` 已同步进入 CLI help、MCP registry、MCP tools/call 和单测。
@@ -128,22 +128,22 @@ epub.export
 验收：
 
 ```bash
-pnpm --filter @readany/cli check
-pnpm --filter @readany/cli test
-pnpm --filter @readany/cli build
-node packages/cli/dist/bin/readany.js --version
-node packages/cli/dist/bin/readany.js doctor --json
-node packages/cli/dist/bin/readany.js tools list --json
+pnpm --filter @readai/cli check
+pnpm --filter @readai/cli test
+pnpm --filter @readai/cli build
+node packages/cli/dist/bin/readai.js --version
+node packages/cli/dist/bin/readai.js doctor --json
+node packages/cli/dist/bin/readai.js tools list --json
 ```
 
 ### 2. Skill 和 MCP 发现能力
 
 需要：
 
-- `readany skill install`
-- `readany skill uninstall`
-- `readany skill status --json`
-- `readany mcp serve --profile readonly`
+- `readai skill install`
+- `readai skill uninstall`
+- `readai skill status --json`
+- `readai mcp serve --profile readonly`
 - Skill 明确告诉外部 AI：默认 readonly、写入走 draft、不要请求任意 SQL/shell/path。
 - 设置页能复制 readonly MCP 配置。
 
@@ -156,12 +156,12 @@ node packages/cli/dist/bin/readany.js tools list --json
 验收：
 
 ```bash
-AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readany.js skill install --json
-AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readany.js skill status --json
+AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readai.js skill install --json
+AGENT_HOME="$(mktemp -d)" node packages/cli/dist/bin/readai.js skill status --json
 printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n' \
-  | node packages/cli/dist/bin/readany.js mcp serve --profile readonly
+  | node packages/cli/dist/bin/readai.js mcp serve --profile readonly
 printf '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
-  | node packages/cli/dist/bin/readany.js mcp serve --profile readonly
+  | node packages/cli/dist/bin/readai.js mcp serve --profile readonly
 ```
 
 ### 3. 只读数据能力
@@ -184,15 +184,15 @@ printf '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
 验收：
 
 ```bash
-node packages/cli/dist/bin/readany.js books list --json
-node packages/cli/dist/bin/readany.js books search "keyword" --json
-node packages/cli/dist/bin/readany.js book get <book-id> --json
-node packages/cli/dist/bin/readany.js chapters list <book-id> --json
-node packages/cli/dist/bin/readany.js chapter get <book-id> <chapter-id> --chunk-start 1 --chunk-count 20 --json
-node packages/cli/dist/bin/readany.js notes search "keyword" --json
-node packages/cli/dist/bin/readany.js highlights search "keyword" --json
-node packages/cli/dist/bin/readany.js knowledge search "keyword" --json
-node packages/cli/dist/bin/readany.js rag search "keyword" --book <book-id> --json
+node packages/cli/dist/bin/readai.js books list --json
+node packages/cli/dist/bin/readai.js books search "keyword" --json
+node packages/cli/dist/bin/readai.js book get <book-id> --json
+node packages/cli/dist/bin/readai.js chapters list <book-id> --json
+node packages/cli/dist/bin/readai.js chapter get <book-id> <chapter-id> --chunk-start 1 --chunk-count 20 --json
+node packages/cli/dist/bin/readai.js notes search "keyword" --json
+node packages/cli/dist/bin/readai.js highlights search "keyword" --json
+node packages/cli/dist/bin/readai.js knowledge search "keyword" --json
+node packages/cli/dist/bin/readai.js rag search "keyword" --book <book-id> --json
 ```
 
 ### 4. EPUB draft 和精排能力
@@ -225,12 +225,12 @@ node packages/cli/dist/bin/readany.js rag search "keyword" --book <book-id> --js
 
 ```bash
 ORIGINAL_HASH="$(shasum -a 256 sample.epub | awk '{print $1}')"
-node packages/cli/dist/bin/readany.js epub draft create <book-id> --profile editor --json
-node packages/cli/dist/bin/readany.js epub chapter read <draft-id> <chapter-id> --profile editor --json
-node packages/cli/dist/bin/readany.js epub chapter patch <draft-id> <chapter-id> --xhtml chapter.xhtml --profile editor --json
-node packages/cli/dist/bin/readany.js epub metadata patch <draft-id> --patch metadata.json --profile editor --json
-node packages/cli/dist/bin/readany.js epub history <draft-id> --profile editor --json
-node packages/cli/dist/bin/readany.js epub diff <draft-id> --profile editor --json
+node packages/cli/dist/bin/readai.js epub draft create <book-id> --profile editor --json
+node packages/cli/dist/bin/readai.js epub chapter read <draft-id> <chapter-id> --profile editor --json
+node packages/cli/dist/bin/readai.js epub chapter patch <draft-id> <chapter-id> --xhtml chapter.xhtml --profile editor --json
+node packages/cli/dist/bin/readai.js epub metadata patch <draft-id> --patch metadata.json --profile editor --json
+node packages/cli/dist/bin/readai.js epub history <draft-id> --profile editor --json
+node packages/cli/dist/bin/readai.js epub diff <draft-id> --profile editor --json
 test "$ORIGINAL_HASH" = "$(shasum -a 256 sample.epub | awk '{print $1}')"
 ```
 
@@ -257,9 +257,9 @@ test "$ORIGINAL_HASH" = "$(shasum -a 256 sample.epub | awk '{print $1}')"
 验收：
 
 ```bash
-node packages/cli/dist/bin/readany.js epub validate <draft-id> --profile publisher --json
-node packages/cli/dist/bin/readany.js epub export <draft-id> --output exported.epub --profile publisher --json
-node packages/cli/dist/bin/readany.js notes export <book-id> --output notes.md --profile publisher --json
+node packages/cli/dist/bin/readai.js epub validate <draft-id> --profile publisher --json
+node packages/cli/dist/bin/readai.js epub export <draft-id> --output exported.epub --profile publisher --json
+node packages/cli/dist/bin/readai.js notes export <book-id> --output notes.md --profile publisher --json
 test -f exported.epub
 ```
 
@@ -339,29 +339,29 @@ Draft 工作区 -> 用户编辑 / diff / history / validate / export
 提交前基础命令：
 
 ```bash
-pnpm --filter @readany/cli check
-pnpm --filter @readany/cli test
-pnpm --filter @readany/cli build
+pnpm --filter @readai/cli check
+pnpm --filter @readai/cli test
+pnpm --filter @readai/cli build
 git diff --check
 ```
 
 触碰 core EPUB 能力时补跑：
 
 ```bash
-pnpm --filter @readany/core test -- src/epub/inspect.test.ts src/epub/draft.test.ts src/epub/chapter.test.ts src/epub/metadata.test.ts src/epub/diff.test.ts src/epub/validate.test.ts src/epub/export.test.ts
+pnpm --filter @readai/core test -- src/epub/inspect.test.ts src/epub/draft.test.ts src/epub/chapter.test.ts src/epub/metadata.test.ts src/epub/diff.test.ts src/epub/validate.test.ts src/epub/export.test.ts
 ```
 
 触碰桌面客户端或 Tauri bridge 时补跑：
 
 ```bash
-cargo test readany_cli --lib
+cargo test readai_cli --lib
 cargo check
 pnpm --filter app build
 ```
 
 测试硬要求：
 
-- 使用临时 `READANY_HOME`。
+- 使用临时 `READAI_HOME`。
 - 使用临时 `AGENT_HOME`。
 - 不读写开发者真实书库。
 - MCP `tools/list` 不出现规划中但未实现的工具。
@@ -385,7 +385,7 @@ pnpm --filter app build
 [ ] 有权限测试
 [ ] 有文档
 [ ] README / help / tools/list 状态一致
-[ ] 测试使用临时 READANY_HOME / AGENT_HOME
+[ ] 测试使用临时 READAI_HOME / AGENT_HOME
 ```
 
 MCP tool 额外要求：
@@ -473,13 +473,13 @@ M5：
 每个 milestone 完成时，复制模板：
 
 ```text
-docs/readany-cli/acceptance/TEMPLATE.md
+docs/readai-cli/acceptance/TEMPLATE.md
 ```
 
 保存为：
 
 ```text
-docs/readany-cli/acceptance/YYYY-MM-DD-Mx.md
+docs/readai-cli/acceptance/YYYY-MM-DD-Mx.md
 ```
 
 记录：

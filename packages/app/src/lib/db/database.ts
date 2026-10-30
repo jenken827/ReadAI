@@ -1,5 +1,5 @@
 /**
- * Proxy re-export — actual implementation lives in @readany/core/db
+ * Proxy re-export — actual implementation lives in @readai/core/db
  * This file maintains backward compatibility for app-level imports.
  */
 export {
@@ -51,6 +51,6 @@ export {
   upsertSkill,
   updateSkill,
   deleteSkill,
-} from "@readany/core/db/database";
+} from "@readai/core/db/database";
 
-export type { HighlightWithBook } from "@readany/core/db/database";
+export type { HighlightWithBook } from "@readai/core/db/database";

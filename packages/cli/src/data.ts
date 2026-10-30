@@ -1,18 +1,18 @@
-import { setPlatformService } from "@readany/core/services";
-import { getPlatformService } from "@readany/core/services";
-import type { Book, Highlight, Note } from "@readany/core/types";
-import type { ReadingContext } from "@readany/core/types";
-import type { SearchMode } from "@readany/core/types";
+import { setPlatformService } from "@readai/core/services";
+import { getPlatformService } from "@readai/core/services";
+import type { Book, Highlight, Note } from "@readai/core/types";
+import type { ReadingContext } from "@readai/core/types";
+import type { SearchMode } from "@readai/core/types";
 import {
   createEpubDraft,
   discardEpubDraft,
   readEpubDraftHistory,
   undoEpubDraftOperation,
   type EpubDraftCreateResult,
-} from "@readany/core/epub/draft";
-import { diffEpubDraft } from "@readany/core/epub/diff";
-import { exportEpubDraft } from "@readany/core/epub/export";
-import { inspectEpubBytes, type EpubInspectResult } from "@readany/core/epub/inspect";
+} from "@readai/core/epub/draft";
+import { diffEpubDraft } from "@readai/core/epub/diff";
+import { exportEpubDraft } from "@readai/core/epub/export";
+import { inspectEpubBytes, type EpubInspectResult } from "@readai/core/epub/inspect";
 import {
   getAllHighlights,
   getAllNotes,
@@ -25,30 +25,30 @@ import {
   closeDB,
   getSkills,
   initDatabase,
-} from "@readany/core/db";
+} from "@readai/core/db";
 import {
   assertPatchableEpubChapterInDraft,
   patchEpubChapterInDraft,
   readEpubChapterFromBookFile,
   readEpubChapterFromDraft,
   type EpubChapterPatchResult,
-} from "@readany/core/epub/chapter";
+} from "@readai/core/epub/chapter";
 import {
   listPdfPagesFromBookFile,
   readPdfPageFromBookFile,
   type PdfPageReadResult,
   type PdfPageSummary,
-} from "@readany/core/pdf/chapter";
-import { patchEpubMetadataInDraft } from "@readany/core/epub/metadata";
-import { rebuildEpubTocInDraft } from "@readany/core/epub/toc";
-import { validateEpubDraft } from "@readany/core/epub/validate";
-import { exportBookNotes } from "@readany/core/export/notes-export";
-import type { ExportFormat } from "@readany/core/export/annotation-exporter";
+} from "@readai/core/pdf/chapter";
+import { patchEpubMetadataInDraft } from "@readai/core/epub/metadata";
+import { rebuildEpubTocInDraft } from "@readai/core/epub/toc";
+import { validateEpubDraft } from "@readai/core/epub/validate";
+import { exportBookNotes } from "@readai/core/export/notes-export";
+import type { ExportFormat } from "@readai/core/export/annotation-exporter";
 import {
   exportKnowledgeLibrary,
   type KnowledgeExportFormat,
-} from "@readany/core/export/knowledge-export";
-import { searchKnowledge, type KnowledgeSearchResult } from "@readany/core/knowledge/search";
+} from "@readai/core/export/knowledge-export";
+import { searchKnowledge, type KnowledgeSearchResult } from "@readai/core/knowledge/search";
 import { createNodePlatformService } from "./platform/node-platform.js";
 import { configureRagSearchForCli } from "./rag-config.js";
 
@@ -56,7 +56,7 @@ let initialized = false;
 let initializedHome: string | undefined;
 
 export async function ensureCoreInitialized(env: NodeJS.ProcessEnv = process.env): Promise<void> {
-  const nextHome = env.READANY_HOME;
+  const nextHome = env.READAI_HOME;
   if (initialized && initializedHome === nextHome) return;
   if (initialized) {
     await closeDB();
@@ -68,7 +68,7 @@ export async function ensureCoreInitialized(env: NodeJS.ProcessEnv = process.env
 }
 
 export async function resetCoreForTests(): Promise<void> {
-  const { clearChunkCache, clearSearchConfiguration } = await import("@readany/core/rag");
+  const { clearChunkCache, clearSearchConfiguration } = await import("@readai/core/rag");
   clearChunkCache();
   clearSearchConfiguration();
   await closeDB();
@@ -221,7 +221,7 @@ export async function getReaderContextSnapshot(
   await ensureCoreInitialized(env);
   const platform = getPlatformService();
   const dataDir = await platform.getDataDir();
-  const filePath = await platform.joinPath(dataDir, "readany-store", "reader-context.json");
+  const filePath = await platform.joinPath(dataDir, "readai-store", "reader-context.json");
 
   try {
     const parsed = JSON.parse(await platform.readTextFile(filePath)) as ReadingContext;
@@ -290,7 +290,7 @@ export async function readEpubChapter(options: {
   contentLimit?: number;
   contentFormat?: "text" | "xhtml";
   env?: NodeJS.ProcessEnv;
-}): Promise<import("@readany/core/epub/chapter").EpubChapterReadResult | null> {
+}): Promise<import("@readai/core/epub/chapter").EpubChapterReadResult | null> {
   const { bookId, draftId, chapterId, contentLimit, contentFormat, env = process.env } = options;
   await ensureCoreInitialized(env);
 
@@ -406,9 +406,9 @@ export function assertEpubChapterPatchPlan(patches: unknown): EpubChapterPatchPl
 
 export async function patchEpubMetadata(options: {
   draftId: string;
-  patch: import("@readany/core/epub/metadata").EpubMetadataPatch;
+  patch: import("@readai/core/epub/metadata").EpubMetadataPatch;
   env?: NodeJS.ProcessEnv;
-}): Promise<import("@readany/core/epub/metadata").EpubMetadataPatchResult> {
+}): Promise<import("@readai/core/epub/metadata").EpubMetadataPatchResult> {
   const { draftId, patch, env = process.env } = options;
   await ensureCoreInitialized(env);
   return patchEpubMetadataInDraft(draftId, patch);
@@ -417,7 +417,7 @@ export async function patchEpubMetadata(options: {
 export async function getEpubDraftHistory(
   draftId: string,
   env: NodeJS.ProcessEnv = process.env,
-): Promise<import("@readany/core/epub/draft").EpubDraftHistoryResult> {
+): Promise<import("@readai/core/epub/draft").EpubDraftHistoryResult> {
   await ensureCoreInitialized(env);
   return readEpubDraftHistory(draftId);
 }
@@ -426,7 +426,7 @@ export async function discardEpubDraftWorkspace(options: {
   draftId: string;
   reason?: string;
   env?: NodeJS.ProcessEnv;
-}): Promise<import("@readany/core/epub/draft").EpubDraftDiscardResult> {
+}): Promise<import("@readai/core/epub/draft").EpubDraftDiscardResult> {
   const { draftId, reason, env = process.env } = options;
   await ensureCoreInitialized(env);
   return discardEpubDraft(draftId, { reason });
@@ -436,7 +436,7 @@ export async function undoEpubDraftWorkspace(options: {
   draftId: string;
   operationId: string;
   env?: NodeJS.ProcessEnv;
-}): Promise<import("@readany/core/epub/draft").EpubDraftUndoResult> {
+}): Promise<import("@readai/core/epub/draft").EpubDraftUndoResult> {
   const { draftId, operationId, env = process.env } = options;
   await ensureCoreInitialized(env);
   return undoEpubDraftOperation(draftId, operationId);
@@ -445,7 +445,7 @@ export async function undoEpubDraftWorkspace(options: {
 export async function diffEpubDraftWorkspace(
   draftId: string,
   env: NodeJS.ProcessEnv = process.env,
-): Promise<import("@readany/core/epub/diff").EpubDiffResult> {
+): Promise<import("@readai/core/epub/diff").EpubDiffResult> {
   await ensureCoreInitialized(env);
   return diffEpubDraft(draftId);
 }
@@ -453,7 +453,7 @@ export async function diffEpubDraftWorkspace(
 export async function rebuildEpubTocWorkspace(
   draftId: string,
   env: NodeJS.ProcessEnv = process.env,
-): Promise<import("@readany/core/epub/toc").EpubTocRebuildResult> {
+): Promise<import("@readai/core/epub/toc").EpubTocRebuildResult> {
   await ensureCoreInitialized(env);
   return rebuildEpubTocInDraft(draftId);
 }
@@ -461,7 +461,7 @@ export async function rebuildEpubTocWorkspace(
 export async function validateEpubDraftWorkspace(
   draftId: string,
   env: NodeJS.ProcessEnv = process.env,
-): Promise<import("@readany/core/epub/validate").EpubValidationResult> {
+): Promise<import("@readai/core/epub/validate").EpubValidationResult> {
   await ensureCoreInitialized(env);
   return validateEpubDraft(draftId);
 }
@@ -471,7 +471,7 @@ export async function exportEpubDraftWorkspace(options: {
   outputPath: string;
   overwrite?: boolean;
   env?: NodeJS.ProcessEnv;
-}): Promise<import("@readany/core/epub/export").EpubExportResult> {
+}): Promise<import("@readai/core/epub/export").EpubExportResult> {
   const { draftId, outputPath, overwrite, env = process.env } = options;
   await ensureCoreInitialized(env);
   return exportEpubDraft(draftId, { outputPath, overwrite });
@@ -486,7 +486,7 @@ export async function exportBookNotesWorkspace(options: {
   includeHighlights?: boolean;
   groupByChapter?: boolean;
   env?: NodeJS.ProcessEnv;
-}): Promise<import("@readany/core/export/notes-export").NotesExportResult> {
+}): Promise<import("@readai/core/export/notes-export").NotesExportResult> {
   const {
     bookId,
     outputPath,
@@ -517,7 +517,7 @@ export async function exportKnowledgeWorkspace(options: {
   includeHighlights?: boolean;
   limit?: number;
   env?: NodeJS.ProcessEnv;
-}): Promise<import("@readany/core/export/knowledge-export").KnowledgeExportResult> {
+}): Promise<import("@readai/core/export/knowledge-export").KnowledgeExportResult> {
   const {
     outputPath,
     format,
@@ -630,7 +630,7 @@ export type FallbackChapterSummary = {
 export type ChapterSummary = IndexedChapterSummary | FallbackChapterSummary | PdfPageSummary;
 export type ChapterReadResult =
   | IndexedChapter
-  | import("@readany/core/epub/chapter").EpubChapterReadResult
+  | import("@readai/core/epub/chapter").EpubChapterReadResult
   | PdfPageReadResult;
 
 function chapterIdFromIndex(index: number): string {
@@ -804,7 +804,7 @@ async function getEpubFallbackChapter(options: {
   bookId: string;
   chapterId: string;
   contentLimit?: number;
-}): Promise<import("@readany/core/epub/chapter").EpubChapterReadResult | null> {
+}): Promise<import("@readai/core/epub/chapter").EpubChapterReadResult | null> {
   const book = await getBook(options.bookId);
   if (!book || book.format !== "epub") return null;
   try {
@@ -893,7 +893,7 @@ export async function searchRag(options: RagSearchOptions): Promise<RagSearchIte
 
   await ensureCoreInitialized(env);
   await configureRagSearchForCli(mode, env);
-  const { search } = await import("@readany/core/rag");
+  const { search } = await import("@readai/core/rag");
   const results = await search({
     query,
     bookId,

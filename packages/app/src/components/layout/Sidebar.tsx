@@ -6,8 +6,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAppStore } from "@/stores/app-store";
 import { useLibraryStore } from "@/stores/library-store";
-import { ISSUES_URL } from "@readany/core/app-identity";
-import { refreshAndCountUnreadFeedback } from "@readany/core/feedback";
+import { ISSUES_URL } from "@readai/core/app-identity";
+import { refreshAndCountUnreadFeedback } from "@readai/core/feedback";
 import {
   BarChart3,
   BookOpen,

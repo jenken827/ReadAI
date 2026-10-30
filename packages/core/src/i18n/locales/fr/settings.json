@@ -335,7 +335,7 @@
     "syncS3Region": "Région",
     "syncS3Bucket": "Bucket",
     "syncS3RemoteRoot": "Dossier de synchronisation",
-    "syncS3RemoteRootDesc": "Choisissez le préfixe de dossier dans ce bucket. Les chemins imbriqués sont pris en charge, par exemple apps/readany.",
+    "syncS3RemoteRootDesc": "Choisissez le préfixe de dossier dans ce bucket. Les chemins imbriqués sont pris en charge, par exemple apps/readai.",
     "syncS3AccessKeyId": "Clé d'accès (Access Key ID)",
     "syncS3SecretAccessKey": "Clé secrète (Secret Access Key)",
     "syncS3PathStyle": "Utiliser une URL de style chemin",
@@ -449,17 +449,17 @@
       "overview": {
         "title": "Accès IA externe Beta",
         "description": "Vérifie la CLI, le Skill, les dossiers de découverte client et la configuration MCP. La réparation utilise le profile sélectionné.",
-        "mcpConfigHint": "MCP config signifie que readany apparaît dans les fichiers de configuration courants. Redémarrez ou ouvrez une nouvelle session pour confirmer que les outils sont chargés."
+        "mcpConfigHint": "MCP config signifie que readai apparaît dans les fichiers de configuration courants. Redémarrez ou ouvrez une nouvelle session pour confirmer que les outils sont chargés."
       },
       "cli": {
-        "title": "readany CLI",
+        "title": "readai CLI",
         "description": "L’application desktop exécute uniquement des vérifications CLI approuvées, pas de commandes shell arbitraires.",
         "notInstalledOrPath": "Non installé ou indisponible dans PATH",
         "runtimeEvidence": "Preuve runtime / packaging"
       },
       "agent": {
         "title": "Initialisation agent",
-        "description": "Copiez cette commande vers une IA externe. Elle installe readany CLI et Skill, puis retourne un extrait de configuration MCP.",
+        "description": "Copiez cette commande vers une IA externe. Elle installe readai CLI et Skill, puis retourne un extrait de configuration MCP.",
         "clientDiscoveryStatus": "État de découverte des clients",
         "clientDiscoveryEmpty": "Lancez le diagnostic pour afficher l’état de découverte du Skill.",
         "mcpConfigStatus": "État de configuration MCP",
@@ -499,13 +499,13 @@
         "success": "Commande terminée avec succès.",
         "exitStatus": "La commande s’est terminée avec le code {{status}}",
         "accessUninstalled": "L’accès IA externe a été supprimé.",
-        "cliUninstalled": "readany CLI a été désinstallé."
+        "cliUninstalled": "readai CLI a été désinstallé."
       },
       "skillPrompt": {
-        "intro": "Installez et activez directement le Skill IA externe readany.",
+        "intro": "Installez et activez directement le Skill IA externe readai.",
         "execute": "Ne vous contentez pas d’expliquer les étapes et n’affichez pas de tableau de chemins. Exécutez directement :",
         "mergeConfig": "Si vous pouvez modifier la configuration du client IA actuel, fusionnez directement la configuration MCP ; sinon donnez uniquement l’extrait minimal nécessaire.",
-        "done": "Une fois terminé, répondez seulement : readany Skill est installé. Redémarrez ou ouvrez une nouvelle session dans le client IA actuel.",
+        "done": "Une fois terminé, répondez seulement : readai Skill est installé. Redémarrez ou ouvrez une nouvelle session dans le client IA actuel.",
         "protectBooks": "Ne modifiez, n’exportez et ne supprimez pas le contenu de mes livres."
       },
       "status": {
@@ -533,7 +533,7 @@
         "unmanaged": "Non géré",
         "checked": "Vérifié",
         "notFound": "Introuvable",
-        "containsReadAny": "Contient readany",
+        "containsReadAny": "Contient readai",
         "needsConfig": "Config. requise"
       },
       "actions": {
@@ -597,15 +597,15 @@
           "ok": "better-sqlite3 est disponible pour les commandes bibliothèque et données MCP.",
           "fail": "better-sqlite3 est indisponible ; les commandes bibliothèque et données MCP peuvent échouer."
         },
-        "readanyHome": {
+        "readaiHome": {
           "name": "Dossier ReadAI",
           "ok": "Le dossier ReadAI est accessible en écriture.",
           "fail": "Le dossier ReadAI n’est pas accessible en écriture."
         },
         "skill": {
           "name": "Compétence",
-          "ok": "readany Skill est installé dans {{path}}.",
-          "fail": "readany Skill n’est pas installé dans {{path}}."
+          "ok": "readai Skill est installé dans {{path}}.",
+          "fail": "readai Skill n’est pas installé dans {{path}}."
         }
       }
     },

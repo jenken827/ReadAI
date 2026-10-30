@@ -7,7 +7,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { getPlatformService } from "@readany/core/services";
+import { getPlatformService } from "@readai/core/services";
 import { invoke } from "@tauri-apps/api/core";
 import {
   AlertTriangle,
@@ -61,9 +61,9 @@ type McpProfile = "readonly" | "editor" | "publisher";
 type McpClient = "generic" | "codex" | "claude" | "cursor" | "opencode";
 type AgentSetupClient = McpClient | "all";
 
-const EXTERNAL_AI_PROFILE_STORAGE_KEY = "readany-external-ai-profile";
-const EXTERNAL_AI_CLIENT_STORAGE_KEY = "readany-external-ai-client";
-const EXTERNAL_AI_PROFILE_RISK_CONFIRMED_STORAGE_KEY = "readany-external-ai-profile-risk-confirmed";
+const EXTERNAL_AI_PROFILE_STORAGE_KEY = "readai-external-ai-profile";
+const EXTERNAL_AI_CLIENT_STORAGE_KEY = "readai-external-ai-client";
+const EXTERNAL_AI_PROFILE_RISK_CONFIRMED_STORAGE_KEY = "readai-external-ai-profile-risk-confirmed";
 
 function isMcpProfile(value: string | null): value is McpProfile {
   return value === "readonly" || value === "editor" || value === "publisher";
@@ -185,8 +185,8 @@ type SkillStatus = {
 function createMcpConfig(profile: McpProfile, client: McpClient) {
   if (client === "codex") {
     return [
-      "[mcp_servers.readany]",
-      'command = "readany"',
+      "[mcp_servers.readai]",
+      'command = "readai"',
       `args = ["mcp","serve","--profile","${profile}"]`,
     ].join("\n");
   }
@@ -195,9 +195,9 @@ function createMcpConfig(profile: McpProfile, client: McpClient) {
     return JSON.stringify(
       {
         mcp: {
-          readany: {
+          readai: {
             type: "local",
-            command: ["readany", "mcp", "serve", "--profile", profile],
+            command: ["readai", "mcp", "serve", "--profile", profile],
             enabled: true,
           },
         },
@@ -210,8 +210,8 @@ function createMcpConfig(profile: McpProfile, client: McpClient) {
   return JSON.stringify(
     {
       mcpServers: {
-        readany: {
-          command: "readany",
+        readai: {
+          command: "readai",
           args: ["mcp", "serve", "--profile", profile],
         },
       },
@@ -222,7 +222,7 @@ function createMcpConfig(profile: McpProfile, client: McpClient) {
 }
 
 function createAgentSetupCommand(profile: McpProfile, client: AgentSetupClient) {
-  return `readany agent setup --user --client ${client} --profile ${profile} --json`;
+  return `readai agent setup --user --client ${client} --profile ${profile} --json`;
 }
 
 type SkillInstallPromptCopy = {
@@ -242,9 +242,9 @@ function createSkillInstallPrompt(
   return [
     copy.intro,
     copy.execute,
-    "readany repair --user --json",
+    "readai repair --user --json",
     setupCommand,
-    "readany doctor --json",
+    "readai doctor --json",
     copy.mergeConfig,
     copy.done,
     copy.protectBooks,
@@ -422,12 +422,12 @@ function getDoctorCheckCopy(
         : t("settings.externalAiSettings.doctorChecks.nativeSqlite.fail"),
     };
   }
-  if (check.name === "readany-home") {
+  if (check.name === "readai-home") {
     return {
-      name: t("settings.externalAiSettings.doctorChecks.readanyHome.name"),
+      name: t("settings.externalAiSettings.doctorChecks.readaiHome.name"),
       message: check.ok
-        ? t("settings.externalAiSettings.doctorChecks.readanyHome.ok")
-        : t("settings.externalAiSettings.doctorChecks.readanyHome.fail"),
+        ? t("settings.externalAiSettings.doctorChecks.readaiHome.ok")
+        : t("settings.externalAiSettings.doctorChecks.readaiHome.fail"),
     };
   }
   if (check.name === "skill") {
@@ -585,7 +585,7 @@ export function ExternalAISettings() {
   async function runCli(action: CliAction, options?: CliRunOptions) {
     setLoadingAction(action);
     try {
-      const result = await invoke<CliRunResult>("readany_cli_run", {
+      const result = await invoke<CliRunResult>("readai_cli_run", {
         action,
         options: options ?? null,
       });
@@ -599,7 +599,7 @@ export function ExternalAISettings() {
       const failed: CliRunResult = {
         ok: false,
         action,
-        command: "readany",
+        command: "readai",
         args: [],
         stdout: "",
         stderr: error instanceof Error ? error.message : String(error),
@@ -668,8 +668,8 @@ export function ExternalAISettings() {
       client: McpClient;
       format: "json" | "toml";
       snippet?: string;
-      mcpServers?: { readany: { command: string; args: string[] } };
-      mcp?: { readany: { type: "local"; command: string[]; enabled: boolean } };
+      mcpServers?: { readai: { command: string; args: string[] } };
+      mcp?: { readai: { type: "local"; command: string[]; enabled: boolean } };
     }>(result);
     const config = parsed?.ok
       ? (parsed.data.snippet ?? JSON.stringify(parsed.data, null, 2))

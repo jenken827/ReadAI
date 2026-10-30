@@ -39,8 +39,8 @@ function createTestPlatform(): IPlatformService {
         .map((file) => file.slice(prefix.length))
         .filter((name) => name.length > 0 && !name.includes("/"));
     },
-    getAppDataDir: async () => "/tmp/readany-feedback-test",
-    getDataDir: async () => "/tmp/readany-feedback-test",
+    getAppDataDir: async () => "/tmp/readai-feedback-test",
+    getDataDir: async () => "/tmp/readai-feedback-test",
     joinPath: async (...parts) => parts.join("/").replace(/\/+/g, "/"),
     convertFileSrc: (path) => path,
     pickFile: async () => null,
@@ -133,7 +133,7 @@ describe("feedback log buffer", () => {
 });
 
 describe("log cleanup", () => {
-  const logDir = "/tmp/readany-feedback-test/logs";
+  const logDir = "/tmp/readai-feedback-test/logs";
   const listDir = async (platform: IPlatformService) => (await platform.readDir?.(logDir)) ?? [];
 
   beforeEach(() => {
@@ -148,7 +148,7 @@ describe("log cleanup", () => {
   it("reads the date out of plain, rotated and legacy log names", () => {
     expect(logFileDate("app-2026-09-05.log")).toBe("2026-09-05");
     expect(logFileDate("app-2026-09-05.1.log")).toBe("2026-09-05");
-    expect(logFileDate("readany-2026-09-05.log")).toBe("2026-09-05");
+    expect(logFileDate("readai-2026-09-05.log")).toBe("2026-09-05");
     expect(logFileDate("notes.txt")).toBeNull();
     expect(logFileDate("app.log")).toBeNull();
   });
@@ -206,7 +206,7 @@ describe("log cleanup", () => {
 });
 
 describe("log file listing and reading", () => {
-  const logDir = "/tmp/readany-feedback-test/logs";
+  const logDir = "/tmp/readai-feedback-test/logs";
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -224,7 +224,7 @@ describe("log file listing and reading", () => {
       "app-2026-09-05.log",
       "app-2026-09-20.1.log",
       "app-2026-09-27.log",
-      "readany-2026-09-05.log",
+      "readai-2026-09-05.log",
       "notes.txt",
     ]) {
       await platform.writeTextFile(`${logDir}/${name}`, "x");
@@ -235,7 +235,7 @@ describe("log file listing and reading", () => {
     expect(files.map((file) => file.name)).toEqual([
       "app-2026-09-27.log",
       "app-2026-09-20.1.log",
-      "readany-2026-09-05.log",
+      "readai-2026-09-05.log",
       "app-2026-09-05.log",
     ]);
     expect(files[0]?.isToday).toBe(true);

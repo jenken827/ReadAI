@@ -103,7 +103,7 @@ describe("readingContextService", () => {
   let platform: TestPlatform;
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), "readany-context-"));
+    root = await mkdtemp(join(tmpdir(), "readai-context-"));
     platform = createPlatform(root);
     setPlatformService(platform);
     mockedGetHighlights.mockResolvedValue([
@@ -132,7 +132,7 @@ describe("readingContextService", () => {
     });
     await readingContextService.flushSnapshot();
 
-    const filePath = join(root, "readany-store", "reader-context.json");
+    const filePath = join(root, "readai-store", "reader-context.json");
     const written = JSON.parse(await readFile(filePath, "utf8"));
 
     expect(written).toMatchObject({
@@ -190,7 +190,7 @@ describe("readingContextService", () => {
     readingContextService.clearContext();
     await readingContextService.flushSnapshot();
 
-    const filePath = join(root, "readany-store", "reader-context.json");
+    const filePath = join(root, "readai-store", "reader-context.json");
     expect(readingContextService.getContext()).toBeNull();
     await expect(readFile(filePath, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
   });
@@ -227,7 +227,7 @@ describe("readingContextService", () => {
 
     await readingContextService.flushSnapshot();
 
-    const filePath = join(root, "readany-store", "reader-context.json");
+    const filePath = join(root, "readai-store", "reader-context.json");
     const written = JSON.parse(await readFile(filePath, "utf8"));
 
     expect(written).toMatchObject({

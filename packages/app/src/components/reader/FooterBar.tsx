@@ -19,7 +19,7 @@ import {
 import type { TTSEngine } from "@/lib/tts/tts-service";
 import { useReaderStore } from "@/stores/reader-store";
 import { useTTSStore } from "@/stores/tts-store";
-import { getLocaleDisplayLabel, groupEdgeTTSVoices } from "@readany/core/tts";
+import { getLocaleDisplayLabel, groupEdgeTTSVoices } from "@readai/core/tts";
 import {
   ChevronDown,
   ChevronLeft,

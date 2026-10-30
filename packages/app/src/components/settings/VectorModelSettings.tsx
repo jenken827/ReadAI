@@ -9,14 +9,14 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Switch } from "@/components/ui/switch";
 import { useVectorModelStore } from "@/stores/vector-model-store";
-import { BUILTIN_EMBEDDING_MODELS } from "@readany/core/ai/builtin-embedding-models";
-import { clearModelCache, loadEmbeddingPipeline } from "@readany/core/ai/local-embedding-service";
-import type { VectorModelConfig } from "@readany/core/types";
+import { BUILTIN_EMBEDDING_MODELS } from "@readai/core/ai/builtin-embedding-models";
+import { clearModelCache, loadEmbeddingPipeline } from "@readai/core/ai/local-embedding-service";
+import type { VectorModelConfig } from "@readai/core/types";
 import {
   EmbeddingEndpointTestError,
   normalizeEmbeddingEndpointUrl,
   testEmbeddingEndpoint,
-} from "@readany/core/utils/api";
+} from "@readai/core/utils/api";
 import { Check, Download, Edit2, Loader2, Plus, Trash2, X } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -643,7 +643,7 @@ export function VectorModelSettings() {
             if (Array.isArray(d.vectorModels)) {
               // Clear existing and add imported models
               for (const m of store.vectorModels) store.deleteVectorModel(m.id);
-              for (const m of d.vectorModels as import("@readany/core/types").VectorModelConfig[]) {
+              for (const m of d.vectorModels as import("@readai/core/types").VectorModelConfig[]) {
                 store.addVectorModel(m);
               }
             }

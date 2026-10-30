@@ -9,7 +9,7 @@ import {
   FlameIcon,
   TrendingUpIcon,
 } from "@/components/ui/Icon";
-import type { BadgeDefinition, EarnedBadge } from "@readany/core/stats";
+import type { BadgeDefinition, EarnedBadge } from "@readai/core/stats";
 import { Text, View } from "react-native";
 import Svg, {
   Circle,

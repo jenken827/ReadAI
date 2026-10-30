@@ -1,13 +1,13 @@
 import { CheckIcon, ClockIcon, Loader2Icon, MoreVerticalIcon } from "@/components/ui/Icon";
 import { useEink } from "@/hooks/use-eink";
 import { useColors } from "@/styles/theme";
-import { getPlatformService } from "@readany/core/services";
+import { getPlatformService } from "@readai/core/services";
 /**
  * BookCard — Touch-optimized book card matching Tauri mobile MobileBookCard exactly.
  * Cover (28:41), progress bar, vectorization overlay, tag badges, long-press action sheet.
  */
-import type { Book } from "@readany/core/types";
-import { getBookProgressPercent } from "@readany/core/utils";
+import type { Book } from "@readai/core/types";
+import { getBookProgressPercent } from "@readai/core/utils";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

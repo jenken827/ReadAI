@@ -8,7 +8,7 @@ import { useEinkModalAnimation } from "@/hooks/use-eink";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { useAnnotationStore } from "@/stores";
 import { useColors } from "@/styles/theme";
-import { createSelectionNoteMutation, pageNoteLabel } from "@readany/core/reader";
+import { createSelectionNoteMutation, pageNoteLabel } from "@readai/core/reader";
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";

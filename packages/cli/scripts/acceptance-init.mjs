@@ -4,11 +4,11 @@ import { fileURLToPath } from "node:url";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, "../../..");
-const templatePath = resolve(repoRoot, "docs/readany-cli/acceptance/TEMPLATE.md");
+const templatePath = resolve(repoRoot, "docs/readai-cli/acceptance/TEMPLATE.md");
 
 function parseArgs(argv) {
   const options = {
-    workspacePath: resolve(process.cwd(), "readany-cli-acceptance"),
+    workspacePath: resolve(process.cwd(), "readai-cli-acceptance"),
     milestone: "M5 acceptance draft",
     reviewer: "TBD",
     release: "TBD",
@@ -52,7 +52,7 @@ function usage() {
   return `ReadAny acceptance workspace bootstrap
 
 Usage:
-  pnpm --filter @readany/cli acceptance:init -- [options]
+  pnpm --filter @readai/cli acceptance:init -- [options]
 
 Options:
   --workspace <path>        Workspace root to create.
@@ -141,11 +141,11 @@ Workspace defaults:
 Next commands:
 
 \`\`\`bash
-pnpm --filter @readany/cli acceptance:real -- --workspace ${paths.workspacePath} --book <book-id> --rag-query <query>
-pnpm --filter @readany/cli acceptance:agent -- --workspace ${paths.workspacePath} --client Codex --client-version <version> --profile readonly/editor/publisher
-pnpm --filter @readany/cli acceptance:desktop -- --workspace ${paths.workspacePath} --snapshot <snapshot.json> --screenshot <screenshot-or-recording>
-pnpm --filter @readany/cli acceptance:packaged -- --workspace ${paths.workspacePath} --package-source <artifact> --platform macOS
-pnpm --filter @readany/cli acceptance:status -- --workspace ${paths.workspacePath}
+pnpm --filter @readai/cli acceptance:real -- --workspace ${paths.workspacePath} --book <book-id> --rag-query <query>
+pnpm --filter @readai/cli acceptance:agent -- --workspace ${paths.workspacePath} --client Codex --client-version <version> --profile readonly/editor/publisher
+pnpm --filter @readai/cli acceptance:desktop -- --workspace ${paths.workspacePath} --snapshot <snapshot.json> --screenshot <screenshot-or-recording>
+pnpm --filter @readai/cli acceptance:packaged -- --workspace ${paths.workspacePath} --package-source <artifact> --platform macOS
+pnpm --filter @readai/cli acceptance:status -- --workspace ${paths.workspacePath}
 \`\`\`
 `;
 }

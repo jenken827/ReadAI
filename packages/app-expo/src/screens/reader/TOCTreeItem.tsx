@@ -6,8 +6,8 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { ChevronDownIcon, ChevronRightIcon } from "@/components/ui/Icon";
 import { type ThemeColors, fontSize, fontWeight, radius, useColors } from "@/styles/theme";
-import { getFirstTocHref } from "@readany/core/reader";
-import type { TOCItem } from "@readany/core/types";
+import { getFirstTocHref } from "@readai/core/reader";
+import type { TOCItem } from "@readai/core/types";
 
 export function TOCTreeItem({
   item,

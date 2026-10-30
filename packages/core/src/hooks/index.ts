@@ -1,5 +1,5 @@
 /**
- * @readany/core hooks — barrel export
+ * @readai/core hooks — barrel export
  */
 export { useDebounce } from "./use-debounce";
 export { useDrag } from "./use-drag";

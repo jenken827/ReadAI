@@ -1,12 +1,12 @@
-import { getAIEndpointRequestPreview, testAIEndpoint } from "@readany/core/ai";
-import { getPlatformService } from "@readany/core/services";
-import type { AIEndpoint, AIProviderType } from "@readany/core/types";
+import { getAIEndpointRequestPreview, testAIEndpoint } from "@readai/core/ai";
+import { getPlatformService } from "@readai/core/services";
+import type { AIEndpoint, AIProviderType } from "@readai/core/types";
 import {
   getDefaultBaseUrl,
   PROVIDER_CONFIGS,
   providerRequiresApiKey,
   providerSupportsExactRequestUrl,
-} from "@readany/core/utils";
+} from "@readai/core/utils";
 import type { TFunction } from "i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {

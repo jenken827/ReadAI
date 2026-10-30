@@ -159,7 +159,7 @@ class SystemTtsSynthesisModule : Module() {
     try {
       applyOptions(engine, request.options)
       val cacheDir = requireNotNull(appContext.reactContext?.cacheDir)
-      val file = File(cacheDir, "readany-system-tts-${UUID.randomUUID()}.wav")
+      val file = File(cacheDir, "readai-system-tts-${UUID.randomUUID()}.wav")
       val fileUri = file.toURI().toString()
       pendingPromises[fileUri] = request.promise
 

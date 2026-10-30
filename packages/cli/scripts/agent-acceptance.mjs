@@ -88,7 +88,7 @@ function usage() {
   return `ReadAny external agent acceptance helper
 
 Usage:
-  pnpm --filter @readany/cli acceptance:agent -- --client <name> --client-version <version> --profile <profile> [options]
+  pnpm --filter @readai/cli acceptance:agent -- --client <name> --client-version <version> --profile <profile> [options]
 
 Required flow evidence:
   --read-flow <summary>          Real client read/search/RAG flow summary.
@@ -179,8 +179,8 @@ async function main() {
   const secretText = [mcpConfigRaw, toolsListSummary].filter(Boolean).join("\n");
   assertOption(!hasObviousSecret(secretText), "Evidence appears to contain an unredacted secret; redact it before recording.");
   if (options.usesMcp) {
-    assertOption(/readany/i.test(mcpConfigRaw ?? ""), "MCP config evidence must include the readany server entry.");
-    assertOption(/readany|tools/i.test(toolsListSummary ?? ""), "MCP tools/list evidence must mention readany or tools.");
+    assertOption(/readai/i.test(mcpConfigRaw ?? ""), "MCP config evidence must include the readai server entry.");
+    assertOption(/readai|tools/i.test(toolsListSummary ?? ""), "MCP tools/list evidence must mention readai or tools.");
   }
 
   const evidence = {

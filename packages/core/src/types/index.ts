@@ -1,5 +1,5 @@
 /**
- * @readany/core types — re-export everything from all type modules
+ * @readai/core types — re-export everything from all type modules
  */
 export * from "./annotation";
 export * from "./book";

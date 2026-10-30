@@ -1,7 +1,7 @@
 import { CheckIcon, ChevronDownIcon, CopyIcon } from "@/components/ui/Icon";
 import { fontSize as fs, radius, useColors, withOpacity } from "@/styles/theme";
 import type { ThemeColors } from "@/styles/theme";
-import type { CitationPart, MessageV2, QuotePart, TextPart } from "@readany/core/types/message";
+import type { CitationPart, MessageV2, QuotePart, TextPart } from "@readai/core/types/message";
 import * as Clipboard from "expo-clipboard";
 /**
  * MessageList — FlatList message renderer matching app-mobile MessageList.

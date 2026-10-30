@@ -1,4 +1,4 @@
 /**
  * useKeyboard — thin re-export from core
  */
-export { useKeyboard } from "@readany/core/hooks/use-keyboard";
+export { useKeyboard } from "@readai/core/hooks/use-keyboard";

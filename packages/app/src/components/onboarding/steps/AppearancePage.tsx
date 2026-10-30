@@ -25,21 +25,21 @@ export function AppearancePage({ onNext, onPrev, step, totalSteps }: any) {
   const [theme, setThemeState] = useState<ThemeMode>("dark");
 
   useEffect(() => {
-    const saved = localStorage.getItem("readany-theme") as ThemeMode | null;
+    const saved = localStorage.getItem("readai-theme") as ThemeMode | null;
     if (saved && THEME_CONFIG[saved]) {
       setThemeState(saved);
     }
   }, []);
 
   const handleLanguageChange = async (lang: string) => {
-    const { changeAndPersistLanguage } = await import("@readany/core/i18n");
+    const { changeAndPersistLanguage } = await import("@readai/core/i18n");
     await changeAndPersistLanguage(lang);
   };
 
   const handleThemeChange = (newTheme: ThemeMode) => {
     setThemeState(newTheme);
     document.documentElement.setAttribute("data-theme", newTheme);
-    localStorage.setItem("readany-theme", newTheme);
+    localStorage.setItem("readai-theme", newTheme);
   };
 
   return (

@@ -55,7 +55,7 @@ ReadAI 使用独立的包名（`com.shifangyuan.readai`）和签名密钥，因�
 
 ```bash
 pnpm install
-pnpm --filter @readany/app-expo run build:reader   # 安卓阅读器资源
+pnpm --filter @readai/app-expo run build:reader   # 安卓阅读器资源
 pnpm tauri build                                   # 桌面端
 ```
 

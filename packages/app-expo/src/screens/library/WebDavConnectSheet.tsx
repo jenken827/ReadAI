@@ -5,7 +5,7 @@ import {
   WEBDAV_IMPORT_TEMPORARY_CONFIG_KEY,
   WEBDAV_IMPORT_TEMPORARY_SECRET_KEY,
   type WebDavImportSource,
-} from "@readany/core";
+} from "@readai/core";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { fontSize, fontWeight, radius, useColors, withOpacity } from "@/styles/theme";
 import { useEffect, useMemo, useState } from "react";

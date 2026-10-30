@@ -19,8 +19,8 @@ import {
 import type { TTSEngine } from "@/lib/tts/tts-service";
 import { useTTSStore } from "@/stores/tts-store";
 import { TTSSleepTimerPanel } from "@/components/tts/TTSSleepTimerPanel";
-import { getLocaleDisplayLabel } from "@readany/core/tts";
-import { cn } from "@readany/core/utils";
+import { getLocaleDisplayLabel } from "@readai/core/tts";
+import { cn } from "@readai/core/utils";
 import { ChevronDown, ChevronUp, Headphones, Minus, Pause, Play, Plus, Square } from "lucide-react";
 /**
  * TTSControls — Floating TTS playback control bar.

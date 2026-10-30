@@ -1,6 +1,6 @@
-import { getPlatformService } from "@readany/core/services";
-import type { ITTSPlayer, TTSConfig } from "@readany/core/tts";
-import { splitIntoChunks } from "@readany/core/tts";
+import { getPlatformService } from "@readai/core/services";
+import type { ITTSPlayer, TTSConfig } from "@readai/core/tts";
+import { splitIntoChunks } from "@readai/core/tts";
 import { File, Paths } from "expo-file-system";
 import { AppState, type AppStateStatus, Image, Platform } from "react-native";
 import TrackPlayer, { Event, State } from "react-native-track-player";

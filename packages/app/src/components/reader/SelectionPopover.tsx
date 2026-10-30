@@ -1,6 +1,6 @@
-import type { HighlightColor } from "@readany/core/types";
-import { HIGHLIGHT_COLORS, HIGHLIGHT_COLOR_HEX } from "@readany/core/types";
-import { cn } from "@readany/core/utils";
+import type { HighlightColor } from "@readai/core/types";
+import { HIGHLIGHT_COLORS, HIGHLIGHT_COLOR_HEX } from "@readai/core/types";
+import { cn } from "@readai/core/utils";
 import {
   Check,
   Copy,

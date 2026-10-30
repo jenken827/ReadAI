@@ -1,6 +1,6 @@
 import { BookOpenIcon, HighlighterIcon, NotebookPenIcon } from "@/components/ui/Icon";
 import { useColors } from "@/styles/theme";
-import type { HighlightWithBook } from "@readany/core/db/database";
+import type { HighlightWithBook } from "@readai/core/db/database";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { makeStyles } from "./notes-styles";
 

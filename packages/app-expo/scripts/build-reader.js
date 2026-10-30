@@ -92,7 +92,7 @@ async function buildReader() {
 
     // Replace the placeholder with the bundled code
     // Use split/join instead of replace to avoid $ replacement patterns in JS bundle
-    const MARKER = "<!-- __READANY_FOLIATE_BUNDLE_INSERT_POINT_7f3a9b2e__ -->";
+    const MARKER = "<!-- __READAI_FOLIATE_BUNDLE_INSERT_POINT_7f3a9b2e__ -->";
     const parts = template.split(MARKER);
     const html = `${parts[0]}<script>\n${bundledJS}\n</script>${parts.slice(1).join(MARKER)}`;
 

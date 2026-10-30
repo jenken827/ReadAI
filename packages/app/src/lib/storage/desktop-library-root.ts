@@ -1,9 +1,9 @@
-import { closeDB, getBooks, getDatabaseFilePath, initDatabase } from "@readany/core/db";
+import { closeDB, getBooks, getDatabaseFilePath, initDatabase } from "@readai/core/db";
 import { invoke } from "@tauri-apps/api/core";
 
-const STORAGE_KEY = "readany-desktop-library-root";
+const STORAGE_KEY = "readai-desktop-library-root";
 const CONFIG_FILE = "desktop-data-root.json";
-const DATA_DB_FILES = ["readany.db", "readany_local.db", "vectors.db"];
+const DATA_DB_FILES = ["readai.db", "readai_local.db", "vectors.db"];
 const SQLITE_SIDECAR_SUFFIXES = ["", "-wal", "-shm", "-journal"];
 
 function normalizeDir(path: string): string {
@@ -96,7 +96,7 @@ async function persistDesktopLibraryRootConfig(path: string | null): Promise<voi
   await writeTextFile(configPath, JSON.stringify({ dataRoot: normalized }, null, 2));
 }
 
-const FONTS_DIR = "readany-fonts";
+const FONTS_DIR = "readai-fonts";
 
 async function collectManagedRelativePaths(): Promise<string[]> {
   await initDatabase();
@@ -255,10 +255,10 @@ export async function migrateDesktopLibraryRoot(nextRoot: string): Promise<Migra
   await setDesktopLibraryRoot(targetRoot);
 
   // Update font store: rewrite filePath entries to point to new location
-  // custom-fonts.json lives inside readany-fonts/ so it was already migrated above;
+  // custom-fonts.json lives inside readai-fonts/ so it was already migrated above;
   // we just need to update in-memory state and write the updated index to the new path.
   try {
-    const { useFontStore } = await import("@readany/core/stores");
+    const { useFontStore } = await import("@readai/core/stores");
     const { join } = await import("@tauri-apps/api/path");
     const { fonts, selectedFontId } = useFontStore.getState();
     const updatedFonts = await Promise.all(

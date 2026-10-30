@@ -192,7 +192,7 @@ const THEME_MAP: Record<ThemeMode, ThemeColors> = {
   ink: inkColors,
 };
 
-const STORAGE_KEY = "readany-theme";
+const STORAGE_KEY = "readai-theme";
 
 interface ThemeContextValue {
   mode: ThemeMode;

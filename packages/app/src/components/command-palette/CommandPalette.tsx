@@ -1,5 +1,5 @@
 import { type SettingsTab, useAppStore } from "@/stores/app-store";
-import { cn } from "@readany/core/utils";
+import { cn } from "@readai/core/utils";
 import {
   BookOpen,
   Brain,
@@ -102,7 +102,7 @@ function searchCommands(query: string, items: CommandItem[]): SearchResult[] {
 
 // ── Recent commands ──
 
-const RECENT_KEY = "readany-recent-commands";
+const RECENT_KEY = "readai-recent-commands";
 const MAX_RECENT = 5;
 
 function trackRecent(commandId: string) {
@@ -246,7 +246,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         icon: Sun,
         action: () => {
           document.documentElement.setAttribute("data-theme", "light");
-          localStorage.setItem("readany-theme", "light");
+          localStorage.setItem("readai-theme", "light");
           onClose();
         },
       },
@@ -258,7 +258,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         icon: Moon,
         action: () => {
           document.documentElement.setAttribute("data-theme", "dark");
-          localStorage.setItem("readany-theme", "dark");
+          localStorage.setItem("readai-theme", "dark");
           onClose();
         },
       },
@@ -270,7 +270,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         icon: Sun,
         action: () => {
           document.documentElement.setAttribute("data-theme", "sepia");
-          localStorage.setItem("readany-theme", "sepia");
+          localStorage.setItem("readai-theme", "sepia");
           onClose();
         },
       },

@@ -1,7 +1,7 @@
 /**
  * Reader store — per-tab reading state, progress, CFI
  */
-import type { TOCItem } from "@readany/core/types";
+import type { TOCItem } from "@readai/core/types";
 import { create } from "zustand";
 
 export interface NavigationHistoryItem {

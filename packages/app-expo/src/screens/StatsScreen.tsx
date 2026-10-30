@@ -36,9 +36,9 @@ import {
   getAllGoalProgress,
   isStatsRelevantBookUpdate,
   readingReportsService,
-} from "@readany/core/stats";
-import { useGoalsStore } from "@readany/core/stores";
-import { eventBus } from "@readany/core/utils/event-bus";
+} from "@readai/core/stats";
+import { useGoalsStore } from "@readai/core/stores";
+import { eventBus } from "@readai/core/utils/event-bus";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "react-native";
@@ -302,7 +302,7 @@ export default function StatsScreen() {
   );
 
   /* ── Badges ── */
-  const [allFacts, setAllFacts] = useState<import("@readany/core/stats").DailyReadingFact[]>([]);
+  const [allFacts, setAllFacts] = useState<import("@readai/core/stats").DailyReadingFact[]>([]);
 
   useEffect(() => {
     if (report) {

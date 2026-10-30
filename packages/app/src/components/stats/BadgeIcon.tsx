@@ -5,8 +5,8 @@
  * Tier determines: color palette, glow intensity, ring style.
  * Inspired by WeChat Read medal system — each badge feels like a collectible coin.
  */
-import type { BadgeDefinition } from "@readany/core/stats";
-import { BADGE_NUMBERS } from "@readany/core/stats";
+import type { BadgeDefinition } from "@readai/core/stats";
+import { BADGE_NUMBERS } from "@readai/core/stats";
 import {
   BookOpenText, Brain, CalendarDays, Clock3, Flame, LibraryBig,
   Moon, Pencil, Sunrise, Swords, Trophy,

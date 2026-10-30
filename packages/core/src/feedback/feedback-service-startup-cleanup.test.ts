@@ -17,13 +17,13 @@ import type { IPlatformService } from "../services/platform";
 import { setPlatformService } from "../services/platform";
 import { cleanOldLogs } from "./feedback-service";
 
-const LOG_DIR = "/tmp/readany-feedback-startup-test/logs";
+const LOG_DIR = "/tmp/readai-feedback-startup-test/logs";
 
 /** Only the members the cleanup path touches. */
 function createPlatform() {
   const files = new Set<string>();
   const platform = {
-    getAppDataDir: async () => "/tmp/readany-feedback-startup-test",
+    getAppDataDir: async () => "/tmp/readai-feedback-startup-test",
     joinPath: async (...parts: string[]) => parts.join("/").replace(/\/+/g, "/"),
     mkdir: async () => {},
     exists: async (path: string) => files.has(path),

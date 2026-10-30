@@ -12,15 +12,15 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { ConfigTransfer } from "./ConfigTransfer";
 import { useSettingsStore } from "@/stores/settings-store";
-import { getAIEndpointRequestPreview, testAIEndpoint } from "@readany/core/ai";
-import { getPlatformService } from "@readany/core/services";
-import type { AIEndpoint, AIProviderType } from "@readany/core/types";
+import { getAIEndpointRequestPreview, testAIEndpoint } from "@readai/core/ai";
+import { getPlatformService } from "@readai/core/services";
+import type { AIEndpoint, AIProviderType } from "@readai/core/types";
 import {
   getDefaultBaseUrl,
   PROVIDER_CONFIGS,
   providerSupportsExactRequestUrl,
   providerRequiresApiKey,
-} from "@readany/core/utils";
+} from "@readai/core/utils";
 import { AlertCircle, CheckCircle2, Copy, Loader2, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

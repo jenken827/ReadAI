@@ -1,7 +1,7 @@
 import { MermaidView } from "@/components/common/MermaidView";
 import { fontSize as fs, radius, useColors } from "@/styles/theme";
 import type { ThemeColors } from "@/styles/theme";
-import type { CitationPart } from "@readany/core/types/message";
+import type { CitationPart } from "@readai/core/types/message";
 import * as Clipboard from "expo-clipboard";
 import { Fragment, type ReactNode, useMemo } from "react";
 import { useTranslation } from "react-i18next";

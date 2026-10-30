@@ -32,7 +32,7 @@ const path = require("node:path");
  * hand-written value for those is respected.
  */
 
-const MANAGED_TAG = "readany-gradle-memory";
+const MANAGED_TAG = "readai-gradle-memory";
 
 /** Idle daemon is reclaimed after this timeout in ms (mirrors ~/.gradle/gradle.properties). */
 const DAEMON_IDLE_TIMEOUT_MS = "180000";
@@ -40,8 +40,8 @@ const DAEMON_IDLE_TIMEOUT_MS = "180000";
 /**
  * gradle.properties is parsed as a Java .properties file, where `#` only starts
  * a comment on a line of its own — an inline `value # tag` corrupts the *value*
- * (observed on Gradle 8.14: `org.gradle.workers.max=4 # readany-gradle-memory`
- * → "Value '4 # readany-gradle-memory' given for org.gradle.workers.max Gradle
+ * (observed on Gradle 8.14: `org.gradle.workers.max=4 # readai-gradle-memory`
+ * → "Value '4 # readai-gradle-memory' given for org.gradle.workers.max Gradle
  * property is invalid", which aborts the build before a single task runs).
  * The tag therefore lives on the line *above* the property it marks.
  */

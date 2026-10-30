@@ -1,4 +1,4 @@
-const PREFIX = "readany:";
+const PREFIX = "readai:";
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 /** Encode bytes to base64 */

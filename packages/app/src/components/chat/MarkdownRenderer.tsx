@@ -1,6 +1,6 @@
-import { getPlatformService } from "@readany/core/services";
-import { cn } from "@readany/core/utils";
-import type { CitationPart } from "@readany/core/types/message";
+import { getPlatformService } from "@readai/core/services";
+import { cn } from "@readai/core/utils";
+import type { CitationPart } from "@readai/core/types/message";
 /**
  * MarkdownRenderer — renders AI markdown responses with:
  * - GitHub Flavored Markdown (tables, strikethrough, task lists, autolinks)

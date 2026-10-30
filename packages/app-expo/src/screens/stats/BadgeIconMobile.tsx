@@ -17,8 +17,8 @@ import {
   TrendingUpIcon,
   TrophyIcon,
 } from "@/components/ui/Icon";
-import type { BadgeDefinition } from "@readany/core/stats";
-import { BADGE_NUMBERS } from "@readany/core/stats";
+import type { BadgeDefinition } from "@readai/core/stats";
+import { BADGE_NUMBERS } from "@readai/core/stats";
 import { Text, View } from "react-native";
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
 

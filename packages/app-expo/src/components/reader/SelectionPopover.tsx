@@ -13,9 +13,9 @@ import { useEinkModalAnimation } from "@/hooks/use-eink";
 import type { SelectionEvent } from "@/hooks/use-reader-bridge";
 import { radius, spacing, useColors, withOpacity } from "@/styles/theme";
 import type { ThemeColors } from "@/styles/theme";
-import { pageNoteLabel } from "@readany/core/reader";
-import { HIGHLIGHT_COLORS, HIGHLIGHT_COLOR_HEX } from "@readany/core/types";
-import type { HighlightColor } from "@readany/core/types";
+import { pageNoteLabel } from "@readai/core/reader";
+import { HIGHLIGHT_COLORS, HIGHLIGHT_COLOR_HEX } from "@readai/core/types";
+import type { HighlightColor } from "@readai/core/types";
 import * as Clipboard from "expo-clipboard";
 /**
  * SelectionPopover — floating action bar shown when text is selected in the reader.

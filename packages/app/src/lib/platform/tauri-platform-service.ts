@@ -16,7 +16,7 @@ import type {
   IWebSocket,
   UpdateInfo,
   WebSocketOptions,
-} from "@readany/core/services";
+} from "@readai/core/services";
 
 const TAURI_LAN_RUNTIME_ERROR =
   "Tauri desktop runtime is required to use the LAN sender. Open the desktop app instead of the browser dev server.";
@@ -338,11 +338,11 @@ export class TauriPlatformService implements IPlatformService {
 
   /**
    * Commit hash baked into the bundle by vite at build time (see
-   * `__READANY_COMMIT__` in vite.config.ts) — the label therefore matches the
+   * `__READAI_COMMIT__` in vite.config.ts) — the label therefore matches the
    * installer filename the build produced (`ReadAny_1.4.1+<hash>_x64-setup.exe`).
    */
   async getBuildInfo(): Promise<BuildInfo> {
-    return { version: await this.getAppVersion(), commit: __READANY_COMMIT__ };
+    return { version: await this.getAppVersion(), commit: __READAI_COMMIT__ };
   }
 
   // ---- Update ----

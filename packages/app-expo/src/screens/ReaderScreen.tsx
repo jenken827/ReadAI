@@ -37,16 +37,16 @@ import { useTheme } from "@/styles/ThemeContext";
 import { useColors, withOpacity } from "@/styles/theme";
 import { useIsFocused } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { readingContextService } from "@readany/core/ai/reading-context-service";
-import { runWithDbRetry } from "@readany/core/db/write-retry";
-import { useChapterTranslation } from "@readany/core/hooks";
-import { useReadingSession } from "@readany/core/hooks/use-reading-session";
-import { createSelectionNoteMutation } from "@readany/core/reader";
-import { getPlatformService } from "@readany/core/services";
-import { getCSSFontFace, useFontStore } from "@readany/core/stores";
-import type { HighlightColor, ReadSettings, TOCItem } from "@readany/core/types";
-import { eventBus } from "@readany/core/utils/event-bus";
-import { throttle } from "@readany/core/utils/throttle";
+import { readingContextService } from "@readai/core/ai/reading-context-service";
+import { runWithDbRetry } from "@readai/core/db/write-retry";
+import { useChapterTranslation } from "@readai/core/hooks";
+import { useReadingSession } from "@readai/core/hooks/use-reading-session";
+import { createSelectionNoteMutation } from "@readai/core/reader";
+import { getPlatformService } from "@readai/core/services";
+import { getCSSFontFace, useFontStore } from "@readai/core/stores";
+import type { HighlightColor, ReadSettings, TOCItem } from "@readai/core/types";
+import { eventBus } from "@readai/core/utils/event-bus";
+import { throttle } from "@readai/core/utils/throttle";
 import { Asset } from "expo-asset";
 import * as DocumentPicker from "expo-document-picker";
 /**
@@ -146,7 +146,7 @@ const NOTE_TOOLTIP_SIDE_PADDING = 12;
 const NOTE_TOOLTIP_ABOVE_OFFSET = 2;
 const NOTE_TOOLTIP_BELOW_OFFSET = 8;
 const NOTE_TOOLTIP_TOP_THRESHOLD = 180;
-import { useRubyStore } from "@readany/core/stores/ruby-store";
+import { useRubyStore } from "@readai/core/stores/ruby-store";
 import { ReaderSettingsPanel } from "./reader/ReaderSettingsPanel";
 import { ReaderTOCPanel } from "./reader/ReaderTOCPanel";
 import {
@@ -163,7 +163,7 @@ import { useReaderTTS } from "./reader/useReaderTTS";
 import { useVolumeButtonPaging } from "./reader/useVolumeButtonPaging";
 
 const READER_HTML_ASSET = Asset.fromModule(require("../../assets/reader/reader.html"));
-const LOCAL_FONT_SERVER_DIR = "readany-fonts";
+const LOCAL_FONT_SERVER_DIR = "readai-fonts";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Reader">;
 type TTSSegment = VisibleTTSSegment;
@@ -171,7 +171,7 @@ type TTSSegment = VisibleTTSSegment;
 // ──────────────────────────── helpers ────────────────────────────
 
 function buildCustomFontFaceCSS(
-  fonts: import("@readany/core/types/font").CustomFont[],
+  fonts: import("@readai/core/types/font").CustomFont[],
   selectedFontId: string | null,
   localServerUrl?: string | null,
 ): string {
@@ -481,7 +481,7 @@ export function ReaderScreen({ route, navigation }: Props) {
               }
             }
             if (!doc) return;
-            var els = doc.querySelectorAll('.readany-translation');
+            var els = doc.querySelectorAll('.readai-translation');
             for (var i = 0; i < els.length; i++) {
               els[i].setAttribute('data-hidden', '${translationHidden}');
               els[i].setAttribute('data-solo', '${solo}');
@@ -1127,7 +1127,7 @@ export function ReaderScreen({ route, navigation }: Props) {
         fileServerRef.current = null;
       }
       if (lastCfiRef.current) {
-        const db = require("@readany/core/db/database");
+        const db = require("@readai/core/db/database");
         runWithDbRetry(
           () =>
             db.updateBook(bookId, {
@@ -1137,7 +1137,7 @@ export function ReaderScreen({ route, navigation }: Props) {
           { attempts: 10, initialDelayMs: 150 },
         ).catch((err: Error) => console.error("Failed to save progress on unmount:", err));
       }
-      const { useSyncStore } = require("@readany/core/stores/sync-store");
+      const { useSyncStore } = require("@readai/core/stores/sync-store");
       useSyncStore.getState().syncNow?.();
     };
   }, [bookId]);

@@ -82,8 +82,8 @@ function usage() {
   return `ReadAny acceptance validator
 
 Usage:
-  pnpm --filter @readany/cli acceptance:validate -- --record <acceptance.md> [options]
-  pnpm --filter @readany/cli acceptance:validate -- --evidence <evidence.json> [options]
+  pnpm --filter @readai/cli acceptance:validate -- --record <acceptance.md> [options]
+  pnpm --filter @readai/cli acceptance:validate -- --evidence <evidence.json> [options]
 
 Options:
   --record <path>      Validate an acceptance Markdown record.
@@ -381,7 +381,7 @@ function validatePackagedEvidence(evidence) {
   assertCondition(typeof evidence?.environment?.cliPath === "string", errors, "Packaged cliPath is required.");
   validateDoctorEvidence(evidence, errors);
   validateSummaryCounts(evidence, errors, warnings);
-  assertCondition(evidence?.mcp?.serverName === "readany", errors, "Packaged MCP initialize serverName is required.");
+  assertCondition(evidence?.mcp?.serverName === "readai", errors, "Packaged MCP initialize serverName is required.");
   assertCondition(typeof evidence?.mcp?.toolCount === "number" && evidence.mcp.toolCount > 0, errors, "Packaged MCP toolCount is required.");
   assertCondition(evidence?.mcp?.hasSafetyMetadata === true, errors, "Packaged MCP tools/list safety metadata is required.");
   assertCondition(
@@ -451,7 +451,7 @@ function validateRealSampleEvidence(evidence) {
 
   assertCondition(evidence?.ok === true, errors, "Evidence ok must be true.");
   assertCondition(typeof evidence?.generatedAt === "string", errors, "Evidence generatedAt is required.");
-  assertCondition(typeof evidence?.readanyHome === "string", errors, "Evidence readanyHome is required.");
+  assertCondition(typeof evidence?.readaiHome === "string", errors, "Evidence readaiHome is required.");
   assertCondition(Array.isArray(evidence?.checks), errors, "Evidence checks must be an array.");
   assertCondition(Array.isArray(evidence?.commands), errors, "Evidence commands must be an array.");
   assertCondition(Array.isArray(evidence?.sampleFiles), errors, "Evidence sampleFiles must be an array.");

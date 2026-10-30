@@ -72,7 +72,7 @@ describe("mobile reader e-ink presentation", () => {
     expect(table).toContain("sepia:");
     expect(table).not.toMatch(/\bink:/);
     expect(template).toMatch(
-      /if \(!filter\) \{\s*\n\s*doc\.documentElement\.style\.setProperty\('--readany-pdf-filter', 'none'\);/,
+      /if \(!filter\) \{\s*\n\s*doc\.documentElement\.style\.setProperty\('--readai-pdf-filter', 'none'\);/,
     );
   });
 

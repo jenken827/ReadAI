@@ -40,11 +40,11 @@ import {
 } from "@/styles/theme";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { ISSUES_URL } from "@readany/core/app-identity";
-import { refreshAndCountUnreadFeedback } from "@readany/core/feedback";
-import { readingStatsService } from "@readany/core/stats";
-import type { DailyStats, OverallStats } from "@readany/core/stats";
-import { eventBus } from "@readany/core/utils/event-bus";
+import { ISSUES_URL } from "@readai/core/app-identity";
+import { refreshAndCountUnreadFeedback } from "@readai/core/feedback";
+import { readingStatsService } from "@readai/core/stats";
+import type { DailyStats, OverallStats } from "@readai/core/stats";
+import { eventBus } from "@readai/core/utils/event-bus";
 import Constants from "expo-constants";
 /**
  * ProfileScreen — matching Tauri mobile ProfilePage exactly.

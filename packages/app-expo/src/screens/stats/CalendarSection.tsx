@@ -3,7 +3,7 @@
  * Extracted from StatsSections.tsx.
  */
 import { useColors, withOpacity } from "@/styles/theme";
-import type { MonthReport, StatsCalendarCell } from "@readany/core/stats";
+import type { MonthReport, StatsCalendarCell } from "@readai/core/stats";
 import { useMemo, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { makeStyles } from "./stats-styles";

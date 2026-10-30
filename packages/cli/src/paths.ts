@@ -10,7 +10,7 @@ export type CliPaths = {
   agentHome: string;
   skillDir: string;
   skillFile: string;
-  readanyHome: string;
+  readaiHome: string;
   auditLogDir: string;
 };
 
@@ -19,7 +19,7 @@ type ExecutableResolutionRuntime = {
   moduleUrl?: string;
 };
 
-const CLI_ENTRY_NAMES = new Set(["readany", "readany.js", "readany.cmd", "readany.ts"]);
+const CLI_ENTRY_NAMES = new Set(["readai", "readai.js", "readai.cmd", "readai.ts"]);
 
 function normalizePath(path: string): string {
   return path.split(/[\\/]+/).join(sep);
@@ -38,21 +38,21 @@ function looksLikeCliEntrypoint(path: string): boolean {
   const name = basename(normalized);
   return (
     CLI_ENTRY_NAMES.has(name) ||
-    normalized.endsWith(`${sep}dist${sep}bin${sep}readany.js`) ||
-    normalized.endsWith(`${sep}src${sep}bin${sep}readany.ts`)
+    normalized.endsWith(`${sep}dist${sep}bin${sep}readai.js`) ||
+    normalized.endsWith(`${sep}src${sep}bin${sep}readai.ts`)
   );
 }
 
 function deriveEntrypointFromModule(modulePath: string): string {
   const normalized = normalizePath(modulePath);
   if (normalized.includes(`${sep}dist${sep}chunks${sep}`)) {
-    return resolve(dirname(modulePath), "..", "bin", "readany.js");
+    return resolve(dirname(modulePath), "..", "bin", "readai.js");
   }
-  if (normalized.endsWith(`${sep}dist${sep}bin${sep}readany.js`)) {
+  if (normalized.endsWith(`${sep}dist${sep}bin${sep}readai.js`)) {
     return modulePath;
   }
   if (normalized.endsWith(`${sep}src${sep}paths.ts`)) {
-    return resolve(dirname(modulePath), "bin", "readany.ts");
+    return resolve(dirname(modulePath), "bin", "readai.ts");
   }
   return modulePath;
 }
@@ -87,7 +87,7 @@ export function getAgentHome(env: NodeJS.ProcessEnv = process.env): string {
 }
 
 export function getReadAnyHome(env: NodeJS.ProcessEnv = process.env): string {
-  if (env.READANY_HOME) return resolve(env.READANY_HOME);
+  if (env.READAI_HOME) return resolve(env.READAI_HOME);
 
   if (platform() === "win32") {
     return join(env.APPDATA ?? join(homedir(), "AppData", "Roaming"), "com.shifangyuan.readai");
@@ -103,8 +103,8 @@ export function getReadAnyHome(env: NodeJS.ProcessEnv = process.env): string {
 export function getCliPaths(env: NodeJS.ProcessEnv = process.env): CliPaths {
   const packageRoot = resolvePackageRoot(env);
   const agentHome = getAgentHome(env);
-  const readanyHome = getReadAnyHome(env);
-  const skillDir = join(agentHome, "skills", "readany");
+  const readaiHome = getReadAnyHome(env);
+  const skillDir = join(agentHome, "skills", "readai");
   const binPath = resolveExecutablePath(env);
 
   return {
@@ -113,7 +113,7 @@ export function getCliPaths(env: NodeJS.ProcessEnv = process.env): CliPaths {
     agentHome,
     skillDir,
     skillFile: join(skillDir, "SKILL.md"),
-    readanyHome,
-    auditLogDir: join(readanyHome, "logs", "cli"),
+    readaiHome,
+    auditLogDir: join(readaiHome, "logs", "cli"),
   };
 }

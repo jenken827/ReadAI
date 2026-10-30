@@ -7,7 +7,7 @@
  * APK contains the `extra` object), so `Constants.expoConfig` is populated in
  * release builds and the hash travels with the binary.
  */
-import { formatVersionLabel } from "@readany/core/services";
+import { formatVersionLabel } from "@readai/core/services";
 import Constants from "expo-constants";
 
 /** Short commit hash of the running build ("dev" when the bundle carries none). */

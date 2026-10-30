@@ -22,10 +22,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { ChapterTranslationState } from "@readany/core/hooks";
+import type { ChapterTranslationState } from "@readai/core/hooks";
 import { useSettingsStore } from "@/stores/settings-store";
-import type { TranslationTargetLang } from "@readany/core/types/translation";
-import { TRANSLATOR_LANGS } from "@readany/core/types/translation";
+import type { TranslationTargetLang } from "@readai/core/types/translation";
+import { TRANSLATOR_LANGS } from "@readai/core/types/translation";
 import { Check, Eye, EyeOff, Languages, Loader2, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -9,12 +9,12 @@ import { openDesktopBook } from "@/lib/library/open-book";
 import { useAnnotationStore } from "@/stores/annotation-store";
 import { useAppStore } from "@/stores/app-store";
 import { useLibraryStore } from "@/stores/library-store";
-import { type ExportFormat, annotationExporter } from "@readany/core/export";
-import { isPageLevelNote, sortAnnotationsByPosition } from "@readany/core/reader";
-import type { Highlight, Note } from "@readany/core/types";
-import { HIGHLIGHT_COLOR_HEX } from "@readany/core/types";
-import { cn } from "@readany/core/utils";
-import { eventBus } from "@readany/core/utils/event-bus";
+import { type ExportFormat, annotationExporter } from "@readai/core/export";
+import { isPageLevelNote, sortAnnotationsByPosition } from "@readai/core/reader";
+import type { Highlight, Note } from "@readai/core/types";
+import { HIGHLIGHT_COLOR_HEX } from "@readai/core/types";
+import { cn } from "@readai/core/utils";
+import { eventBus } from "@readai/core/utils/event-bus";
 import {
   BookOpen,
   Check,

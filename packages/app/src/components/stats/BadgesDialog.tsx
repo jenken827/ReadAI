@@ -9,9 +9,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import type { BadgeDefinition, EarnedBadge } from "@readany/core/stats";
-import { BADGE_CATEGORIES, groupBadgesByCategory } from "@readany/core/stats";
-import { cn } from "@readany/core/utils";
+import type { BadgeDefinition, EarnedBadge } from "@readai/core/stats";
+import { BADGE_CATEGORIES, groupBadgesByCategory } from "@readai/core/stats";
+import { cn } from "@readai/core/utils";
 import { Trophy } from "lucide-react";
 import { useState } from "react";
 import { BadgeBackIcon, BadgeIcon } from "./BadgeIcon";

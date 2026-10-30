@@ -4,7 +4,7 @@
  * Short commit hash of the build, injected by vite (`define` in vite.config.ts)
  * and surfaced through `platform.getBuildInfo()`.
  */
-declare const __READANY_COMMIT__: string;
+declare const __READAI_COMMIT__: string;
 
 declare interface PromiseConstructor {
   withResolvers<T>(): {

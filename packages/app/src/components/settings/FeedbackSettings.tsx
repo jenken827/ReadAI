@@ -4,7 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { ISSUES_URL } from "@readany/core/app-identity";
+import { ISSUES_URL } from "@readai/core/app-identity";
 import {
   collectDeviceInfo,
   collectLogs,
@@ -14,14 +14,14 @@ import {
   markFeedbackReplySeen,
   refreshFeedbackStatus,
   submitFeedback,
-} from "@readany/core/feedback";
+} from "@readai/core/feedback";
 import type {
   DeviceInfo,
   FeedbackDetail,
   FeedbackRecord,
   FeedbackType,
-} from "@readany/core/feedback";
-import { cn } from "@readany/core/utils";
+} from "@readai/core/feedback";
+import { cn } from "@readai/core/utils";
 import {
   AlertCircle,
   ArrowLeft,
@@ -38,7 +38,7 @@ import type { LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
-import { formatVersionLabel, getPlatformService } from "@readany/core/services";
+import { formatVersionLabel, getPlatformService } from "@readai/core/services";
 
 const FEEDBACK_TYPES: {
   key: FeedbackType;

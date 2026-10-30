@@ -414,7 +414,7 @@ pub fn vector_rebuild(app: AppHandle) -> Result<usize, String> {
 
     if let Some(db) = db_guard.as_ref() {
         let app_dir = storage::resolve_data_root(&app)?;
-        let main_db_path = app_dir.join("readany.db");
+        let main_db_path = app_dir.join("readai.db");
         db.rebuild_from_main_db(&main_db_path).map_err(|e| e.to_string())
     } else {
         Err("Vector database not initialized".to_string())

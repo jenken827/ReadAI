@@ -1,4 +1,4 @@
-import { cn } from "@readany/core/utils";
+import { cn } from "@readai/core/utils";
 /**
  * StreamingIndicator — shows current AI processing status
  * Displays thinking/tool-calling/responding state with animation

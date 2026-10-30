@@ -20,7 +20,7 @@ import type {
   StatsChartBlock,
   StatsInsight,
   TopBookEntry,
-} from "@readany/core/stats";
+} from "@readai/core/stats";
 import { ClockIcon } from "@/components/ui/Icon";
 import { useState } from "react";
 import { Text, TouchableOpacity, type ViewStyle, View } from "react-native";

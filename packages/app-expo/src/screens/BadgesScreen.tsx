@@ -14,7 +14,7 @@ import {
   readingReportsService,
   type BadgeTier,
   type BadgeDefinition,
-} from "@readany/core/stats";
+} from "@readai/core/stats";
 import { useNavigation } from "@react-navigation/native";
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -84,7 +84,7 @@ export default function BadgesScreen() {
   const { width } = useWindowDimensions();
   const currentSession = useReadingSessionStore((s) => s.currentSession);
 
-  const [allFacts, setAllFacts] = useState<import("@readany/core/stats").DailyReadingFact[]>([]);
+  const [allFacts, setAllFacts] = useState<import("@readai/core/stats").DailyReadingFact[]>([]);
   const [selectedBadge, setSelectedBadge] = useState<BadgeDefinition | null>(null);
   const [sharePreviewOpen, setSharePreviewOpen] = useState(false);
   const [isSharingPoster, setIsSharingPoster] = useState(false);
@@ -121,7 +121,7 @@ export default function BadgesScreen() {
 
     const exportFile = new File(
       Paths.cache,
-      `readany-badges-${new Date().toISOString().slice(0, 10)}.png`,
+      `readai-badges-${new Date().toISOString().slice(0, 10)}.png`,
     );
     if (exportFile.exists) {
       exportFile.delete();

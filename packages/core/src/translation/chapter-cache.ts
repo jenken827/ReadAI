@@ -8,7 +8,7 @@
 
 import { getPlatformService } from "../services/platform";
 
-const CHAPTER_CACHE_PREFIX = "readany_chapter_translated_";
+const CHAPTER_CACHE_PREFIX = "readai_chapter_translated_";
 
 interface ChapterTranslationSettings {
   cached: boolean;

@@ -126,10 +126,10 @@ function createDistributionEvidence(): DoctorReport["distribution"] {
   const normalizedEntrypoint = entrypoint ? normalizePath(entrypoint) : undefined;
   const builtBundle =
     normalizedModulePath.includes(`${sep}dist${sep}`) ||
-    normalizedEntrypoint?.endsWith(`${sep}dist${sep}bin${sep}readany.js`) === true ||
-    normalizedEntrypoint?.endsWith(`${sep}readany-cli${sep}bin${sep}readany.js`) === true;
+    normalizedEntrypoint?.endsWith(`${sep}dist${sep}bin${sep}readai.js`) === true ||
+    normalizedEntrypoint?.endsWith(`${sep}readai-cli${sep}bin${sep}readai.js`) === true;
   const desktopResourceBundle =
-    normalizedEntrypoint?.endsWith(`${sep}readany-cli${sep}bin${sep}readany.js`) === true;
+    normalizedEntrypoint?.endsWith(`${sep}readai-cli${sep}bin${sep}readai.js`) === true;
 
   return {
     kind: "node-script",
@@ -149,28 +149,28 @@ function getClientSkillPath(client: ClientSkillClient): string {
     return join(
       process.env.AGENTS_HOME ? resolve(process.env.AGENTS_HOME) : join(home, ".agents"),
       "skills",
-      "readany",
+      "readai",
     );
   }
   if (client === "codex") {
     return join(
       process.env.CODEX_HOME ? resolve(process.env.CODEX_HOME) : join(home, ".codex"),
       "skills",
-      "readany",
+      "readai",
     );
   }
   if (client === "claude") {
     return join(
       process.env.CLAUDE_HOME ? resolve(process.env.CLAUDE_HOME) : join(home, ".claude"),
       "skills",
-      "readany",
+      "readai",
     );
   }
   if (client === "cursor") {
     return join(
       process.env.CURSOR_HOME ? resolve(process.env.CURSOR_HOME) : join(home, ".cursor"),
       "skills",
-      "readany",
+      "readai",
     );
   }
   const opencodeHome = process.env.OPENCODE_HOME
@@ -179,7 +179,7 @@ function getClientSkillPath(client: ClientSkillClient): string {
         process.env.XDG_CONFIG_HOME ? resolve(process.env.XDG_CONFIG_HOME) : join(home, ".config"),
         "opencode",
       );
-  return join(opencodeHome, "skills", "readany");
+  return join(opencodeHome, "skills", "readai");
 }
 
 function getMcpConfigPath(client: McpConfigClient): string {
@@ -259,7 +259,7 @@ async function createAgentAccessEvidence(
           client,
           path,
           checked: true,
-          configured: text.includes("readany") && text.includes("mcp"),
+          configured: text.includes("readai") && text.includes("mcp"),
         };
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") {
@@ -290,7 +290,7 @@ async function createAgentAccessEvidence(
 export async function runDoctor(paths: CliPaths, profile: AccessProfile): Promise<DoctorReport> {
   const skillStatus = await getSkillStatus(paths.skillFile);
   const agentAccess = await createAgentAccessEvidence(paths, skillStatus);
-  const readanyHomeWritable = await canAccess(paths.readanyHome, constants.W_OK);
+  const readaiHomeWritable = await canAccess(paths.readaiHome, constants.W_OK);
   const nativeSqlitePath = resolveNativeSqlite();
   const toolCount = listTools().length;
 
@@ -330,9 +330,9 @@ export async function runDoctor(paths: CliPaths, profile: AccessProfile): Promis
           : "better-sqlite3 is not resolvable; management commands may work, but library and MCP data commands will fail.",
       },
       {
-        name: "readany-home",
-        ok: readanyHomeWritable,
-        message: readanyHomeWritable
+        name: "readai-home",
+        ok: readaiHomeWritable,
+        message: readaiHomeWritable
           ? "ReadAny home is writable."
           : "ReadAny home is not writable.",
       },

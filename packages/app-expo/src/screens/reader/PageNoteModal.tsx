@@ -8,7 +8,7 @@
 import { XIcon } from "@/components/ui/Icon";
 import { RichTextEditor } from "@/components/ui/RichTextEditor";
 import { fontSize, fontWeight, radius, spacing, useColors } from "@/styles/theme";
-import { pageNoteLabel } from "@readany/core/reader";
+import { pageNoteLabel } from "@readai/core/reader";
 import { KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 

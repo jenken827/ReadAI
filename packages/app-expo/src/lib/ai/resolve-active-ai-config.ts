@@ -1,5 +1,5 @@
-import { providerRequiresApiKey } from "@readany/core/utils";
-import type { AIConfig, AIEndpoint } from "@readany/core/types";
+import { providerRequiresApiKey } from "@readai/core/utils";
+import type { AIConfig, AIEndpoint } from "@readai/core/types";
 import { useSettingsStore } from "@/stores";
 import type { SettingsState } from "@/stores/settings-store";
 

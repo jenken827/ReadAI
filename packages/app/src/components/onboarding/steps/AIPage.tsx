@@ -7,10 +7,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { testAIEndpoint } from "@readany/core/ai";
-import { useSettingsStore } from "@readany/core/stores/settings-store";
-import type { AIProviderType } from "@readany/core/types";
-import { getDefaultBaseUrl, PROVIDER_CONFIGS, providerRequiresApiKey } from "@readany/core/utils";
+import { testAIEndpoint } from "@readai/core/ai";
+import { useSettingsStore } from "@readai/core/stores/settings-store";
+import type { AIProviderType } from "@readai/core/types";
+import { getDefaultBaseUrl, PROVIDER_CONFIGS, providerRequiresApiKey } from "@readai/core/utils";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

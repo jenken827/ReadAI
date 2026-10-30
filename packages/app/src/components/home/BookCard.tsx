@@ -20,8 +20,8 @@ import { useDownloadProgressStore } from "@/stores/download-progress-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useReaderStore } from "@/stores/reader-store";
 import { useVectorModelStore } from "@/stores/vector-model-store";
-import type { Book, VectorizeProgress } from "@readany/core/types";
-import { getBookProgressPercent } from "@readany/core/utils";
+import type { Book, VectorizeProgress } from "@readai/core/types";
+import { getBookProgressPercent } from "@readai/core/utils";
 import {
   Check,
   ChevronRight,

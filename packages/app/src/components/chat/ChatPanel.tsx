@@ -5,8 +5,8 @@ import { ConfigGuideDialog, type ConfigGuideType } from "@/components/shared/Con
 import { useStreamingChat } from "@/hooks/use-streaming-chat";
 import { useChatStore } from "@/stores/chat-store";
 import { useSettingsStore } from "@/stores/settings-store";
-import { getPlatformService } from "@readany/core/services";
-import type { Book, CitationPart } from "@readany/core/types";
+import { getPlatformService } from "@readai/core/services";
+import type { Book, CitationPart } from "@readai/core/types";
 import {
   convertToMessageV2,
   exportChatAsJSON,
@@ -18,7 +18,7 @@ import {
   groupThreadsByTime,
   mergeMessagesWithStreaming,
   providerRequiresApiKey,
-} from "@readany/core/utils";
+} from "@readai/core/utils";
 import {
   ClipboardCopy,
   Download,

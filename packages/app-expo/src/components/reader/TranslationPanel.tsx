@@ -6,14 +6,14 @@ import {
   aiTranslate,
   deeplTranslate,
   microsoftTranslate,
-} from "@readany/core/translation/providers";
+} from "@readai/core/translation/providers";
 import {
   TRANSLATOR_LANGS,
   TRANSLATOR_PROVIDERS,
   type TranslationTargetLang,
   type TranslatorName,
-} from "@readany/core/types/translation";
-import { providerRequiresApiKey } from "@readany/core/utils";
+} from "@readai/core/types/translation";
+import { providerRequiresApiKey } from "@readai/core/utils";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

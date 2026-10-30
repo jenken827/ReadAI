@@ -16,7 +16,7 @@ import { useAppStore } from "@/stores/app-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useReaderStore } from "@/stores/reader-store";
 import { TTSSleepTimerControl } from "./TTSSleepTimerControl";
-import { eventBus } from "@readany/core/utils/event-bus";
+import { eventBus } from "@readai/core/utils/event-bus";
 import { BookOpen, Headphones, Loader2, Minus, Pause, Play, Plus, ScrollText, Square } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

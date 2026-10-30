@@ -1,4 +1,4 @@
-import { cn } from "@readany/core/utils";
+import { cn } from "@readai/core/utils";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

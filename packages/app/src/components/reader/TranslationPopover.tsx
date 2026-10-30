@@ -9,7 +9,7 @@ import {
   TRANSLATOR_PROVIDERS,
   type TranslationTargetLang,
   type TranslatorName,
-} from "@readany/core/types/translation";
+} from "@readai/core/types/translation";
 import { Check, ChevronDown, Copy, Languages, Loader2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

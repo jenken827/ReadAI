@@ -2,9 +2,9 @@
  * TopBooksSection.tsx — Top books ranking with expand/collapse.
  */
 import { useResolvedSrc } from "@/hooks/use-resolved-src";
-import type { DailyReadingFact, TopBookEntry } from "@readany/core/stats";
-import { computeBookETA } from "@readany/core/stats";
-import { cn } from "@readany/core/utils";
+import type { DailyReadingFact, TopBookEntry } from "@readai/core/stats";
+import { computeBookETA } from "@readai/core/stats";
+import { cn } from "@readai/core/utils";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -98,7 +98,7 @@ async function makeTempTransferPath(finalPath: string): Promise<string> {
   const ext = getExt(finalPath) || "tmp";
   return adapter.joinPath(
     tempDir,
-    `readany-transfer-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`,
+    `readai-transfer-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`,
   );
 }
 

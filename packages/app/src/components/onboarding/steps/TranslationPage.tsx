@@ -7,8 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useSettingsStore } from "@readany/core/stores/settings-store";
-import { testDeepLConnection } from "@readany/core/translation/providers";
+import { useSettingsStore } from "@readai/core/stores/settings-store";
+import { testDeepLConnection } from "@readai/core/translation/providers";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

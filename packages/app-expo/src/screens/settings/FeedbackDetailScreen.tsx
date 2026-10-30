@@ -3,9 +3,9 @@
  */
 import { useColors } from "@/styles/theme";
 import type { RootStackParamList } from "@/navigation/RootNavigator";
-import { ISSUES_URL } from "@readany/core/app-identity";
-import { getFeedbackDetail, markFeedbackReplySeen } from "@readany/core/feedback";
-import type { FeedbackComment, FeedbackDetail } from "@readany/core/feedback";
+import { ISSUES_URL } from "@readai/core/app-identity";
+import { getFeedbackDetail, markFeedbackReplySeen } from "@readai/core/feedback";
+import type { FeedbackComment, FeedbackDetail } from "@readai/core/feedback";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { ChevronLeft, ExternalLink, MessageCircle } from "lucide-react-native";
 import { useEffect, useState } from "react";

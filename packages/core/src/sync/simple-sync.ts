@@ -46,7 +46,7 @@ export interface SimpleSyncOptions {
 const SYNC_TABLES: SyncTableConfig[] = [
   { name: "book_groups", pk: "id", timestampCol: "updated_at" },
   // is_vectorized / vectorize_progress / sync_status are local-only:
-  //  - chunks live in readany_local.db (vector index state)
+  //  - chunks live in readai_local.db (vector index state)
   //  - sync_status says whether *this* device holds the book file, so it must not
   //    travel (a peer would otherwise overwrite our own download state)
   {

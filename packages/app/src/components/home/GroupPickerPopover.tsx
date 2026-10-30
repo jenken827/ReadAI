@@ -1,7 +1,7 @@
 import { FolderPlus, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { BookGroup } from "@readany/core/types";
+import type { BookGroup } from "@readai/core/types";
 
 interface GroupPickerPopoverProps {
   groups: BookGroup[];

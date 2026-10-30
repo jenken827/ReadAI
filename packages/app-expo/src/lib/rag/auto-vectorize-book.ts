@@ -1,5 +1,5 @@
-import { getPlatformService } from "@readany/core/services";
-import type { Book } from "@readany/core/types";
+import { getPlatformService } from "@readai/core/services";
+import type { Book } from "@readai/core/types";
 import * as FileSystem from "expo-file-system/legacy";
 import { queueBook as queueAutoVectorize } from "./auto-vectorize-service";
 

@@ -11,9 +11,9 @@
 
 import type { VisibleTTSSegment } from "@/hooks/use-reader-bridge";
 import { useTTSStore } from "@/stores";
-import { getPlatformService } from "@readany/core/services";
-import { type TTSConfig, normalizeTTSConfig, splitNarrationText } from "@readany/core/tts";
-import { eventBus } from "@readany/core/utils/event-bus";
+import { getPlatformService } from "@readai/core/services";
+import { type TTSConfig, normalizeTTSConfig, splitNarrationText } from "@readai/core/tts";
+import { eventBus } from "@readai/core/utils/event-bus";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, type AppStateStatus } from "react-native";
 import {

@@ -2,7 +2,7 @@
  * MessageList — scrollable message list with streaming support
  * Uses Part-based rendering for real-time updates
  */
-import type { CitationPart, MessageV2, QuotePart } from "@readany/core/types/message";
+import type { CitationPart, MessageV2, QuotePart } from "@readai/core/types/message";
 import { ArrowDown, Check, Copy, Quote } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

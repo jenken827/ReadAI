@@ -28,7 +28,7 @@ import { extractLocalBookMetadata } from "@/lib/book/auto-metadata";
 import { invoke } from "@tauri-apps/api/core";
 import { useAppStore } from "@/stores/app-store";
 import { useLibraryStore } from "@/stores/library-store";
-import type { Book, BookReview } from "@readany/core/types";
+import type { Book, BookReview } from "@readai/core/types";
 import {
   type BookMetadataFormValues,
   buildBookMetadataUpdate,
@@ -39,7 +39,7 @@ import {
   hasMissingBookMetadataAutoFillTargets,
   mergeMissingBookMetadataValues,
   splitEditableList,
-} from "@readany/core/utils";
+} from "@readai/core/utils";
 import type { TFunction } from "i18next";
 import {
   BookOpen,
@@ -400,7 +400,7 @@ export function BookDetailsDialog({ book, open, onOpenChange }: BookDetailsDialo
     if (!book || draftActionBusy) return;
     setDraftActionBusy(true);
     try {
-      const result = await invoke<DraftCreateResult>("readany_cli_run", {
+      const result = await invoke<DraftCreateResult>("readai_cli_run", {
         action: "epub_draft_create",
         options: { bookId: book.id },
       });
@@ -420,7 +420,7 @@ export function BookDetailsDialog({ book, open, onOpenChange }: BookDetailsDialo
       setDraftActionResult({
         ok: false,
         action: "epub_draft_create",
-        command: "readany",
+        command: "readai",
         args: [],
         stdout: "",
         stderr: error instanceof Error ? error.message : String(error),

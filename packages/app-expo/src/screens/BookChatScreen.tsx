@@ -29,9 +29,9 @@ import { resolveActiveAIConfig } from "@/lib/ai/resolve-active-ai-config";
 import { useLibraryStore } from "@/stores";
 import { useChatStore } from "@/stores/chat-store";
 import { useSettingsStore } from "@/stores/settings-store";
-import { getPlatformService } from "@readany/core/services";
-import type { AttachedQuote } from "@readany/core/types";
-import type { CitationPart, MessageV2 } from "@readany/core/types/message";
+import { getPlatformService } from "@readai/core/services";
+import type { AttachedQuote } from "@readai/core/types";
+import type { CitationPart, MessageV2 } from "@readai/core/types/message";
 import {
   convertToMessageV2,
   exportChatAsJSON,
@@ -42,7 +42,7 @@ import {
   getMonthLabel,
   groupThreadsByTime,
   mergeMessagesWithStreaming,
-} from "@readany/core/utils";
+} from "@readai/core/utils";
 import * as Clipboard from "expo-clipboard";
 
 import { ChatInput } from "@/components/chat/ChatInput";

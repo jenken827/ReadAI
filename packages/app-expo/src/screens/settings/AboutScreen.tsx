@@ -1,8 +1,8 @@
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { useUpdateStore } from "@/stores/update-store";
-import { ISSUES_URL, PROJECT_URL } from "@readany/core/app-identity";
-import { formatVersionLabel, getPlatformService } from "@readany/core/services";
-import { checkForUpdate } from "@readany/core/update";
+import { ISSUES_URL, PROJECT_URL } from "@readai/core/app-identity";
+import { formatVersionLabel, getPlatformService } from "@readai/core/services";
+import { checkForUpdate } from "@readai/core/update";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

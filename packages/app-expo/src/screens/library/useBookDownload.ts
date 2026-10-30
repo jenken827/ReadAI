@@ -1,5 +1,5 @@
-import { getPlatformService } from "@readany/core/services";
-import type { Book } from "@readany/core/types";
+import { getPlatformService } from "@readai/core/services";
+import type { Book } from "@readai/core/types";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
@@ -26,9 +26,9 @@ export function useBookDownload({ loadBooks, onSuccess }: UseBookDownloadOptions
       setDownloadProgress(null);
 
       try {
-        const { useSyncStore } = await import("@readany/core/stores/sync-store");
-        const { downloadBookFile } = await import("@readany/core/sync");
-        const { updateBook } = await import("@readany/core/db/database");
+        const { useSyncStore } = await import("@readai/core/stores/sync-store");
+        const { downloadBookFile } = await import("@readai/core/sync");
+        const { updateBook } = await import("@readai/core/db/database");
 
         const syncStore = useSyncStore.getState();
         if (!syncStore.config) {
@@ -57,7 +57,7 @@ export function useBookDownload({ loadBooks, onSuccess }: UseBookDownloadOptions
         await updateBook(book.id, { syncStatus: "downloading" });
         await loadBooks();
 
-        const { createSyncBackend } = await import("@readany/core/sync/sync-backend-factory");
+        const { createSyncBackend } = await import("@readai/core/sync/sync-backend-factory");
         const backend = createSyncBackend(syncStore.config, password);
 
         const outcome = await downloadBookFile(backend, book.id, book.filePath, (progress) => {

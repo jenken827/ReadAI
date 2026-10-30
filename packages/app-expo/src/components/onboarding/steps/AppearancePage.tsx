@@ -41,7 +41,7 @@ export function AppearancePage() {
 
   const handleLangChange = async (code: string) => {
     try {
-      const { changeAndPersistLanguage } = await import("@readany/core/i18n");
+      const { changeAndPersistLanguage } = await import("@readai/core/i18n");
       await changeAndPersistLanguage(code);
     } catch (err) {
       console.warn("[Settings] Failed to change and persist language:", err);

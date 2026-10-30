@@ -123,9 +123,9 @@ function toMcpTool(tool: ReturnType<typeof listTools>[number]) {
       destructiveHint,
     },
     _meta: {
-      "readany/risk": tool.risk,
-      "readany/scopes": tool.scopes,
-      "readany/minimumProfile": minimumProfile,
+      "readai/risk": tool.risk,
+      "readai/scopes": tool.scopes,
+      "readai/minimumProfile": minimumProfile,
     },
   };
 }
@@ -694,7 +694,7 @@ export async function handleMcpRequest(
         tools: {},
       },
       serverInfo: {
-        name: "readany",
+        name: "readai",
         version: "0.1.0",
       },
     };

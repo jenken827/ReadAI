@@ -1,7 +1,7 @@
 /**
  * QuotaDisplay — shows usage quota (AI messages, vectorize, translation)
  */
-import type { Quota } from "@readany/core/types";
+import type { Quota } from "@readai/core/types";
 
 interface QuotaDisplayProps {
   quota: Quota;

@@ -4,8 +4,8 @@
  * text segments with EPUB CFI references for precise navigation.
  */
 import { DocumentLoader } from "@/lib/reader/document-loader";
-import { buildChapterSectionGroups } from "@readany/core/rag";
-import type { ChapterSectionGroup, TocTreeItemLike } from "@readany/core/rag";
+import { buildChapterSectionGroups } from "@readai/core/rag";
+import type { ChapterSectionGroup, TocTreeItemLike } from "@readai/core/rag";
 import * as CFI from "foliate-js/epubcfi.js";
 
 export interface TextSegment {

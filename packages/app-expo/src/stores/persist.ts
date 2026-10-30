@@ -7,7 +7,7 @@ import * as SecureStore from "expo-secure-store";
 import type { StateCreator, StoreApi } from "zustand";
 
 const DEBOUNCE_MS = 500;
-const STORE_DIR = `${FileSystem.documentDirectory}readany-store`;
+const STORE_DIR = `${FileSystem.documentDirectory}readai-store`;
 const pendingWrites = new Map<string, ReturnType<typeof setTimeout>>();
 const writePromises = new Map<string, Promise<void>>();
 const pendingData = new Map<string, unknown>();

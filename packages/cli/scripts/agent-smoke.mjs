@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const cliRoot = resolve(scriptDir, "..");
-const binPath = resolve(cliRoot, "dist/bin/readany.js");
+const binPath = resolve(cliRoot, "dist/bin/readai.js");
 const encoder = new TextEncoder();
 
 function fail(message) {
@@ -223,7 +223,7 @@ function runBuiltCli(args, env) {
     encoding: "utf8",
   });
   if (result.status !== 0) {
-    fail(`readany ${args.join(" ")} failed: ${result.stderr || result.stdout}`);
+    fail(`readai ${args.join(" ")} failed: ${result.stderr || result.stdout}`);
   }
   return JSON.parse(result.stdout);
 }
@@ -248,7 +248,7 @@ function assertMcpConfigSnippets(env) {
       JSON.stringify(snippet) ===
         JSON.stringify({
           mcpServers: {
-            readany: {
+            readai: {
               command: process.execPath,
               args: [binPath, "mcp", "serve", "--profile", "readonly"],
             },
@@ -280,7 +280,7 @@ function assertMcpConfigSnippets(env) {
   assert(codex.data.profile === "editor", "codex MCP config reported the wrong profile");
   assert(typeof codex.data.snippet === "string", "codex MCP config did not include a snippet");
   assert(
-    codex.data.snippet.includes("[mcp_servers.readany]"),
+    codex.data.snippet.includes("[mcp_servers.readai]"),
     "codex MCP config snippet did not include server table",
   );
   assert(
@@ -322,14 +322,14 @@ function assertMcpConfigSnippets(env) {
     JSON.stringify(opencodeSnippet) ===
       JSON.stringify({
         mcp: {
-          readany: {
+          readai: {
             type: "local",
             command: [process.execPath, binPath, "mcp", "serve", "--profile", "readonly"],
             enabled: true,
           },
         },
       }),
-    "opencode MCP config snippet was not a pure mcp.readany config",
+    "opencode MCP config snippet was not a pure mcp.readai config",
   );
   assert(
     !opencode.data.snippet.includes('"mcpServers"'),
@@ -361,16 +361,16 @@ function parseToolContent(response) {
 function assertToolSafetyMetadata(tool, expected) {
   assert(tool, `tools/list did not expose ${expected.name}`);
   assert(
-    tool._meta?.["readany/risk"] === expected.risk,
+    tool._meta?.["readai/risk"] === expected.risk,
     `${expected.name} did not expose expected risk metadata`,
   );
   assert(
-    tool._meta?.["readany/minimumProfile"] === expected.minimumProfile,
+    tool._meta?.["readai/minimumProfile"] === expected.minimumProfile,
     `${expected.name} did not expose expected minimumProfile metadata`,
   );
   for (const scope of expected.scopes) {
     assert(
-      Array.isArray(tool._meta?.["readany/scopes"]) && tool._meta["readany/scopes"].includes(scope),
+      Array.isArray(tool._meta?.["readai/scopes"]) && tool._meta["readai/scopes"].includes(scope),
       `${expected.name} did not expose expected scope metadata: ${scope}`,
     );
   }
@@ -430,7 +430,7 @@ export async function seedLibrary(dataRoot) {
     ]),
   );
 
-  const db = new Database(join(dataRoot, "readany.db"));
+  const db = new Database(join(dataRoot, "readai.db"));
   db.exec(`
     INSERT INTO books (
       id, file_path, format, title, author, publisher, language, isbn, description,
@@ -467,7 +467,7 @@ export async function seedLibrary(dataRoot) {
   `);
   db.close();
 
-  const localDb = new Database(join(dataRoot, "readany_local.db"));
+  const localDb = new Database(join(dataRoot, "readai_local.db"));
   localDb.exec(`
     INSERT INTO chunks (
       id, book_id, chapter_index, chapter_title, content, token_count,
@@ -494,7 +494,7 @@ async function seedExportedBook(dataRoot, exportPath, exportedHash) {
   const libraryPath = join(dataRoot, "books", "agent-smoke-exported.epub");
   await copyFile(exportPath, libraryPath);
 
-  const db = new Database(join(dataRoot, "readany.db"));
+  const db = new Database(join(dataRoot, "readai.db"));
   db.prepare(`
     INSERT INTO books (
       id, file_path, format, title, author, publisher, language, isbn, description,
@@ -519,11 +519,11 @@ function hashBuffer(buffer) {
 }
 
 async function main() {
-  const root = await mkdtemp(join(tmpdir(), "readany-agent-smoke-"));
+  const root = await mkdtemp(join(tmpdir(), "readai-agent-smoke-"));
   const dataRoot = join(root, "library");
   const env = {
     ...process.env,
-    READANY_HOME: dataRoot,
+    READAI_HOME: dataRoot,
     AGENT_HOME: join(root, "agent"),
   };
 
@@ -566,7 +566,7 @@ async function main() {
     env,
   );
 
-  assert(readonlyResponses[0]?.result?.serverInfo?.name === "readany", "initialize failed");
+  assert(readonlyResponses[0]?.result?.serverInfo?.name === "readai", "initialize failed");
   const tools = readonlyResponses[1]?.result?.tools ?? [];
   assert(
     tools.some((tool) => tool.name === "epub.chapters.patch"),

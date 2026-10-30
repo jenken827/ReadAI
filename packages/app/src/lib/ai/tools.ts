@@ -1,4 +1,4 @@
 /**
- * Proxy re-export — actual implementation lives in @readany/core/ai
+ * Proxy re-export — actual implementation lives in @readai/core/ai
  */
-export { getAvailableTools } from "@readany/core/ai/tools";
+export { getAvailableTools } from "@readai/core/ai/tools";

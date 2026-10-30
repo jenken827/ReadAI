@@ -1,4 +1,4 @@
-import { DEFAULT_TTS_CONFIG, type ITTSPlayer } from "@readany/core/tts";
+import { DEFAULT_TTS_CONFIG, type ITTSPlayer } from "@readai/core/tts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react-native", () => ({ Platform: { OS: "ios" } }));

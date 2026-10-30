@@ -5,7 +5,7 @@
  * - EdgeTTS    → react-native-track-player + Edge TTS WebSocket API (background + notification controls)
  * - DashScope  → react-native-track-player + DashScope MP3 API (background + notification controls)
  */
-import type { TTSPlayerFactories } from "@readany/core/stores";
+import type { TTSPlayerFactories } from "@readai/core/stores";
 import { Platform } from "react-native";
 import { ExpoSpeechTTSPlayer } from "./expo-speech-player";
 import { canUseSystemTtsSynthesis } from "./system-tts-synthesis";

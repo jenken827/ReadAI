@@ -1,4 +1,4 @@
 /**
  * useReadingSession — thin re-export from core
  */
-export { useReadingSession } from "@readany/core/hooks/use-reading-session";
+export { useReadingSession } from "@readai/core/hooks/use-reading-session";

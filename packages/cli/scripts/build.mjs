@@ -6,14 +6,14 @@ import { fileURLToPath } from "node:url";
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(scriptDir, "..");
 const outDir = resolve(rootDir, "dist");
-const outFile = resolve(outDir, "bin/readany.js");
+const outFile = resolve(outDir, "bin/readai.js");
 
 await rm(outDir, { recursive: true, force: true });
 
 await build({
-  entryPoints: [resolve(rootDir, "src/bin/readany.ts")],
+  entryPoints: [resolve(rootDir, "src/bin/readai.ts")],
   outdir: outDir,
-  entryNames: "bin/readany",
+  entryNames: "bin/readai",
   chunkNames: "chunks/[name]-[hash]",
   bundle: true,
   splitting: true,

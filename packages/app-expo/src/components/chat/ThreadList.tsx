@@ -1,7 +1,7 @@
 import { HistoryIcon, MessageCirclePlusIcon, Trash2Icon } from "@/components/ui/Icon";
 import { fontSize as fs, fontWeight as fw, radius, useColors, withOpacity } from "@/styles/theme";
 import type { ThemeColors } from "@/styles/theme";
-import type { Thread } from "@readany/core/types";
+import type { Thread } from "@readai/core/types";
 /**
  * ThreadList — conversation thread list with create/delete/switch.
  */

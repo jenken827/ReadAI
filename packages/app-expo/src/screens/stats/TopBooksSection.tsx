@@ -3,8 +3,8 @@
  * Extracted from StatsSections.tsx.
  */
 import { useColors, withOpacity } from "@/styles/theme";
-import type { DailyReadingFact, TopBookEntry } from "@readany/core/stats";
-import { computeBookETA } from "@readany/core/stats";
+import type { DailyReadingFact, TopBookEntry } from "@readai/core/stats";
+import { computeBookETA } from "@readai/core/stats";
 import { ChevronDownIcon, ChevronUpIcon } from "@/components/ui/Icon";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -8,7 +8,7 @@
 import { getPlatformService } from "../services/platform";
 import type { TranslatorName } from "./types";
 
-const CACHE_PREFIX = "readany_translation_cache_";
+const CACHE_PREFIX = "readai_translation_cache_";
 
 /** Generate cache key */
 function getCacheKey(

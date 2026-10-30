@@ -3,8 +3,8 @@
  */
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { type SettingsTab, useAppStore } from "@/stores/app-store";
-import { refreshAndCountUnreadFeedback } from "@readany/core/feedback";
-import { cn } from "@readany/core/utils";
+import { refreshAndCountUnreadFeedback } from "@readai/core/feedback";
+import { cn } from "@readai/core/utils";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AISettings } from "./AISettings";

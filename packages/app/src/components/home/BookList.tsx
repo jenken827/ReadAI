@@ -3,8 +3,8 @@ import { useResolvedSrc } from "@/hooks/use-resolved-src";
  * BookList — list view for books
  */
 import { openDesktopBook } from "@/lib/library/open-book";
-import type { Book } from "@readany/core/types";
-import { getBookProgressPercent } from "@readany/core/utils";
+import type { Book } from "@readai/core/types";
+import { getBookProgressPercent } from "@readai/core/utils";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

@@ -23,8 +23,8 @@ import {
 } from "@/styles/theme";
 import { Picker } from "@react-native-picker/picker";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { getPlatformService } from "@readany/core/services";
-import type { Book, BookReview } from "@readany/core/types";
+import { getPlatformService } from "@readai/core/services";
+import type { Book, BookReview } from "@readai/core/types";
 import {
   type BookMetadataFormValues,
   buildBookMetadataUpdate,
@@ -34,7 +34,7 @@ import {
   hasMissingBookMetadataAutoFillTargets,
   mergeMissingBookMetadataValues,
   splitEditableList,
-} from "@readany/core/utils";
+} from "@readai/core/utils";
 import * as ImagePicker from "expo-image-picker";
 import type { TFunction } from "i18next";
 import { Star } from "lucide-react-native";

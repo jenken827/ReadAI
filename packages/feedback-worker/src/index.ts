@@ -261,7 +261,7 @@ async function sha256(value: string): Promise<string> {
 }
 
 async function uploadLogsToGist(env: Env, logs: string, title: string): Promise<string> {
-  const filename = `readany-logs-${Date.now()}.txt`;
+  const filename = `readai-logs-${Date.now()}.txt`;
   const response = await fetch("https://api.github.com/gists", {
     method: "POST",
     headers: {

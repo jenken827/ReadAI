@@ -1,8 +1,8 @@
 import { Trash2Icon } from "@/components/ui/Icon";
 import { useColors } from "@/styles/theme";
-import type { HighlightWithBook } from "@readany/core/db/database";
-import { pageNoteLabel } from "@readany/core/reader";
-import { HIGHLIGHT_COLOR_HEX } from "@readany/core/types";
+import type { HighlightWithBook } from "@readai/core/db/database";
+import { pageNoteLabel } from "@readai/core/reader";
+import { HIGHLIGHT_COLOR_HEX } from "@readai/core/types";
 import { useTranslation } from "react-i18next";
 import { Text, TouchableOpacity, View } from "react-native";
 import { makeStyles } from "./notes-styles";

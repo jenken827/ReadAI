@@ -18,8 +18,8 @@ import {
   resetStatus,
   subscribeToUpdates,
 } from "@/lib/updater";
-import { ISSUES_URL, PROJECT_URL } from "@readany/core/app-identity";
-import { formatVersionLabel, getPlatformService } from "@readany/core/services";
+import { ISSUES_URL, PROJECT_URL } from "@readai/core/app-identity";
+import { formatVersionLabel, getPlatformService } from "@readai/core/services";
 import {
   AlertCircle,
   BookOpen,

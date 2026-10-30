@@ -64,7 +64,7 @@ function usage() {
   return `ReadAny M5 acceptance bundle exporter
 
 Usage:
-  pnpm --filter @readany/cli acceptance:bundle -- --record <record.md> --manifest <manifest.json> --evidence <evidence.json>... --output-dir <bundle-dir>
+  pnpm --filter @readai/cli acceptance:bundle -- --record <record.md> --manifest <manifest.json> --evidence <evidence.json>... --output-dir <bundle-dir>
 
 Options:
   --record <path>       Final M5 acceptance Markdown record.

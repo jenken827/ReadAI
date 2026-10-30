@@ -17,8 +17,8 @@
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
     "paths": {
-      "@readany/core": ["./src/index.ts"],
-      "@readany/core/*": ["./src/*"]
+      "@readai/core": ["./src/index.ts"],
+      "@readai/core/*": ["./src/*"]
     }
   },
   "include": ["src"]

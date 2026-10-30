@@ -1,5 +1,5 @@
 import { DesktopWindowControls } from "@/components/layout/DesktopWindowControls";
-import { useSettingsStore } from "@readany/core/stores/settings-store";
+import { useSettingsStore } from "@readai/core/stores/settings-store";
 import { useEffect, useRef, useState } from "react";
 import { AIPage } from "./steps/AIPage";
 import { AppearancePage } from "./steps/AppearancePage";

@@ -20,7 +20,7 @@ import {
   getActiveTTSProfile,
   getLocaleDisplayLabel,
   groupEdgeTTSVoices,
-} from "@readany/core/tts";
+} from "@readai/core/tts";
 import type { TFunction } from "i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

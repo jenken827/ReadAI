@@ -1,7 +1,7 @@
 import { PasswordInput } from "@/components/ui/password-input";
 import { Switch } from "@/components/ui/switch";
 import { useSyncStore } from "@/stores/sync-store";
-import { getPlatformService } from "@readany/core/services";
+import { getPlatformService } from "@readai/core/services";
 import { Cloud, Database, Download, Info, Upload, Wifi } from "lucide-react";
 /**
  * SyncSettings — Multi-backend sync configuration and status panel.
@@ -96,7 +96,7 @@ export function SyncSettings() {
       if (config.type === "webdav") {
         setWebdavUrl(config.url);
         setWebdavUsername(config.username);
-        setWebdavRemoteRoot(config.remoteRoot ?? "readany");
+        setWebdavRemoteRoot(config.remoteRoot ?? "readai");
         setWebdavAllowInsecure(config.allowInsecure ?? false);
         setSyncIntervalInput(String(config.syncIntervalMins ?? 30));
         getPlatformService()
@@ -108,7 +108,7 @@ export function SyncSettings() {
         setS3Endpoint(config.endpoint);
         setS3Region(config.region);
         setS3Bucket(config.bucket);
-        setS3RemoteRoot(config.remoteRoot ?? "readany");
+        setS3RemoteRoot(config.remoteRoot ?? "readai");
         setS3AccessKeyId(config.accessKeyId);
         setS3PathStyle(config.pathStyle ?? false);
         setSyncIntervalInput(String(config.syncIntervalMins ?? 30));
@@ -130,7 +130,7 @@ export function SyncSettings() {
         if (cancelled || savedConfig?.type !== "webdav") return;
         setWebdavUrl(savedConfig.url);
         setWebdavUsername(savedConfig.username);
-        setWebdavRemoteRoot(savedConfig.remoteRoot ?? "readany");
+        setWebdavRemoteRoot(savedConfig.remoteRoot ?? "readai");
         setWebdavAllowInsecure(savedConfig.allowInsecure ?? false);
         setSyncIntervalInput(String(savedConfig.syncIntervalMins ?? 30));
         platform.kvGetItem("sync_webdav_password").then((pw) => {
@@ -143,7 +143,7 @@ export function SyncSettings() {
         setS3Endpoint(savedConfig.endpoint);
         setS3Region(savedConfig.region);
         setS3Bucket(savedConfig.bucket);
-        setS3RemoteRoot(savedConfig.remoteRoot ?? "readany");
+        setS3RemoteRoot(savedConfig.remoteRoot ?? "readai");
         setS3AccessKeyId(savedConfig.accessKeyId);
         setS3PathStyle(savedConfig.pathStyle ?? false);
         setSyncIntervalInput(String(savedConfig.syncIntervalMins ?? 30));
@@ -308,11 +308,11 @@ export function SyncSettings() {
       setWebdavUrl("");
       setWebdavUsername("");
       setWebdavPassword("");
-      setWebdavRemoteRoot("readany");
+      setWebdavRemoteRoot("readai");
       setS3Endpoint("");
       setS3Region("auto");
       setS3Bucket("");
-      setS3RemoteRoot("readany");
+      setS3RemoteRoot("readai");
       setS3AccessKeyId("");
       setS3SecretAccessKey("");
     }

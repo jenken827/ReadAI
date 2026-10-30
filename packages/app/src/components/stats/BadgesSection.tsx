@@ -4,8 +4,8 @@
  * Shield-shaped badges with radial metallic gradients, glow, and large icons.
  * Inspired by Duolingo/gaming achievement UI.
  */
-import type { BadgeDefinition, EarnedBadge } from "@readany/core/stats";
-import { cn } from "@readany/core/utils";
+import type { BadgeDefinition, EarnedBadge } from "@readai/core/stats";
+import { cn } from "@readai/core/utils";
 import {
   BookOpenText,
   Brain,

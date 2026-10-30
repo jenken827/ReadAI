@@ -1,4 +1,4 @@
 export {
   mergeCurrentSessionIntoDailyStats,
   mergeCurrentSessionIntoOverallStats,
-} from "@readany/core/stats";
+} from "@readai/core/stats";

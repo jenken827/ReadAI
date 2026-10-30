@@ -1,4 +1,4 @@
-import type { UpdateCheckResult } from "@readany/core/update";
+import type { UpdateCheckResult } from "@readai/core/update";
 import { create } from "zustand";
 import { withPersist } from "./persist";
 

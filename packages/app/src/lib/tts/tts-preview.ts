@@ -1,11 +1,11 @@
-import type { TTSConfig } from "@readany/core/tts";
+import type { TTSConfig } from "@readai/core/tts";
 import {
   BrowserTTSPlayer,
   DashScopeTTSPlayer,
   EdgeTTSPlayer,
   OpenAICompatibleTTSPlayer,
   XiaomiTTSPlayer,
-} from "@readany/core/tts";
+} from "@readai/core/tts";
 
 const systemPreviewPlayer = new BrowserTTSPlayer();
 const edgePreviewPlayer = new EdgeTTSPlayer();

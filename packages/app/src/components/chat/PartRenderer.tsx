@@ -11,8 +11,8 @@ import type {
   ReasoningPart,
   TextPart,
   ToolCallPart,
-} from "@readany/core/types/message";
-import { cn } from "@readany/core/utils";
+} from "@readai/core/types/message";
+import { cn } from "@readai/core/utils";
 import {
   AlertTriangle,
   Brain,

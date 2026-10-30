@@ -6,7 +6,7 @@ import { PasswordInput } from "@/components/ui/password-input";
  * Target language is selected in the translation popup
  */
 import { useSettingsStore } from "@/stores/settings-store";
-import { TRANSLATOR_PROVIDERS } from "@readany/core/types/translation";
+import { TRANSLATOR_PROVIDERS } from "@readai/core/types/translation";
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

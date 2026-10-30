@@ -23,7 +23,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCallback, useState } from "react";
-import type { Book } from "@readany/core/types";
+import type { Book } from "@readai/core/types";
 
 interface TagManagementSheetProps {
   visible: boolean;

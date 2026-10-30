@@ -1,7 +1,7 @@
 /**
  * Vector Model Store — manages embedding/vector model configurations
  */
-import type { VectorModelConfig } from "@readany/core/types";
+import type { VectorModelConfig } from "@readai/core/types";
 import { create } from "zustand";
 import { withPersist } from "./persist";
 

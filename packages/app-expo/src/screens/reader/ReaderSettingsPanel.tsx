@@ -5,13 +5,13 @@ import { XIcon } from "@/components/ui/Icon";
 import { useEinkModalAnimation } from "@/hooks/use-eink";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { useColors } from "@/styles/theme";
-import type { ReadSettings } from "@readany/core/types";
+import type { ReadSettings } from "@readai/core/types";
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "./reader-styles";
-import { useFontStore } from "@readany/core/stores";
-import { useRubyStore, type RubyMode } from "@readany/core/stores/ruby-store";
+import { useFontStore } from "@readai/core/stores";
+import { useRubyStore, type RubyMode } from "@readai/core/stores/ruby-store";
 import { useCallback, useState } from "react";
 
 interface Props {

@@ -16,7 +16,7 @@ import {
   getLocaleDisplayLabel,
   groupEdgeTTSVoices,
   type TTSConfig,
-} from "@readany/core/tts";
+} from "@readai/core/tts";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

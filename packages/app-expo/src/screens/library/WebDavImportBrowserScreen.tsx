@@ -28,7 +28,7 @@ import {
   type WebDavImportEntry,
   type WebDavImportSource,
   type WebDavImportSourceKind,
-} from "@readany/core";
+} from "@readai/core";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { File, Paths } from "expo-file-system";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -79,7 +79,7 @@ function sanitizeFilename(name: string): string {
 
 function createTempImportFile(bytes: Uint8Array, originalName: string): { uri: string; name: string } {
   const safeName = sanitizeFilename(originalName);
-  const file = new File(Paths.cache, `readany-webdav-${Date.now()}-${safeName}`);
+  const file = new File(Paths.cache, `readai-webdav-${Date.now()}-${safeName}`);
   if (file.exists) {
     file.delete();
   }

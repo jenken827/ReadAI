@@ -9,8 +9,8 @@ import { useChatReaderStore } from "@/stores/chat-reader-store";
 import { useChatStore } from "@/stores/chat-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useSettingsStore } from "@/stores/settings-store";
-import { getPlatformService } from "@readany/core/services";
-import type { CitationPart } from "@readany/core/types";
+import { getPlatformService } from "@readai/core/services";
+import type { CitationPart } from "@readai/core/types";
 import {
   convertToMessageV2,
   exportChatAsJSON,
@@ -22,7 +22,7 @@ import {
   groupThreadsByTime,
   mergeMessagesWithStreaming,
   providerRequiresApiKey,
-} from "@readany/core/utils";
+} from "@readai/core/utils";
 import {
   BookOpen,
   ClipboardCopy,

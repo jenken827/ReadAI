@@ -30,14 +30,14 @@ import { useNotebookStore } from "@/stores/notebook-store";
 import { useReaderStore } from "@/stores/reader-store";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useTTSStore } from "@/stores/tts-store";
-import { useChapterTranslation } from "@readany/core/hooks";
-import { getPlatformService } from "@readany/core/services";
-import { getCSSFontFace, useFontStore, useReadingSessionStore } from "@readany/core/stores";
-import { useRubyStore } from "@readany/core/stores/ruby-store";
-import { splitNarrationText } from "@readany/core/tts";
-import type { CitationPart, HighlightColor } from "@readany/core/types";
-import { eventBus } from "@readany/core/utils/event-bus";
-import { throttle } from "@readany/core/utils/throttle";
+import { useChapterTranslation } from "@readai/core/hooks";
+import { getPlatformService } from "@readai/core/services";
+import { getCSSFontFace, useFontStore, useReadingSessionStore } from "@readai/core/stores";
+import { useRubyStore } from "@readai/core/stores/ruby-store";
+import { splitNarrationText } from "@readai/core/tts";
+import type { CitationPart, HighlightColor } from "@readai/core/types";
+import { eventBus } from "@readai/core/utils/event-bus";
+import { throttle } from "@readai/core/utils/throttle";
 import { X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -403,7 +403,7 @@ type TTSSegment = {
 };
 
 export function ReaderView({ bookId, tabId }: ReaderViewProps) {
-  const TOOLBAR_PIN_STORAGE_KEY = "readany-reader-toolbar-pinned";
+  const TOOLBAR_PIN_STORAGE_KEY = "readai-reader-toolbar-pinned";
   const readerTab = useReaderStore((s) => s.tabs[tabId]);
   const removeReaderTab = useReaderStore((s) => s.removeTab);
   const appTab = useAppStore((s) => s.tabs.find((t) => t.id === tabId));
@@ -1446,7 +1446,7 @@ export function ReaderView({ bookId, tabId }: ReaderViewProps) {
       const doc = contents[0].doc as Document;
       const { originalVisible, translationVisible } = chapterTranslation.state;
       // Translation elements
-      const translationEls = doc.querySelectorAll(".readany-translation");
+      const translationEls = doc.querySelectorAll(".readai-translation");
       translationEls.forEach((el) => {
         (el as HTMLElement).setAttribute("data-hidden", String(!translationVisible));
         // When original is hidden, show translation in original style

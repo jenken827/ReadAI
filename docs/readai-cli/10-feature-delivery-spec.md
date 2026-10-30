@@ -48,11 +48,11 @@ ReadAny CLI 要成为 ReadAny 的本地能力网关。它不是一个普通命�
 必须提供：
 
 ```bash
-readany --version
-readany doctor --json
-readany install
-readany uninstall
-readany tools list --json
+readai --version
+readai doctor --json
+readai install
+readai uninstall
+readai tools list --json
 ```
 
 完成标准：
@@ -73,23 +73,23 @@ readany tools list --json
 必须提供：
 
 ```bash
-readany skill install
-readany skill uninstall
-readany skill status --json
+readai skill install
+readai skill uninstall
+readai skill status --json
 ```
 
 Skill 安装位置：
 
 ```text
-$AGENT_HOME/skills/readany
-~/.agent/skills/readany
+$AGENT_HOME/skills/readai
+~/.agent/skills/readai
 ```
 
 客户端自动发现由 `agent setup --client codex|claude|cursor|opencode` 通过 managed symlink 完成；`agent setup --client all` 会一次性写入所有已知客户端目录和 `~/.agents` 兼容目录。
 
 Skill 内容必须说明：
 
-- 如何启动 `readany mcp serve --profile readonly`。
+- 如何启动 `readai mcp serve --profile readonly`。
 - ReadAny 默认 readonly。
 - 写入必须通过 draft。
 - 不能要求任意 shell、任意 SQL、任意本地路径。
@@ -106,19 +106,19 @@ Skill 内容必须说明：
 CLI 命令：
 
 ```bash
-readany books list --json
-readany books search <query> --json
-readany book get <book-id> --json
-readany chapters list <book-id> --json
-readany chapter get <book-id> <chapter-id> --chunk-start 1 --chunk-count 20 --json
-readany context get --json
-readany notes search <query> --json
-readany highlights search <query> --json
-readany bookmarks list <book-id> --json
-readany skills list --json
-readany rag search <query> --book <book-id> --mode bm25 --json
-readany rag search <query> --book <book-id> --mode hybrid --json
-readany rag search <query> --book <book-id> --mode vector --json
+readai books list --json
+readai books search <query> --json
+readai book get <book-id> --json
+readai chapters list <book-id> --json
+readai chapter get <book-id> <chapter-id> --chunk-start 1 --chunk-count 20 --json
+readai context get --json
+readai notes search <query> --json
+readai highlights search <query> --json
+readai bookmarks list <book-id> --json
+readai skills list --json
+readai rag search <query> --book <book-id> --mode bm25 --json
+readai rag search <query> --book <book-id> --mode hybrid --json
+readai rag search <query> --book <book-id> --mode vector --json
 ```
 
 MCP tools：
@@ -154,10 +154,10 @@ audit.list
 必须提供：
 
 ```bash
-readany mcp serve --profile readonly
-readany mcp serve --profile editor
-readany mcp serve --profile publisher
-readany mcp config --profile readonly --client generic --json
+readai mcp serve --profile readonly
+readai mcp serve --profile editor
+readai mcp serve --profile publisher
+readai mcp config --profile readonly --client generic --json
 ```
 
 第一阶段实际开放 readonly 配置，editor / publisher 只能在用户明确开启后使用。
@@ -189,16 +189,16 @@ MCP 必须支持：
 基础工具：
 
 ```bash
-readany epub inspect <book-id> --profile editor --json
-readany epub draft create <book-id> --profile editor --json
-readany epub draft discard <draft-id> --profile editor --reason "..." --json
-readany epub chapter read <draft-id> <chapter-id> --profile editor --json
-readany epub chapter patch <draft-id> <chapter-id> --xhtml <file> --profile editor --json
-readany epub metadata patch <draft-id> --patch <file> --profile editor --json
-readany epub toc rebuild <draft-id> --profile editor --json
-readany epub history <draft-id> --profile editor --json
-readany epub diff <draft-id> --profile editor --json
-readany epub undo <draft-id> <operation-id> --profile editor --json
+readai epub inspect <book-id> --profile editor --json
+readai epub draft create <book-id> --profile editor --json
+readai epub draft discard <draft-id> --profile editor --reason "..." --json
+readai epub chapter read <draft-id> <chapter-id> --profile editor --json
+readai epub chapter patch <draft-id> <chapter-id> --xhtml <file> --profile editor --json
+readai epub metadata patch <draft-id> --patch <file> --profile editor --json
+readai epub toc rebuild <draft-id> --profile editor --json
+readai epub history <draft-id> --profile editor --json
+readai epub diff <draft-id> --profile editor --json
+readai epub undo <draft-id> <operation-id> --profile editor --json
 ```
 
 `epub.draft.discard` 用于丢弃整个 draft；`epub.undo` 用于撤销已记录且资源未被后续改动覆盖的 chapter / metadata / toc patch。
@@ -240,11 +240,11 @@ AI 编辑能力必须覆盖：
 必须提供：
 
 ```bash
-readany epub validate <draft-id> --profile publisher --json
-readany epub export <draft-id> --profile publisher --output <path> --json
-readany notes export <book-id> --output <path> --profile publisher --format markdown --json
-readany knowledge export --output <path> --profile publisher --format obsidian --json
-readany knowledge search "keyword" --json
+readai epub validate <draft-id> --profile publisher --json
+readai epub export <draft-id> --profile publisher --output <path> --json
+readai notes export <book-id> --output <path> --profile publisher --format markdown --json
+readai knowledge export --output <path> --profile publisher --format obsidian --json
+readai knowledge search "keyword" --json
 ```
 
 当前已实现 `epub.validate`、`epub.export`、`notes.export`、`knowledge.export` 和 `knowledge.search`；knowledge export 只做文件级全库知识导出，默认不覆盖已有文件，不进入 MCP 未实现清单；knowledge search 只返回有界 snippet 和来源引用。
@@ -261,7 +261,7 @@ readany knowledge search "keyword" --json
 最终验收交付物还必须能被稳定归档。建议在 evidence 收齐后执行：
 
 ```bash
-pnpm --filter @readany/cli acceptance:assemble -- \
+pnpm --filter @readai/cli acceptance:assemble -- \
   --record <acceptance-record.md> \
   --evidence <evidence-json> \
   --evidence <agent-evidence-json> \
@@ -406,22 +406,22 @@ Draft 工作区 -> 用户编辑 / diff / history / validate / export
 CLI 相关改动必须跑：
 
 ```bash
-pnpm --filter @readany/cli check
-pnpm --filter @readany/cli test
-pnpm --filter @readany/cli build
+pnpm --filter @readai/cli check
+pnpm --filter @readai/cli test
+pnpm --filter @readai/cli build
 git diff --check
 ```
 
 触碰 core EPUB 能力时补跑：
 
 ```bash
-pnpm --filter @readany/core test -- src/epub/inspect.test.ts src/epub/draft.test.ts src/epub/chapter.test.ts src/epub/metadata.test.ts src/epub/diff.test.ts
+pnpm --filter @readai/core test -- src/epub/inspect.test.ts src/epub/draft.test.ts src/epub/chapter.test.ts src/epub/metadata.test.ts src/epub/diff.test.ts
 ```
 
 触碰桌面客户端或 Tauri bridge 时补跑：
 
 ```bash
-cargo test readany_cli --lib
+cargo test readai_cli --lib
 cargo check
 pnpm --filter app build
 ```
@@ -439,7 +439,7 @@ pnpm --filter app build
 - input schema 校验。
 - skill install / uninstall。
 - audit log 摘要。
-- `readany audit list --json` 和 MCP `audit.list` 摘要。
+- `readai audit list --json` 和 MCP `audit.list` 摘要。
 - draft history。
 - 原始 EPUB hash 不变。
 
@@ -447,7 +447,7 @@ pnpm --filter app build
 
 必须覆盖：
 
-- 临时 `READANY_HOME` seed 数据。
+- 临时 `READAI_HOME` seed 数据。
 - 临时 `AGENT_HOME` skill 安装。
 - CLI 读书库。
 - MCP `initialize`。
@@ -473,7 +473,7 @@ pnpm --filter app build
 
 ```text
 复制 MCP 配置
-  -> agent 启动 readany mcp serve
+  -> agent 启动 readai mcp serve
   -> tools/list 可见
   -> books.list 成功
   -> readonly 写工具被拒绝
@@ -498,7 +498,7 @@ pnpm --filter app build
 [ ] 有权限测试
 [ ] 有文档
 [ ] README / help / tools/list 状态一致
-[ ] 测试使用临时 READANY_HOME / AGENT_HOME
+[ ] 测试使用临时 READAI_HOME / AGENT_HOME
 ```
 
 MCP tool 额外要求：
@@ -677,10 +677,10 @@ M5 完成：
 
 ## 9. 验收记录
 
-每次 milestone 验收后，要在 `docs/readany-cli/acceptance/` 下新增记录，使用：
+每次 milestone 验收后，要在 `docs/readai-cli/acceptance/` 下新增记录，使用：
 
 ```text
-docs/readany-cli/acceptance/TEMPLATE.md
+docs/readai-cli/acceptance/TEMPLATE.md
 ```
 
 记录至少包含：
@@ -699,8 +699,8 @@ docs/readany-cli/acceptance/TEMPLATE.md
 
 M5 最终收口时还要补：
 
-- `pnpm --filter @readany/cli acceptance:validate -- --record <record.md> --evidence ... --strict-m5`
-- `pnpm --filter @readany/cli acceptance:finalize -- --record <record.md> --evidence ... --output <manifest.json>`
+- `pnpm --filter @readai/cli acceptance:validate -- --record <record.md> --evidence ... --strict-m5`
+- `pnpm --filter @readai/cli acceptance:finalize -- --record <record.md> --evidence ... --output <manifest.json>`
 
 其中 strict M5 的组合 evidence 至少包含：
 
@@ -712,8 +712,8 @@ M5 最终收口时还要补：
 外部 agent smoke 可先用下列命令形成自动化证据：
 
 ```bash
-pnpm --filter @readany/cli build
-pnpm --filter @readany/cli smoke:agent
+pnpm --filter @readai/cli build
+pnpm --filter @readai/cli smoke:agent
 ```
 
 该 smoke 通过 built CLI 的 stdio MCP 跑 readonly 发现/搜索、PDF fallback 章节读取、readonly 写入拒绝、editor draft 批量章节修改和 toc rebuild、publisher validate/export、audit、源 EPUB hash 不变，以及导出 EPUB 重新入库后的 inspect / chapter read 检查；真实 Codex / Claude Desktop / Cursor 客户端仍需单独手工记录。

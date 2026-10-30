@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/Icon";
 import { useLibraryStore } from "@/stores/library-store";
 import { type ThemeColors, fontSize, fontWeight, radius, spacing, useColors } from "@/styles/theme";
-import type { Book } from "@readany/core/types";
+import type { Book } from "@readai/core/types";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

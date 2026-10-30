@@ -8,7 +8,7 @@ use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager};
 
-const BUNDLED_CLI_RESOURCE_PATH: &str = "readany-cli/bin/readany.js";
+const BUNDLED_CLI_RESOURCE_PATH: &str = "readai-cli/bin/readai.js";
 
 #[derive(Serialize)]
 pub struct ReadAnyCliRunResult {
@@ -31,7 +31,7 @@ struct CliCommand {
 
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ReadAnyCliRunOptions {
+pub struct ReadaiCliRunOptions {
     audit_source: Option<String>,
     audit_failed_only: Option<bool>,
     audit_action_prefix: Option<String>,
@@ -60,7 +60,7 @@ pub struct EpubMetadataPatchOptions {
     subjects: Option<Vec<String>>,
 }
 
-fn args_for_action(action: &str, options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String> {
+fn args_for_action(action: &str, options: &ReadaiCliRunOptions) -> Result<Vec<String>, String> {
     match action {
         "version" => Ok(strings(&["--version"])),
         "install" => Ok(strings(&["install", "--user", "--json"])),
@@ -103,7 +103,7 @@ fn args_for_action(action: &str, options: &ReadAnyCliRunOptions) -> Result<Vec<S
     }
 }
 
-fn agent_setup_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String> {
+fn agent_setup_args(options: &ReadaiCliRunOptions) -> Result<Vec<String>, String> {
     let profile = match options.mcp_profile.as_deref().unwrap_or("readonly") {
         "readonly" | "editor" | "publisher" => options.mcp_profile.as_deref().unwrap_or("readonly"),
         _ => return Err("Unsupported MCP profile.".to_string()),
@@ -126,7 +126,7 @@ fn agent_setup_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, Strin
     ])
 }
 
-fn mcp_config_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String> {
+fn mcp_config_args(options: &ReadaiCliRunOptions) -> Result<Vec<String>, String> {
     let profile = match options.mcp_profile.as_deref().unwrap_or("readonly") {
         "readonly" | "editor" | "publisher" => options.mcp_profile.as_deref().unwrap_or("readonly"),
         _ => return Err("Unsupported MCP profile.".to_string()),
@@ -148,7 +148,7 @@ fn mcp_config_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String
     ])
 }
 
-fn doctor_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String> {
+fn doctor_args(options: &ReadaiCliRunOptions) -> Result<Vec<String>, String> {
     let profile = match options.mcp_profile.as_deref().unwrap_or("readonly") {
         "readonly" | "editor" | "publisher" => options.mcp_profile.as_deref().unwrap_or("readonly"),
         _ => return Err("Unsupported MCP profile.".to_string()),
@@ -177,7 +177,7 @@ fn strings(args: &[&str]) -> Vec<String> {
     args.iter().map(|arg| (*arg).to_string()).collect()
 }
 
-fn audit_list_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String> {
+fn audit_list_args(options: &ReadaiCliRunOptions) -> Result<Vec<String>, String> {
     let mut args = strings(&["audit", "list", "--json", "--limit"]);
     args.push(options.audit_limit.unwrap_or(8).clamp(1, 50).to_string());
 
@@ -211,7 +211,7 @@ fn audit_list_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String
     Ok(args)
 }
 
-fn epub_draft_create_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String> {
+fn epub_draft_create_args(options: &ReadaiCliRunOptions) -> Result<Vec<String>, String> {
     let book_id = normalized_entity_id(options.book_id.as_deref(), "book id")?;
     Ok(vec![
         "epub".to_string(),
@@ -224,7 +224,7 @@ fn epub_draft_create_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>,
     ])
 }
 
-fn epub_inspect_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String> {
+fn epub_inspect_args(options: &ReadaiCliRunOptions) -> Result<Vec<String>, String> {
     let book_id = normalized_entity_id(options.book_id.as_deref(), "book id")?;
     Ok(vec![
         "epub".to_string(),
@@ -236,7 +236,7 @@ fn epub_inspect_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, Stri
     ])
 }
 
-fn epub_chapter_read_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String> {
+fn epub_chapter_read_args(options: &ReadaiCliRunOptions) -> Result<Vec<String>, String> {
     let draft_id = normalized_entity_id(options.draft_id.as_deref(), "draft id")?;
     let chapter_id = normalized_entity_id(options.chapter_id.as_deref(), "chapter id")?;
     Ok(vec![
@@ -256,7 +256,7 @@ fn epub_chapter_read_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>,
 }
 
 fn epub_chapter_patch_args(
-    options: &ReadAnyCliRunOptions,
+    options: &ReadaiCliRunOptions,
     xhtml_path: Option<&Path>,
 ) -> Result<Vec<String>, String> {
     let draft_id = normalized_entity_id(options.draft_id.as_deref(), "draft id")?;
@@ -279,7 +279,7 @@ fn epub_chapter_patch_args(
 }
 
 fn epub_metadata_patch_args(
-    options: &ReadAnyCliRunOptions,
+    options: &ReadaiCliRunOptions,
     patch_path: Option<&Path>,
 ) -> Result<Vec<String>, String> {
     let draft_id = normalized_entity_id(options.draft_id.as_deref(), "draft id")?;
@@ -300,7 +300,7 @@ fn epub_metadata_patch_args(
 }
 
 fn epub_draft_read_args(
-    options: &ReadAnyCliRunOptions,
+    options: &ReadaiCliRunOptions,
     command: &str,
     profile: &str,
 ) -> Result<Vec<String>, String> {
@@ -315,7 +315,7 @@ fn epub_draft_read_args(
     ])
 }
 
-fn epub_export_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String> {
+fn epub_export_args(options: &ReadaiCliRunOptions) -> Result<Vec<String>, String> {
     let draft_id = normalized_entity_id(options.draft_id.as_deref(), "draft id")?;
     let output_path = normalized_export_path(options.output_path.as_deref())?;
     Ok(vec![
@@ -330,7 +330,7 @@ fn epub_export_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, Strin
     ])
 }
 
-fn epub_toc_rebuild_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String> {
+fn epub_toc_rebuild_args(options: &ReadaiCliRunOptions) -> Result<Vec<String>, String> {
     let draft_id = normalized_entity_id(options.draft_id.as_deref(), "draft id")?;
     Ok(vec![
         "epub".to_string(),
@@ -343,7 +343,7 @@ fn epub_toc_rebuild_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, 
     ])
 }
 
-fn epub_undo_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String> {
+fn epub_undo_args(options: &ReadaiCliRunOptions) -> Result<Vec<String>, String> {
     let draft_id = normalized_entity_id(options.draft_id.as_deref(), "draft id")?;
     let operation_id = normalized_entity_id(options.operation_id.as_deref(), "operation id")?;
     Ok(vec![
@@ -357,7 +357,7 @@ fn epub_undo_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String>
     ])
 }
 
-fn epub_draft_discard_args(options: &ReadAnyCliRunOptions) -> Result<Vec<String>, String> {
+fn epub_draft_discard_args(options: &ReadaiCliRunOptions) -> Result<Vec<String>, String> {
     let draft_id = normalized_entity_id(options.draft_id.as_deref(), "draft id")?;
     let mut args = vec![
         "epub".to_string(),
@@ -472,7 +472,7 @@ fn temp_patch_path(prefix: &str, extension: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_nanos())
         .unwrap_or(0);
-    env::temp_dir().join(format!("readany-{}-{}.{}", prefix, id, extension))
+    env::temp_dir().join(format!("readai-{}-{}.{}", prefix, id, extension))
 }
 
 fn normalized_audit_action_prefix(value: Option<&str>) -> Option<String> {
@@ -603,7 +603,7 @@ fn bundled_cli_command(resource_dir: Option<PathBuf>) -> Option<CliCommand> {
 fn dev_cli_command() -> Option<CliCommand> {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     node_cli_command(
-        manifest_dir.join("../../cli/dist/bin/readany.js"),
+        manifest_dir.join("../../cli/dist/bin/readai.js"),
         "workspace",
     )
 }
@@ -616,7 +616,7 @@ fn env_cli_command() -> Option<CliCommand> {
 
 fn path_cli_command() -> CliCommand {
     CliCommand {
-        program: "readany".to_string(),
+        program: "readai".to_string(),
         prefix_args: vec![],
         source: "path".to_string(),
     }
@@ -692,10 +692,10 @@ fn format_cli_spawn_error(cli_command: &CliCommand, error: &std::io::Error) -> S
 }
 
 #[tauri::command]
-pub async fn readany_cli_run(
+pub async fn readai_cli_run(
     app: AppHandle,
     action: String,
-    options: Option<ReadAnyCliRunOptions>,
+    options: Option<ReadaiCliRunOptions>,
 ) -> Result<ReadAnyCliRunResult, String> {
     let options = options.unwrap_or_default();
     let temp_patch = if action == "epub_chapter_patch" {
@@ -779,7 +779,7 @@ pub async fn readany_cli_run(
 mod tests {
     use super::{
         args_for_action, bundled_cli_command, dev_cli_command, format_cli_spawn_error,
-        resolve_cli_command, CliCommand, ReadAnyCliRunOptions, BUNDLED_CLI_RESOURCE_PATH,
+        resolve_cli_command, CliCommand, ReadaiCliRunOptions, BUNDLED_CLI_RESOURCE_PATH,
     };
     use std::fs;
     use std::io;
@@ -791,7 +791,7 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .expect("system time")
             .as_nanos();
-        let path = std::env::temp_dir().join(format!("readany-cli-{}-{}", name, id));
+        let path = std::env::temp_dir().join(format!("readai-cli-{}-{}", name, id));
         fs::create_dir_all(&path).expect("create temp dir");
         path
     }
@@ -825,11 +825,11 @@ mod tests {
     #[test]
     fn exposes_only_allowlisted_cli_actions() {
         assert_eq!(
-            args_for_action("version", &ReadAnyCliRunOptions::default()),
+            args_for_action("version", &ReadaiCliRunOptions::default()),
             Ok(vec!["--version".to_string()])
         );
         assert_eq!(
-            args_for_action("doctor", &ReadAnyCliRunOptions::default()),
+            args_for_action("doctor", &ReadaiCliRunOptions::default()),
             Ok(vec![
                 "doctor".to_string(),
                 "--json".to_string(),
@@ -840,9 +840,9 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "doctor",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     mcp_profile: Some("publisher".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -853,7 +853,7 @@ mod tests {
             ])
         );
         assert_eq!(
-            args_for_action("repair", &ReadAnyCliRunOptions::default()),
+            args_for_action("repair", &ReadaiCliRunOptions::default()),
             Ok(vec![
                 "repair".to_string(),
                 "--user".to_string(),
@@ -861,7 +861,7 @@ mod tests {
             ])
         );
         assert_eq!(
-            args_for_action("agent_uninstall", &ReadAnyCliRunOptions::default()),
+            args_for_action("agent_uninstall", &ReadaiCliRunOptions::default()),
             Ok(vec![
                 "agent".to_string(),
                 "uninstall".to_string(),
@@ -873,10 +873,10 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "agent_setup",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     mcp_profile: Some("readonly".to_string()),
                     mcp_client: Some("codex".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -892,14 +892,14 @@ mod tests {
         );
         assert!(args_for_action(
             "agent_setup",
-            &ReadAnyCliRunOptions {
+            &ReadaiCliRunOptions {
                 mcp_client: Some("vscode".to_string()),
-                ..ReadAnyCliRunOptions::default()
+                ..ReadaiCliRunOptions::default()
             }
         )
         .is_err());
         assert_eq!(
-            args_for_action("mcp_config", &ReadAnyCliRunOptions::default()),
+            args_for_action("mcp_config", &ReadaiCliRunOptions::default()),
             Ok(vec![
                 "mcp".to_string(),
                 "config".to_string(),
@@ -913,10 +913,10 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "mcp_config",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     mcp_profile: Some("publisher".to_string()),
                     mcp_client: Some("codex".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -931,22 +931,22 @@ mod tests {
         );
         assert!(args_for_action(
             "mcp_config",
-            &ReadAnyCliRunOptions {
+            &ReadaiCliRunOptions {
                 mcp_profile: Some("admin".to_string()),
-                ..ReadAnyCliRunOptions::default()
+                ..ReadaiCliRunOptions::default()
             }
         )
         .is_err());
         assert!(args_for_action(
             "mcp_config",
-            &ReadAnyCliRunOptions {
+            &ReadaiCliRunOptions {
                 mcp_client: Some("vscode".to_string()),
-                ..ReadAnyCliRunOptions::default()
+                ..ReadaiCliRunOptions::default()
             }
         )
         .is_err());
         assert_eq!(
-            args_for_action("audit_list", &ReadAnyCliRunOptions::default()),
+            args_for_action("audit_list", &ReadaiCliRunOptions::default()),
             Ok(vec![
                 "audit".to_string(),
                 "list".to_string(),
@@ -956,7 +956,7 @@ mod tests {
             ])
         );
         assert_eq!(
-            args_for_action("skill_install", &ReadAnyCliRunOptions::default()),
+            args_for_action("skill_install", &ReadaiCliRunOptions::default()),
             Ok(vec![
                 "skill".to_string(),
                 "install".to_string(),
@@ -964,7 +964,7 @@ mod tests {
             ])
         );
         assert_eq!(
-            args_for_action("skill_update", &ReadAnyCliRunOptions::default()),
+            args_for_action("skill_update", &ReadaiCliRunOptions::default()),
             Ok(vec![
                 "skill".to_string(),
                 "update".to_string(),
@@ -974,9 +974,9 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "epub_inspect",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     book_id: Some("book-1".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -991,9 +991,9 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "epub_draft_create",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     book_id: Some("book-1".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -1009,10 +1009,10 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "epub_chapter_read",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     draft_id: Some("draft-1".to_string()),
                     chapter_id: Some("chapter-1".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -1033,10 +1033,10 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "epub_chapter_patch",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     draft_id: Some("draft-1".to_string()),
                     chapter_id: Some("chapter-1".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -1055,9 +1055,9 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "epub_metadata_patch",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     draft_id: Some("draft-1".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -1075,9 +1075,9 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "epub_history",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     draft_id: Some("draft-1".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -1092,9 +1092,9 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "epub_diff",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     draft_id: Some("draft-1".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -1109,9 +1109,9 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "epub_validate",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     draft_id: Some("draft-1".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -1126,10 +1126,10 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "epub_export",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     draft_id: Some("draft-1".to_string()),
-                    output_path: Some("/tmp/readany-out.epub".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    output_path: Some("/tmp/readai-out.epub".to_string()),
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -1137,7 +1137,7 @@ mod tests {
                 "export".to_string(),
                 "draft-1".to_string(),
                 "--output".to_string(),
-                "/tmp/readany-out.epub".to_string(),
+                "/tmp/readai-out.epub".to_string(),
                 "--profile".to_string(),
                 "publisher".to_string(),
                 "--json".to_string()
@@ -1146,9 +1146,9 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "epub_toc_rebuild",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     draft_id: Some("draft-1".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -1164,10 +1164,10 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "epub_undo",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     draft_id: Some("draft-1".to_string()),
                     operation_id: Some("op-1".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -1183,10 +1183,10 @@ mod tests {
         assert_eq!(
             args_for_action(
                 "epub_draft_discard",
-                &ReadAnyCliRunOptions {
+                &ReadaiCliRunOptions {
                     draft_id: Some("draft-1".to_string()),
                     reason: Some("user rejected draft".to_string()),
-                    ..ReadAnyCliRunOptions::default()
+                    ..ReadaiCliRunOptions::default()
                 }
             ),
             Ok(vec![
@@ -1201,15 +1201,15 @@ mod tests {
                 "user rejected draft".to_string()
             ])
         );
-        assert!(args_for_action("shell", &ReadAnyCliRunOptions::default()).is_err());
+        assert!(args_for_action("shell", &ReadaiCliRunOptions::default()).is_err());
         assert!(
-            args_for_action("doctor --profile admin", &ReadAnyCliRunOptions::default()).is_err()
+            args_for_action("doctor --profile admin", &ReadaiCliRunOptions::default()).is_err()
         );
         assert!(args_for_action(
             "doctor",
-            &ReadAnyCliRunOptions {
+            &ReadaiCliRunOptions {
                 mcp_profile: Some("admin".to_string()),
-                ..ReadAnyCliRunOptions::default()
+                ..ReadaiCliRunOptions::default()
             }
         )
         .is_err());
@@ -1217,14 +1217,14 @@ mod tests {
 
     #[test]
     fn validates_epub_draft_create_options() {
-        assert!(args_for_action("epub_draft_create", &ReadAnyCliRunOptions::default()).is_err());
-        assert!(args_for_action("epub_inspect", &ReadAnyCliRunOptions::default()).is_err());
+        assert!(args_for_action("epub_draft_create", &ReadaiCliRunOptions::default()).is_err());
+        assert!(args_for_action("epub_inspect", &ReadaiCliRunOptions::default()).is_err());
 
         assert!(args_for_action(
             "epub_draft_create",
-            &ReadAnyCliRunOptions {
+            &ReadaiCliRunOptions {
                 book_id: Some("book 1".to_string()),
-                ..ReadAnyCliRunOptions::default()
+                ..ReadaiCliRunOptions::default()
             }
         )
         .is_err());
@@ -1232,20 +1232,20 @@ mod tests {
 
     #[test]
     fn validates_epub_draft_workspace_options() {
-        assert!(args_for_action("epub_history", &ReadAnyCliRunOptions::default()).is_err());
-        assert!(args_for_action("epub_chapter_read", &ReadAnyCliRunOptions::default()).is_err());
-        assert!(args_for_action("epub_chapter_patch", &ReadAnyCliRunOptions::default()).is_err());
-        assert!(args_for_action("epub_metadata_patch", &ReadAnyCliRunOptions::default()).is_err());
-        assert!(args_for_action("epub_diff", &ReadAnyCliRunOptions::default()).is_err());
-        assert!(args_for_action("epub_validate", &ReadAnyCliRunOptions::default()).is_err());
-        assert!(args_for_action("epub_export", &ReadAnyCliRunOptions::default()).is_err());
-        assert!(args_for_action("epub_toc_rebuild", &ReadAnyCliRunOptions::default()).is_err());
-        assert!(args_for_action("epub_undo", &ReadAnyCliRunOptions::default()).is_err());
-        assert!(args_for_action("epub_draft_discard", &ReadAnyCliRunOptions::default()).is_err());
+        assert!(args_for_action("epub_history", &ReadaiCliRunOptions::default()).is_err());
+        assert!(args_for_action("epub_chapter_read", &ReadaiCliRunOptions::default()).is_err());
+        assert!(args_for_action("epub_chapter_patch", &ReadaiCliRunOptions::default()).is_err());
+        assert!(args_for_action("epub_metadata_patch", &ReadaiCliRunOptions::default()).is_err());
+        assert!(args_for_action("epub_diff", &ReadaiCliRunOptions::default()).is_err());
+        assert!(args_for_action("epub_validate", &ReadaiCliRunOptions::default()).is_err());
+        assert!(args_for_action("epub_export", &ReadaiCliRunOptions::default()).is_err());
+        assert!(args_for_action("epub_toc_rebuild", &ReadaiCliRunOptions::default()).is_err());
+        assert!(args_for_action("epub_undo", &ReadaiCliRunOptions::default()).is_err());
+        assert!(args_for_action("epub_draft_discard", &ReadaiCliRunOptions::default()).is_err());
 
-        let invalid = ReadAnyCliRunOptions {
+        let invalid = ReadaiCliRunOptions {
             draft_id: Some("draft 1".to_string()),
-            ..ReadAnyCliRunOptions::default()
+            ..ReadaiCliRunOptions::default()
         };
         assert!(args_for_action("epub_history", &invalid).is_err());
         assert!(args_for_action("epub_chapter_read", &invalid).is_err());
@@ -1259,38 +1259,38 @@ mod tests {
 
         assert!(args_for_action(
             "epub_export",
-            &ReadAnyCliRunOptions {
+            &ReadaiCliRunOptions {
                 draft_id: Some("draft-1".to_string()),
                 output_path: None,
-                ..ReadAnyCliRunOptions::default()
+                ..ReadaiCliRunOptions::default()
             }
         )
         .is_err());
 
         assert!(args_for_action(
             "epub_export",
-            &ReadAnyCliRunOptions {
+            &ReadaiCliRunOptions {
                 draft_id: Some("draft-1".to_string()),
-                output_path: Some("/tmp/readany-out.txt".to_string()),
-                ..ReadAnyCliRunOptions::default()
+                output_path: Some("/tmp/readai-out.txt".to_string()),
+                ..ReadaiCliRunOptions::default()
             }
         )
         .is_err());
 
         assert!(args_for_action(
             "epub_undo",
-            &ReadAnyCliRunOptions {
+            &ReadaiCliRunOptions {
                 draft_id: Some("draft-1".to_string()),
                 operation_id: Some("op 1".to_string()),
-                ..ReadAnyCliRunOptions::default()
+                ..ReadaiCliRunOptions::default()
             }
         )
         .is_err());
 
-        let invalid_chapter = ReadAnyCliRunOptions {
+        let invalid_chapter = ReadaiCliRunOptions {
             draft_id: Some("draft-1".to_string()),
             chapter_id: Some("chapter 1".to_string()),
-            ..ReadAnyCliRunOptions::default()
+            ..ReadaiCliRunOptions::default()
         };
         assert!(args_for_action("epub_chapter_read", &invalid_chapter).is_err());
         assert!(args_for_action("epub_chapter_patch", &invalid_chapter).is_err());
@@ -1330,13 +1330,13 @@ mod tests {
 
     #[test]
     fn validates_audit_list_options() {
-        let options = ReadAnyCliRunOptions {
+        let options = ReadaiCliRunOptions {
             audit_source: Some("mcp".to_string()),
             audit_failed_only: Some(true),
             audit_action_prefix: Some("tools/call".to_string()),
             audit_date: Some("2026-06-16".to_string()),
             audit_limit: Some(500),
-            ..ReadAnyCliRunOptions::default()
+            ..ReadaiCliRunOptions::default()
         };
 
         assert_eq!(
@@ -1357,15 +1357,15 @@ mod tests {
             ])
         );
 
-        let invalid_source = ReadAnyCliRunOptions {
+        let invalid_source = ReadaiCliRunOptions {
             audit_source: Some("shell".to_string()),
-            ..ReadAnyCliRunOptions::default()
+            ..ReadaiCliRunOptions::default()
         };
         assert!(args_for_action("audit_list", &invalid_source).is_err());
 
-        let invalid_date = ReadAnyCliRunOptions {
+        let invalid_date = ReadaiCliRunOptions {
             audit_date: Some("2026-6-16".to_string()),
-            ..ReadAnyCliRunOptions::default()
+            ..ReadaiCliRunOptions::default()
         };
         assert!(args_for_action("audit_list", &invalid_date).is_err());
     }
@@ -1373,7 +1373,7 @@ mod tests {
     #[test]
     fn resolves_install_to_packaged_or_workspace_cli_before_path() {
         let root = temp_test_dir("bundle");
-        let cli = root.join("readany-cli/bin/readany.js");
+        let cli = root.join("readai-cli/bin/readai.js");
         fs::create_dir_all(cli.parent().expect("cli parent")).expect("mkdir");
         fs::write(&cli, "#!/usr/bin/env node\n").expect("write cli");
 
@@ -1385,7 +1385,7 @@ mod tests {
     #[test]
     fn resolves_agent_setup_to_packaged_or_workspace_cli_before_path() {
         let root = temp_test_dir("agent-bundle");
-        let cli = root.join("readany-cli/bin/readany.js");
+        let cli = root.join("readai-cli/bin/readai.js");
         fs::create_dir_all(cli.parent().expect("cli parent")).expect("mkdir");
         fs::write(&cli, "#!/usr/bin/env node\n").expect("write cli");
 
@@ -1397,7 +1397,7 @@ mod tests {
     #[test]
     fn resolves_management_actions_to_packaged_or_workspace_cli_before_path() {
         let root = temp_test_dir("management-bundle");
-        let cli = root.join("readany-cli/bin/readany.js");
+        let cli = root.join("readai-cli/bin/readai.js");
         fs::create_dir_all(cli.parent().expect("cli parent")).expect("mkdir");
         fs::write(&cli, "#!/usr/bin/env node\n").expect("write cli");
 
@@ -1422,7 +1422,7 @@ mod tests {
     #[test]
     fn leaves_data_and_draft_actions_on_path() {
         let root = temp_test_dir("path-actions");
-        let cli = root.join("readany-cli/bin/readany.js");
+        let cli = root.join("readai-cli/bin/readai.js");
         fs::create_dir_all(cli.parent().expect("cli parent")).expect("mkdir");
         fs::write(&cli, "#!/usr/bin/env node\n").expect("write cli");
 
@@ -1434,7 +1434,7 @@ mod tests {
             "epub_export",
         ] {
             let command = resolve_cli_command(action, Some(root.clone()));
-            assert_eq!(command.program, "readany", "{action}");
+            assert_eq!(command.program, "readai", "{action}");
             assert!(command.prefix_args.is_empty(), "{action}");
             assert_eq!(command.source, "path", "{action}");
         }
@@ -1446,7 +1446,7 @@ mod tests {
     fn explains_missing_node_for_bundled_cli_spawn_failures() {
         let command = CliCommand {
             program: "node".to_string(),
-            prefix_args: vec!["/Applications/ReadAny.app/readany-cli/bin/readany.js".to_string()],
+            prefix_args: vec!["/Applications/ReadAny.app/readai-cli/bin/readai.js".to_string()],
             source: "bundle".to_string(),
         };
         let error = io::Error::from(io::ErrorKind::NotFound);
@@ -1454,7 +1454,7 @@ mod tests {
 
         assert!(message.contains("bundled ReadAny CLI"));
         assert!(message.contains("Node.js was not found"));
-        assert!(message.contains("readany.js"));
+        assert!(message.contains("readai.js"));
     }
 
     #[test]
@@ -1477,7 +1477,7 @@ mod tests {
             .and_then(serde_json::Value::as_str)
             .expect("beforeBuildCommand");
         assert!(
-            before_build.contains("pnpm --filter @readany/cli build"),
+            before_build.contains("pnpm --filter @readai/cli build"),
             "Tauri beforeBuildCommand must build the bundled CLI before packaging",
         );
         assert!(
@@ -1493,11 +1493,11 @@ mod tests {
             resources
                 .get("../../cli/dist/")
                 .and_then(serde_json::Value::as_str),
-            Some("readany-cli/"),
-            "Tauri bundle resources must embed packages/cli/dist as readany-cli/",
+            Some("readai-cli/"),
+            "Tauri bundle resources must embed packages/cli/dist as readai-cli/",
         );
         assert_eq!(
-            BUNDLED_CLI_RESOURCE_PATH, "readany-cli/bin/readany.js",
+            BUNDLED_CLI_RESOURCE_PATH, "readai-cli/bin/readai.js",
             "Bundled CLI resolver must match the packaged resource layout",
         );
     }

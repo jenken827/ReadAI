@@ -3,7 +3,7 @@ import { useColors, withOpacity } from "@/styles/theme";
  * GoalsSection.tsx — Mobile goal progress rings + inline add form.
  * Feature-parity with desktop GoalsSection (packages/app/src/components/stats/GoalsSection.tsx).
  */
-import type { GoalPeriod, GoalProgress, GoalType, StatsDimension } from "@readany/core/stats";
+import type { GoalPeriod, GoalProgress, GoalType, StatsDimension } from "@readai/core/stats";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

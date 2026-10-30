@@ -47,7 +47,7 @@ export interface FileTransferOptions {
  *
  * `version` is the semver from the platform manifest, `commit` is the short git
  * hash the build was made from — injected at build time by the desktop bundler
- * (vite `__READANY_COMMIT__`) and by the mobile app config (`extra.commitHash`).
+ * (vite `__READAI_COMMIT__`) and by the mobile app config (`extra.commitHash`).
  * Builds without git information report `"dev"` (dev server) or `"unknown"`.
  */
 export interface BuildInfo {

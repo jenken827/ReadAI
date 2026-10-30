@@ -1,8 +1,8 @@
 import { KeyboardAwareScrollView } from "@/components/ui/KeyboardAwareScrollView";
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import { useSettingsStore } from "@/stores";
-import type { AIConfig, AIEndpoint } from "@readany/core/types";
-import { PROVIDER_CONFIGS, getDefaultBaseUrl } from "@readany/core/utils";
+import type { AIConfig, AIEndpoint } from "@readai/core/types";
+import { PROVIDER_CONFIGS, getDefaultBaseUrl } from "@readai/core/utils";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

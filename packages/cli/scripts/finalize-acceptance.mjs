@@ -65,7 +65,7 @@ function usage() {
   return `ReadAny M5 acceptance finalizer
 
 Usage:
-  pnpm --filter @readany/cli acceptance:finalize -- --record <m5-record.md> --evidence <evidence.json>... --output <manifest.json>
+  pnpm --filter @readai/cli acceptance:finalize -- --record <m5-record.md> --evidence <evidence.json>... --output <manifest.json>
 
 Options:
   --record <path>       Final M5 acceptance Markdown record.

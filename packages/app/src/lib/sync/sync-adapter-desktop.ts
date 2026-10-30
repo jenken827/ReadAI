@@ -1,10 +1,10 @@
-import { closeDB, initDatabase, resetDBCache, resetLocalDBCache } from "@readany/core/db";
+import { closeDB, initDatabase, resetDBCache, resetLocalDBCache } from "@readai/core/db";
 import { getDesktopDatabasePath, getDesktopLibraryRoot } from "@/lib/storage/desktop-library-root";
 /**
  * Desktop (Tauri) sync adapter — implements ISyncAdapter
  * using Tauri invoke commands and @tauri-apps/plugin-fs.
  */
-import type { ISyncAdapter } from "@readany/core/sync";
+import type { ISyncAdapter } from "@readai/core/sync";
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
 import { join, tempDir } from "@tauri-apps/api/path";
@@ -61,7 +61,7 @@ export class DesktopSyncAdapter implements ISyncAdapter {
   }
 
   async getDatabasePath(): Promise<string> {
-    return getDesktopDatabasePath("readany.db");
+    return getDesktopDatabasePath("readai.db");
   }
 
   async getTempDir(): Promise<string> {

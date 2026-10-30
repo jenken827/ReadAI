@@ -87,7 +87,7 @@ importers:
       '@radix-ui/react-tooltip':
         specifier: ^1.1.6
         version: 1.2.8(@types/react-dom@19.2.3(@types/react@19.1.17))(@types/react@19.1.17)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
-      '@readany/core':
+      '@readai/core':
         specifier: workspace:*
         version: link:../core
       '@tauri-apps/api':
@@ -298,7 +298,7 @@ importers:
       '@react-navigation/native-stack':
         specifier: ^7.14.4
         version: 7.14.4(@react-navigation/native@7.1.33(react-native@0.81.5(@babel/core@7.29.0)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0))(react-native-safe-area-context@5.6.2(react-native@0.81.5(@babel/core@7.29.0)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0))(react-native-screens@4.16.0(react-native@0.81.5(@babel/core@7.29.0)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0))(react-native@0.81.5(@babel/core@7.29.0)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0)
-      '@readany/core':
+      '@readai/core':
         specifier: workspace:*
         version: link:../core
       '@zip.js/zip.js':
@@ -488,7 +488,7 @@ importers:
 
   packages/cli:
     dependencies:
-      '@readany/core':
+      '@readai/core':
         specifier: workspace:*
         version: link:../core
       pdfjs-dist:

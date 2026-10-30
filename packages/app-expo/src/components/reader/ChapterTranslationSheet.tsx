@@ -10,10 +10,10 @@
 
 import { CheckIcon, EyeIcon, EyeOffIcon, LanguagesIcon, Trash2Icon, XIcon } from "@/components/ui/Icon";
 import { useEinkModalAnimation } from "@/hooks/use-eink";
-import type { ChapterTranslationState } from "@readany/core/hooks";
+import type { ChapterTranslationState } from "@readai/core/hooks";
 import { useSettingsStore } from "@/stores";
-import type { TranslationTargetLang } from "@readany/core/types/translation";
-import { TRANSLATOR_LANGS } from "@readany/core/types/translation";
+import type { TranslationTargetLang } from "@readai/core/types/translation";
+import { TRANSLATOR_LANGS } from "@readai/core/types/translation";
 import { type ThemeColors, fontSize, useColors } from "@/styles/theme";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

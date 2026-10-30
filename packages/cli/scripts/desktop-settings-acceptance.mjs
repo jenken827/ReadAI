@@ -53,7 +53,7 @@ function usage() {
   return `ReadAny desktop External AI settings acceptance helper
 
 Usage:
-  pnpm --filter @readany/cli acceptance:desktop -- --snapshot <copied-settings-snapshot.json> [options]
+  pnpm --filter @readai/cli acceptance:desktop -- --snapshot <copied-settings-snapshot.json> [options]
 
 Options:
   --evidence <path>       Write JSON evidence to this path.
@@ -107,7 +107,7 @@ function createChecks(snapshot) {
     { name: "doctor.present", ok: Boolean(snapshot.doctor) },
     { name: "doctor.distribution", ok: typeof snapshot.doctor?.distribution?.builtBundle === "boolean" },
     { name: "skill.status", ok: Boolean(snapshot.skill) },
-    { name: "mcp.config", ok: Boolean(snapshot.mcp?.config) && /readany/i.test(JSON.stringify(snapshot.mcp.config)) },
+    { name: "mcp.config", ok: Boolean(snapshot.mcp?.config) && /readai/i.test(JSON.stringify(snapshot.mcp.config)) },
     { name: "tools.list", ok: tools.count > 0 },
     { name: "audit.list", ok: audit.checked },
     { name: "last.action", ok: Boolean(snapshot.lastAction?.action) },

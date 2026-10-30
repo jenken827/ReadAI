@@ -174,25 +174,25 @@ ReadAny CLI 不是单一命令工具，而是一组逐步开放的本地能力�
 当前代码已经实现：
 
 1. CLI 独立 package：`packages/cli`。
-2. `readany doctor`、`readany install`、`readany uninstall`。
-3. `readany skill install`、`readany skill uninstall`、`readany skill status`。
-4. `readany tools list`。
-5. `readany books list/search`、`readany book get`。
-6. `readany notes search`、`readany highlights search`。
-7. `readany bookmarks list`、`readany skills list`。
-8. `readany chapters list`、`readany chapter get` 的章节视图：优先 indexed chunks；未索引 EPUB fallback 到真实 EPUB spine/manifest；未索引 PDF fallback 到 page text。
-9. `readany rag search --book <book-id>` 的 BM25 chunk 检索。
-10. `readany epub inspect <book-id> --profile editor` 的只读 EPUB 结构检查。
-11. `readany epub draft create <book-id> --profile editor` 的受控 EPUB draft workspace 创建。
-12. `readany epub chapter read <draft-id> <chapter-id> --profile editor` 的 draft 章节读取。
-13. `readany epub chapter patch <draft-id> <chapter-id> --xhtml <file> --profile editor` 的 draft 章节替换。
-14. `readany epub metadata patch <draft-id> --patch <file> --profile editor` 的 draft 元数据修改。
-15. `readany epub history <draft-id> --profile editor` 的 draft operation history 读取。
-16. `readany epub diff <draft-id> --profile editor` 的 draft/source EPUB entry 差异查看。
-17. `readany epub validate <draft-id> --profile publisher` 的 active draft 结构和引用校验。
-18. `readany epub export <draft-id> --output <path> --profile publisher` 的 active valid draft 新 EPUB 导出。
-19. `readany audit list --json` 的 CLI/MCP 审计日志读取。
-20. `readany mcp serve --profile readonly` 的 stdio JSON-RPC 最小协议。
+2. `readai doctor`、`readai install`、`readai uninstall`。
+3. `readai skill install`、`readai skill uninstall`、`readai skill status`。
+4. `readai tools list`。
+5. `readai books list/search`、`readai book get`。
+6. `readai notes search`、`readai highlights search`。
+7. `readai bookmarks list`、`readai skills list`。
+8. `readai chapters list`、`readai chapter get` 的章节视图：优先 indexed chunks；未索引 EPUB fallback 到真实 EPUB spine/manifest；未索引 PDF fallback 到 page text。
+9. `readai rag search --book <book-id>` 的 BM25 chunk 检索。
+10. `readai epub inspect <book-id> --profile editor` 的只读 EPUB 结构检查。
+11. `readai epub draft create <book-id> --profile editor` 的受控 EPUB draft workspace 创建。
+12. `readai epub chapter read <draft-id> <chapter-id> --profile editor` 的 draft 章节读取。
+13. `readai epub chapter patch <draft-id> <chapter-id> --xhtml <file> --profile editor` 的 draft 章节替换。
+14. `readai epub metadata patch <draft-id> --patch <file> --profile editor` 的 draft 元数据修改。
+15. `readai epub history <draft-id> --profile editor` 的 draft operation history 读取。
+16. `readai epub diff <draft-id> --profile editor` 的 draft/source EPUB entry 差异查看。
+17. `readai epub validate <draft-id> --profile publisher` 的 active draft 结构和引用校验。
+18. `readai epub export <draft-id> --output <path> --profile publisher` 的 active valid draft 新 EPUB 导出。
+19. `readai audit list --json` 的 CLI/MCP 审计日志读取。
+20. `readai mcp serve --profile readonly` 的 stdio JSON-RPC 最小协议。
 21. 桌面客户端设置页里的外部 AI 访问入口与 readonly MCP 配置复制。
 
 当前 MCP 只暴露：
@@ -226,8 +226,8 @@ epub.export
 第一阶段只需要跑通：
 
 1. CLI 独立 package。
-2. `readany doctor`。
-3. `readany mcp serve --profile readonly`。
+2. `readai doctor`。
+3. `readai mcp serve --profile readonly`。
 4. 书库、书籍、笔记、高亮的只读查询。
 5. Skill 安装到通用 agent 目录。
 6. 桌面客户端设置页能管理 CLI 和 Skill 状态。

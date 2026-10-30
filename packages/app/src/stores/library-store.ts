@@ -10,10 +10,10 @@ import {
   createEmptyImportBooksResult,
   createImportDuplicateIndex,
   findDuplicateBookByHash,
-} from "@readany/core";
-import { debouncedSave, loadFromFS } from "@readany/core/stores/persist";
-import { useVectorModelStore } from "@readany/core/stores/vector-model-store";
-import type { Book, BookGroup, LibraryFilter, SortField, SortOrder } from "@readany/core/types";
+} from "@readai/core";
+import { debouncedSave, loadFromFS } from "@readai/core/stores/persist";
+import { useVectorModelStore } from "@readai/core/stores/vector-model-store";
+import type { Book, BookGroup, LibraryFilter, SortField, SortOrder } from "@readai/core/types";
 import { create } from "zustand";
 
 interface EpubMeta {
@@ -420,7 +420,7 @@ async function restoreDeletedDesktopBook(bookId: string, filePath: string): Prom
   const { relativePath, destPath } =
     ext === "txt"
       ? await (async () => {
-          const { TxtToEpubConverter } = await import("@readany/core/utils/txt-to-epub");
+          const { TxtToEpubConverter } = await import("@readai/core/utils/txt-to-epub");
           const { readFile, writeFile, mkdir } = await import("@tauri-apps/plugin-fs");
           const { join } = await import("@tauri-apps/api/path");
           const rawBytes = await readFile(filePath);
@@ -445,7 +445,7 @@ async function restoreDeletedDesktopBook(bookId: string, filePath: string): Prom
         ? await (async () => {
             const [{ UmdToEpubConverter }, fflate, { readFile, writeFile, mkdir }, { join }] =
               await Promise.all([
-                import("@readany/core/utils/umd-to-epub"),
+                import("@readai/core/utils/umd-to-epub"),
                 import("foliate-js/vendor/fflate.js"),
                 import("@tauri-apps/plugin-fs"),
                 import("@tauri-apps/api/path"),
@@ -598,7 +598,7 @@ async function inspectDeletedDesktopBookCandidate(
 
   if (ext === "txt") {
     try {
-      const { TxtToEpubConverter } = await import("@readany/core/utils/txt-to-epub");
+      const { TxtToEpubConverter } = await import("@readai/core/utils/txt-to-epub");
       const { readFile } = await import("@tauri-apps/plugin-fs");
       const rawBytes = await readFile(filePath);
       const txtFile = new File(
@@ -617,7 +617,7 @@ async function inspectDeletedDesktopBookCandidate(
   if (ext === "umd") {
     try {
       const [{ UmdToEpubConverter }, fflate, { readFile }] = await Promise.all([
-        import("@readany/core/utils/umd-to-epub"),
+        import("@readai/core/utils/umd-to-epub"),
         import("foliate-js/vendor/fflate.js"),
         import("@tauri-apps/plugin-fs"),
       ]);
@@ -922,7 +922,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 
           // For TXT files, convert to EPUB first before storing
           if (ext === "txt") {
-            const { TxtToEpubConverter } = await import("@readany/core/utils/txt-to-epub");
+            const { TxtToEpubConverter } = await import("@readai/core/utils/txt-to-epub");
             const { readFile } = await import("@tauri-apps/plugin-fs");
             const rawBytes = await readFile(filePath);
             const txtFile = new File(
@@ -948,7 +948,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
           // For UMD files, parse and convert to EPUB before storing
           if (ext === "umd") {
             const [{ UmdToEpubConverter }, fflate, { readFile }] = await Promise.all([
-              import("@readany/core/utils/umd-to-epub"),
+              import("@readai/core/utils/umd-to-epub"),
               import("foliate-js/vendor/fflate.js"),
               import("@tauri-apps/plugin-fs"),
             ]);

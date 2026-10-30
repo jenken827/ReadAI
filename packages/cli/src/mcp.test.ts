@@ -2,7 +2,7 @@ import Database from "better-sqlite3";
 import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildStoreOnlyZip, type ZipEntry } from "@readany/core/utils/store-only-zip";
+import { buildStoreOnlyZip, type ZipEntry } from "@readai/core/utils/store-only-zip";
 import { describe, expect, it } from "vitest";
 import { getAuditLogFilePath } from "./audit-log.js";
 import { ensureCoreInitialized, resetCoreForTests } from "./data.js";
@@ -91,13 +91,13 @@ function buildSimplePdf(pages: string[]): Uint8Array {
 }
 
 async function createEnv() {
-  const root = await mkdtemp(join(tmpdir(), "readany-cli-mcp-"));
+  const root = await mkdtemp(join(tmpdir(), "readai-cli-mcp-"));
   const dataRoot = join(root, "library");
   await mkdir(dataRoot, { recursive: true });
   await mkdir(join(dataRoot, "books"), { recursive: true });
   return {
     ...process.env,
-    READANY_HOME: dataRoot,
+    READAI_HOME: dataRoot,
     AGENT_HOME: join(root, "agent"),
   } as NodeJS.ProcessEnv;
 }
@@ -105,7 +105,7 @@ async function createEnv() {
 async function seedBook(env: NodeJS.ProcessEnv): Promise<void> {
   await resetCoreForTests();
   await ensureCoreInitialized(env);
-  const db = new Database(join(env.READANY_HOME!, "readany.db"));
+  const db = new Database(join(env.READAI_HOME!, "readai.db"));
   db.exec(`
     INSERT INTO books (
       id, file_path, format, title, author, publisher, language, isbn, description,
@@ -148,9 +148,9 @@ async function seedBook(env: NodeJS.ProcessEnv): Promise<void> {
     );
   `);
   db.close();
-  await writeFile(join(env.READANY_HOME!, "books", "mcp.epub"), buildInspectableEpub());
+  await writeFile(join(env.READAI_HOME!, "books", "mcp.epub"), buildInspectableEpub());
 
-  const localDb = new Database(join(env.READANY_HOME!, "readany_local.db"));
+  const localDb = new Database(join(env.READAI_HOME!, "readai_local.db"));
   localDb.exec(`
     INSERT INTO chunks (
       id, book_id, chapter_index, chapter_title, content, token_count,
@@ -180,7 +180,7 @@ describe("mcp", () => {
     const response = await handleMcpRequest({ method: "initialize" }, "readonly", await createEnv());
     expect(response).toMatchObject({
       capabilities: { tools: {} },
-      serverInfo: { name: "readany" },
+      serverInfo: { name: "readai" },
     });
   });
 
@@ -195,7 +195,7 @@ describe("mcp", () => {
     expect(response).toEqual({});
 
     const auditPath = getAuditLogFilePath(
-      join(env.READANY_HOME!, "logs", "cli"),
+      join(env.READAI_HOME!, "logs", "cli"),
       new Date().toISOString(),
     );
     const auditContent = await readFile(auditPath, "utf8");
@@ -251,9 +251,9 @@ describe("mcp", () => {
         destructiveHint: false,
       },
       _meta: {
-        "readany/risk": "low",
-        "readany/scopes": ["book.read"],
-        "readany/minimumProfile": "readonly",
+        "readai/risk": "low",
+        "readai/scopes": ["book.read"],
+        "readai/minimumProfile": "readonly",
       },
     });
     expect(tools.find((tool) => tool.name === "epub.chapter.patch")).toMatchObject({
@@ -263,9 +263,9 @@ describe("mcp", () => {
         destructiveHint: true,
       },
       _meta: {
-        "readany/risk": "medium",
-        "readany/scopes": ["epub.draft"],
-        "readany/minimumProfile": "editor",
+        "readai/risk": "medium",
+        "readai/scopes": ["epub.draft"],
+        "readai/minimumProfile": "editor",
       },
     });
     expect(tools.find((tool) => tool.name === "epub.export")).toMatchObject({
@@ -275,9 +275,9 @@ describe("mcp", () => {
         destructiveHint: true,
       },
       _meta: {
-        "readany/risk": "high",
-        "readany/scopes": ["epub.export"],
-        "readany/minimumProfile": "publisher",
+        "readai/risk": "high",
+        "readai/scopes": ["epub.export"],
+        "readai/minimumProfile": "publisher",
       },
     });
   });
@@ -308,9 +308,9 @@ describe("mcp", () => {
           destructiveHint,
         },
         _meta: {
-          "readany/risk": registeredTool.risk,
-          "readany/scopes": registeredTool.scopes,
-          "readany/minimumProfile": minimumProfile,
+          "readai/risk": registeredTool.risk,
+          "readai/scopes": registeredTool.scopes,
+          "readai/minimumProfile": minimumProfile,
         },
       });
     }
@@ -444,9 +444,9 @@ describe("mcp", () => {
   it("reads the latest reader context snapshot", async () => {
     const env = await createEnv();
     await seedBook(env);
-    await mkdir(join(env.READANY_HOME!, "readany-store"), { recursive: true });
+    await mkdir(join(env.READAI_HOME!, "readai-store"), { recursive: true });
     await writeFile(
-      join(env.READANY_HOME!, "readany-store", "reader-context.json"),
+      join(env.READAI_HOME!, "readai-store", "reader-context.json"),
       JSON.stringify({
         bookId: "mcp-book",
         bookTitle: "MCP for Readers",
@@ -520,7 +520,7 @@ describe("mcp", () => {
   it("gates notes.export by publisher profile and writes an export file", async () => {
     const env = await createEnv();
     await seedBook(env);
-    const outputPath = join(env.READANY_HOME!, "exports", "mcp-notes.md");
+    const outputPath = join(env.READAI_HOME!, "exports", "mcp-notes.md");
 
     const readonlyResponse = await handleMcpRequest(
       {
@@ -577,7 +577,7 @@ describe("mcp", () => {
   it("gates knowledge.export by publisher profile and writes an export file", async () => {
     const env = await createEnv();
     await seedBook(env);
-    const outputPath = join(env.READANY_HOME!, "exports", "knowledge.md");
+    const outputPath = join(env.READAI_HOME!, "exports", "knowledge.md");
 
     const readonlyResponse = await handleMcpRequest(
       {
@@ -761,7 +761,7 @@ describe("mcp", () => {
     env.READANY_AUDIT_ENABLED = "1";
     const sensitiveValues = [
       "secret-mcp-query",
-      "sk-readany-mcp-secret",
+      "sk-readai-mcp-secret",
       "s3://reader:sync-token@example.test/library",
     ];
     await handleMcpRequest(
@@ -861,7 +861,7 @@ describe("mcp", () => {
   it("gates epub.draft.create by editor profile and creates a draft", async () => {
     const env = await createEnv();
     await seedBook(env);
-    const sourcePath = join(env.READANY_HOME!, "books", "mcp.epub");
+    const sourcePath = join(env.READAI_HOME!, "books", "mcp.epub");
     const sourceBefore = await readFile(sourcePath);
 
     const readonlyResponse = await handleMcpRequest(
@@ -912,7 +912,7 @@ describe("mcp", () => {
       },
     });
     expect(await readFile(sourcePath)).toEqual(sourceBefore);
-    expect(await readFile(join(env.READANY_HOME!, parsed.data.draft.draftFilePath))).toEqual(
+    expect(await readFile(join(env.READAI_HOME!, parsed.data.draft.draftFilePath))).toEqual(
       sourceBefore,
     );
   });
@@ -1577,14 +1577,14 @@ describe("mcp", () => {
         },
       },
     });
-    expect(String(publisherText)).not.toContain(env.READANY_HOME);
+    expect(String(publisherText)).not.toContain(env.READAI_HOME);
   });
 
   it("gates epub.export by publisher profile and writes a new EPUB", async () => {
     const env = await createEnv();
     env.READANY_AUDIT_ENABLED = "1";
     await seedBook(env);
-    const sourcePath = join(env.READANY_HOME!, "books", "mcp.epub");
+    const sourcePath = join(env.READAI_HOME!, "books", "mcp.epub");
     const sourceBytes = await readFile(sourcePath);
     const createResponse = await handleMcpRequest(
       {
@@ -1597,7 +1597,7 @@ describe("mcp", () => {
     const createText = (createResponse as { content: Array<{ text: string }> }).content[0].text;
     const draftId = (JSON.parse(createText) as { data: { draft: { draftId: string } } }).data.draft
       .draftId;
-    const outputPath = join(env.READANY_HOME!, "..", "exports", "mcp-export.epub");
+    const outputPath = join(env.READAI_HOME!, "..", "exports", "mcp-export.epub");
 
     const editorResponse = await handleMcpRequest(
       {
@@ -1722,7 +1722,7 @@ describe("mcp", () => {
     const draft = (JSON.parse(createText) as {
       data: { draft: { draftId: string; draftFilePath: string } };
     }).data.draft;
-    await writeFile(join(env.READANY_HOME!, draft.draftFilePath), buildInvalidMissingResourceEpub());
+    await writeFile(join(env.READAI_HOME!, draft.draftFilePath), buildInvalidMissingResourceEpub());
 
     const validateResponse = await handleMcpRequest(
       {
@@ -1749,7 +1749,7 @@ describe("mcp", () => {
       },
     });
 
-    const outputPath = join(env.READANY_HOME!, "..", "exports", "invalid-mcp-export.epub");
+    const outputPath = join(env.READAI_HOME!, "..", "exports", "invalid-mcp-export.epub");
     const exportResponse = await handleMcpRequest(
       {
         method: "tools/call",
@@ -1939,7 +1939,7 @@ describe("mcp", () => {
     const env = await createEnv();
     await resetCoreForTests();
     await ensureCoreInitialized(env);
-    const db = new Database(join(env.READANY_HOME!, "readany.db"));
+    const db = new Database(join(env.READAI_HOME!, "readai.db"));
     db.exec(`
       INSERT INTO books (
         id, file_path, format, title, author, publisher, language, isbn, description,
@@ -1954,7 +1954,7 @@ describe("mcp", () => {
       );
     `);
     db.close();
-    await writeFile(join(env.READANY_HOME!, "books", "fallback.epub"), buildInspectableEpub());
+    await writeFile(join(env.READAI_HOME!, "books", "fallback.epub"), buildInspectableEpub());
 
     const listResponse = await handleMcpRequest(
       {
@@ -2019,7 +2019,7 @@ describe("mcp", () => {
     const env = await createEnv();
     await resetCoreForTests();
     await ensureCoreInitialized(env);
-    const db = new Database(join(env.READANY_HOME!, "readany.db"));
+    const db = new Database(join(env.READAI_HOME!, "readai.db"));
     db.exec(`
       INSERT INTO books (
         id, file_path, format, title, author, publisher, language, isbn, description,
@@ -2035,7 +2035,7 @@ describe("mcp", () => {
     `);
     db.close();
     await writeFile(
-      join(env.READANY_HOME!, "books", "pdf-fallback.pdf"),
+      join(env.READAI_HOME!, "books", "pdf-fallback.pdf"),
       buildSimplePdf(["PDF fallback agents", "Second page for fallback"]),
     );
 
@@ -2140,7 +2140,7 @@ describe("mcp", () => {
           method: "tools/call",
           params: {
             name: tool.name,
-            arguments: { __readanyUnexpected: true },
+            arguments: { __readaiUnexpected: true },
           },
         },
         "admin",
@@ -2309,7 +2309,7 @@ describe("mcp", () => {
     env.READANY_AUDIT_ENABLED = "1";
     const sensitiveValues = [
       "secret-search-text",
-      "sk-readany-audit-secret",
+      "sk-readai-audit-secret",
       "webdav://reader:sync-token@example.test/books",
     ];
     await handleMcpRequest(
@@ -2325,7 +2325,7 @@ describe("mcp", () => {
     );
 
     const auditPath = getAuditLogFilePath(
-      join(env.READANY_HOME!, "logs", "cli"),
+      join(env.READAI_HOME!, "logs", "cli"),
       new Date().toISOString(),
     );
     const auditContent = await readFile(auditPath, "utf8");

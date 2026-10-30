@@ -1,4 +1,4 @@
-import type { EmbeddingModel, SearchMode, VectorModelConfig } from "@readany/core/types";
+import type { EmbeddingModel, SearchMode, VectorModelConfig } from "@readai/core/types";
 
 type PersistedVectorModelState = {
   vectorModels?: VectorModelConfig[];
@@ -11,7 +11,7 @@ const SEARCH_MODES = new Set<SearchMode>(["bm25", "hybrid", "vector"]);
 let configuredEmbeddingKey: string | null = null;
 
 async function clearConfiguredEmbedding(): Promise<void> {
-  const { clearSearchConfiguration } = await import("@readany/core/rag");
+  const { clearSearchConfiguration } = await import("@readai/core/rag");
   clearSearchConfiguration();
   configuredEmbeddingKey = null;
 }
@@ -35,10 +35,10 @@ function getEnvEmbeddingConfig(env: NodeJS.ProcessEnv): VectorModelConfig | null
 async function readPersistedVectorModelConfig(
   env: NodeJS.ProcessEnv,
 ): Promise<VectorModelConfig | null> {
-  const { getPlatformService } = await import("@readany/core/services");
+  const { getPlatformService } = await import("@readai/core/services");
   const platform = getPlatformService();
   const appData = await platform.getAppDataDir();
-  const filePath = await platform.joinPath(appData, "readany-store", "vector-model.json");
+  const filePath = await platform.joinPath(appData, "readai-store", "vector-model.json");
 
   let state: PersistedVectorModelState | null = null;
   try {
@@ -96,7 +96,7 @@ export async function configureRagSearchForCli(
   const key = `${model.url}\n${model.modelId}\n${model.apiKey}`;
   if (configuredEmbeddingKey === key) return { embeddingConfigured: true };
 
-  const { EmbeddingService, configureSearch, normalizeEmbeddingEndpoint } = await import("@readany/core/rag");
+  const { EmbeddingService, configureSearch, normalizeEmbeddingEndpoint } = await import("@readai/core/rag");
   configureSearch(
     new EmbeddingService({
       model: toEmbeddingModel(model),

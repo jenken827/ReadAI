@@ -1,4 +1,4 @@
-import type { ITTSPlayer, TTSConfig } from "@readany/core/tts";
+import type { ITTSPlayer, TTSConfig } from "@readai/core/tts";
 /**
  * ExpoSpeechTTSPlayer — ITTSPlayer backed by expo-speech (native OS TTS).
  */

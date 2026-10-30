@@ -337,7 +337,7 @@
     "syncS3Region": "리전",
     "syncS3Bucket": "버킷",
     "syncS3RemoteRoot": "동기화 폴더",
-    "syncS3RemoteRootDesc": "이 버킷 안에서 사용할 폴더 접두사를 선택하세요. apps/readany처럼 중첩 경로도 지원해요.",
+    "syncS3RemoteRootDesc": "이 버킷 안에서 사용할 폴더 접두사를 선택하세요. apps/readai처럼 중첩 경로도 지원해요.",
     "syncS3AccessKeyId": "Access Key ID",
     "syncS3SecretAccessKey": "Secret Access Key",
     "syncS3PathStyle": "경로 스타일 URL 사용",
@@ -451,17 +451,17 @@
       "overview": {
         "title": "외부 AI 액세스 Beta",
         "description": "CLI, Skill, 클라이언트 검색 폴더, MCP 설정을 확인해요. 복구는 현재 선택한 profile을 사용해요.",
-        "mcpConfigHint": "MCP config는 일반 설정 파일에 readany가 있다는 뜻이에요. 실제 클라이언트에 로드됐는지는 재시작하거나 새 세션에서 확인하세요."
+        "mcpConfigHint": "MCP config는 일반 설정 파일에 readai가 있다는 뜻이에요. 실제 클라이언트에 로드됐는지는 재시작하거나 새 세션에서 확인하세요."
       },
       "cli": {
-        "title": "readany CLI",
+        "title": "readai CLI",
         "description": "데스크톱 앱은 승인된 CLI 검사만 실행하고 임의 shell 명령은 열지 않아요.",
         "notInstalledOrPath": "설치되지 않았거나 PATH에서 사용할 수 없음",
         "runtimeEvidence": "런타임 / 패키징 증거"
       },
       "agent": {
         "title": "Agent 초기화",
-        "description": "이 명령을 외부 AI에 복사하세요. readany CLI와 Skill을 설치하고 MCP 설정 조각을 반환해요.",
+        "description": "이 명령을 외부 AI에 복사하세요. readai CLI와 Skill을 설치하고 MCP 설정 조각을 반환해요.",
         "clientDiscoveryStatus": "클라이언트 검색 상태",
         "clientDiscoveryEmpty": "진단을 실행하면 클라이언트 Skill 검색 상태가 표시돼요.",
         "mcpConfigStatus": "MCP 설정 상태",
@@ -501,13 +501,13 @@
         "success": "명령이 성공적으로 완료됐어요.",
         "exitStatus": "명령 종료 코드 {{status}}",
         "accessUninstalled": "외부 AI 접속이 제거되었습니다.",
-        "cliUninstalled": "readany CLI가 제거되었습니다."
+        "cliUninstalled": "readai CLI가 제거되었습니다."
       },
       "skillPrompt": {
-        "intro": "readany 외부 AI Skill을 바로 설치하고 활성화해 주세요.",
+        "intro": "readai 외부 AI Skill을 바로 설치하고 활성화해 주세요.",
         "execute": "단계 설명만 하지 말고 설치 경로 표도 출력하지 말고, 다음을 직접 실행해 주세요:",
         "mergeConfig": "현재 AI 클라이언트 설정을 수정할 수 있으면 MCP 설정을 직접 병합하세요. 아니면 필요한 최소 설정 조각만 주세요.",
-        "done": "완료 후에는 다음만 답하세요: readany Skill이 설치되었습니다. 현재 AI 클라이언트를 재시작하거나 새 세션을 열어 주세요.",
+        "done": "완료 후에는 다음만 답하세요: readai Skill이 설치되었습니다. 현재 AI 클라이언트를 재시작하거나 새 세션을 열어 주세요.",
         "protectBooks": "내 책 내용을 수정, 내보내기, 삭제하지 마세요."
       },
       "status": {
@@ -535,7 +535,7 @@
         "unmanaged": "비관리",
         "checked": "확인됨",
         "notFound": "찾을 수 없음",
-        "containsReadAny": "readany 포함",
+        "containsReadAny": "readai 포함",
         "needsConfig": "설정 필요"
       },
       "actions": {
@@ -599,7 +599,7 @@
           "ok": "better-sqlite3를 라이브러리와 MCP 데이터 명령에 사용할 수 있어요.",
           "fail": "better-sqlite3를 사용할 수 없어 라이브러리와 MCP 데이터 명령이 실패할 수 있어요."
         },
-        "readanyHome": {
+        "readaiHome": {
           "name": "ReadAI 홈",
           "ok": "ReadAI 홈에 쓸 수 있어요.",
           "fail": "ReadAI 홈에 쓸 수 없어요."

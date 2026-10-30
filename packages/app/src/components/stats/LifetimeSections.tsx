@@ -2,8 +2,8 @@
  * LifetimeSections.tsx — Rhythm profile, category distribution,
  * yearly snapshots, and journey summary panels.
  */
-import type { StatsChartBlock, StatsReport } from "@readany/core/stats";
-import { cn } from "@readany/core/utils";
+import type { StatsChartBlock, StatsReport } from "@readai/core/stats";
+import { cn } from "@readai/core/utils";
 import { BarChart } from "./BarChart";
 import type { StatsCopy } from "./stats-copy";
 import {

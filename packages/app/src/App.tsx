@@ -6,7 +6,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { UpdateNotification } from "@/components/layout/UpdateNotification";
 import { useAutoSync } from "@/hooks/use-sync";
 import { DesktopSyncAdapter } from "@/lib/sync/sync-adapter-desktop";
-import { setSyncAdapter } from "@readany/core/sync";
+import { setSyncAdapter } from "@readai/core/sync";
 import { Toaster } from "sonner";
 
 // Register the desktop sync adapter once at module load

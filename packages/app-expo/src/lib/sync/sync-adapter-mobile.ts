@@ -1,9 +1,9 @@
-import { closeDB, initDatabase, resetDBCache, resetLocalDBCache } from "@readany/core/db";
+import { closeDB, initDatabase, resetDBCache, resetLocalDBCache } from "@readai/core/db";
 /**
  * Mobile (Expo) sync adapter — implements ISyncAdapter
  * using expo-sqlite, expo-file-system, and expo-crypto.
  */
-import type { ISyncAdapter } from "@readany/core/sync";
+import type { ISyncAdapter } from "@readai/core/sync";
 import Constants from "expo-constants";
 import * as Crypto from "expo-crypto";
 import { Directory, File, Paths } from "expo-file-system";
@@ -16,7 +16,7 @@ export class MobileSyncAdapter implements ISyncAdapter {
 
   async vacuumInto(targetPath: string): Promise<void> {
     const SQLite = await import("expo-sqlite");
-    const db = await SQLite.openDatabaseAsync("readany.db");
+    const db = await SQLite.openDatabaseAsync("readai.db");
     const targetDirPath = targetPath.replace(/\/[^/]+$/, "");
     const targetDir = new Directory(targetDirPath);
     if (!targetDir.exists) {
@@ -73,7 +73,7 @@ export class MobileSyncAdapter implements ISyncAdapter {
   async getDatabasePath(): Promise<string> {
     // expo-sqlite stores databases in the document directory
     const docUri = Paths.document.uri;
-    return `${docUri}/SQLite/readany.db`;
+    return `${docUri}/SQLite/readai.db`;
   }
 
   async getTempDir(): Promise<string> {

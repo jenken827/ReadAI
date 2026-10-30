@@ -1,5 +1,5 @@
 import { getSystemVoices } from "./tts-service";
-import { compareVoiceLanguage } from "@readany/core/tts";
+import { compareVoiceLanguage } from "@readai/core/tts";
 
 export const DEFAULT_SYSTEM_VOICE_VALUE = "__default__";
 

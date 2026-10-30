@@ -14,7 +14,7 @@ import {
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const cliRoot = resolve(scriptDir, "..");
 const repoRoot = resolve(cliRoot, "../..");
-const binPath = resolve(cliRoot, "dist/bin/readany.js");
+const binPath = resolve(cliRoot, "dist/bin/readai.js");
 const cliPackageJson = JSON.parse(await readFile(resolve(cliRoot, "package.json"), "utf8"));
 
 function parseArgs(argv) {
@@ -29,7 +29,7 @@ function parseArgs(argv) {
     workspacePath: undefined,
     draftExport: false,
     keepDraft: false,
-    readanyHome: process.env.READANY_HOME,
+    readaiHome: process.env.READAI_HOME,
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -61,8 +61,8 @@ function parseArgs(argv) {
     } else if (arg === "--workspace") {
       options.workspacePath = next;
       index += 1;
-    } else if (arg === "--readany-home") {
-      options.readanyHome = next;
+    } else if (arg === "--readai-home") {
+      options.readaiHome = next;
       index += 1;
     } else if (arg === "--draft-export") {
       options.draftExport = true;
@@ -81,7 +81,7 @@ function usage() {
   return `ReadAny real sample acceptance helper
 
 Usage:
-  pnpm --filter @readany/cli acceptance:real -- --book <book-id> --rag-query <query> [options]
+  pnpm --filter @readai/cli acceptance:real -- --book <book-id> --rag-query <query> [options]
 
 Readonly by default:
   --book <book-id>             Primary real sample book id for books/chapters/RAG checks.
@@ -89,7 +89,7 @@ Readonly by default:
   --pdf-book <book-id>         Optional PDF book id for PDF page fallback checks.
   --rag-query <query>          Query expected to return at least one RAG result.
   --knowledge-query <query>    Knowledge query; defaults to --rag-query.
-  --readany-home <path>        ReadAny data root; defaults to READANY_HOME.
+  --readai-home <path>        ReadAny data root; defaults to READAI_HOME.
   --evidence <path>            Write JSON evidence to this path.
   --workspace <path>           Acceptance workspace root or workspace.json.
 
@@ -151,9 +151,9 @@ function createManualAcceptanceRequirements() {
         "audit.list source=mcp summary",
       ],
       commands: [
-        "readany mcp config --client codex --profile readonly --json",
-        "readany mcp config --client claude --profile readonly --json",
-        "readany audit list --source mcp --json",
+        "readai mcp config --client codex --profile readonly --json",
+        "readai mcp config --client claude --profile readonly --json",
+        "readai audit list --source mcp --json",
       ],
     },
     {
@@ -166,9 +166,9 @@ function createManualAcceptanceRequirements() {
         "MCP config copy for readonly/editor/publisher profiles",
       ],
       commands: [
-        "readany doctor --json",
-        "readany skill status --json",
-        "readany mcp config --client generic --profile readonly --json",
+        "readai doctor --json",
+        "readai skill status --json",
+        "readai mcp config --client generic --profile readonly --json",
       ],
     },
     {
@@ -183,10 +183,10 @@ function createManualAcceptanceRequirements() {
         "draft export result per platform",
       ],
       commands: [
-        "readany doctor --json",
-        "readany skill install --json",
-        "readany skill status --json",
-        "readany mcp serve --profile readonly",
+        "readai doctor --json",
+        "readai skill install --json",
+        "readai skill status --json",
+        "readai mcp serve --profile readonly",
       ],
     },
     {
@@ -198,8 +198,8 @@ function createManualAcceptanceRequirements() {
         "reader jumpback screenshot or screen recording",
       ],
       commands: [
-        "readany rag search \"<query>\" --book <book-id> --json",
-        "readany chapter get <book-id> <chapter-id> --json",
+        "readai rag search \"<query>\" --book <book-id> --json",
+        "readai chapter get <book-id> <chapter-id> --json",
       ],
     },
     {
@@ -212,18 +212,18 @@ function createManualAcceptanceRequirements() {
         "result on a clean user machine without repo node_modules",
       ],
       commands: [
-        "readany --version",
-        "readany doctor --json",
-        "readany books list --json",
+        "readai --version",
+        "readai doctor --json",
+        "readai books list --json",
       ],
     },
   ];
 }
 
-async function createSampleFileEvidence(label, book, readanyHome) {
+async function createSampleFileEvidence(label, book, readaiHome) {
   assert(book?.id, `${label} sample did not include a book id`);
   assert(book?.filePath, `${label} sample did not include a book file path`);
-  const absoluteFilePath = resolve(readanyHome, book.filePath);
+  const absoluteFilePath = resolve(readaiHome, book.filePath);
   const bytes = await readFile(absoluteFilePath);
   return {
     labels: [label],
@@ -237,13 +237,13 @@ async function createSampleFileEvidence(label, book, readanyHome) {
   };
 }
 
-async function addSampleFileEvidence(sampleFilesByBookId, label, book, readanyHome) {
+async function addSampleFileEvidence(sampleFilesByBookId, label, book, readaiHome) {
   const existing = sampleFilesByBookId.get(book?.id);
   if (existing) {
     if (!existing.labels.includes(label)) existing.labels.push(label);
     return;
   }
-  sampleFilesByBookId.set(book.id, await createSampleFileEvidence(label, book, readanyHome));
+  sampleFilesByBookId.set(book.id, await createSampleFileEvidence(label, book, readaiHome));
 }
 
 function decodeXmlText(value) {
@@ -371,7 +371,7 @@ function runCli(args, env) {
     };
   }
   return {
-    command: ["readany", ...cliArgs].join(" "),
+    command: ["readai", ...cliArgs].join(" "),
     status: result.status,
     ok: parsed.ok === true,
     data: parsed.data,
@@ -436,8 +436,8 @@ async function main() {
     return;
   }
 
-  if (!options.readanyHome) {
-    throw new Error("Set READANY_HOME or pass --readany-home <path>.");
+  if (!options.readaiHome) {
+    throw new Error("Set READAI_HOME or pass --readai-home <path>.");
   }
   if (!options.bookId) {
     throw new Error("Pass --book <book-id>.");
@@ -461,10 +461,10 @@ async function main() {
     (options.evidencePath
       ? resolveInputPath(options.evidencePath)
       : workspaceRealSamplePath(workspace)) ??
-    join(await mkdtemp(join(tmpdir(), "readany-real-acceptance-")), "evidence.json");
+    join(await mkdtemp(join(tmpdir(), "readai-real-acceptance-")), "evidence.json");
   const env = {
     ...process.env,
-    READANY_HOME: options.readanyHome,
+    READAI_HOME: options.readaiHome,
   };
   const checks = [];
   const commands = [];
@@ -511,7 +511,7 @@ async function main() {
   const book = runCli(["book", "get", options.bookId], env);
   const bookData = requireOk(book);
   assert(bookData.book?.id === options.bookId, "book.get did not return the primary book");
-  await addSampleFileEvidence(sampleFilesByBookId, "primary", bookData.book, options.readanyHome);
+  await addSampleFileEvidence(sampleFilesByBookId, "primary", bookData.book, options.readaiHome);
   record("book.get primary sample", book, {
     bookId: options.bookId,
     format: bookData.book?.format,
@@ -589,7 +589,7 @@ async function main() {
   if (epubBookId) {
     const epubBook = runCli(["book", "get", epubBookId], env);
     const epubBookData = requireOk(epubBook);
-    await addSampleFileEvidence(sampleFilesByBookId, "epub", epubBookData.book, options.readanyHome);
+    await addSampleFileEvidence(sampleFilesByBookId, "epub", epubBookData.book, options.readaiHome);
     const inspect = runCli(["epub", "inspect", epubBookId, "--profile", "editor"], env);
     const inspectData = requireOk(inspect);
     assert(inspectData.epub?.spine?.items?.length > 0, "epub.inspect returned no spine items");
@@ -614,7 +614,7 @@ async function main() {
         assert(validateData.validation?.valid === true, "epub.validate did not pass for real sample draft");
         record("epub.validate real sample draft", validate, { draftId });
 
-        const exportPath = join(options.exportDir, `readany-real-sample-${Date.now()}.epub`);
+        const exportPath = join(options.exportDir, `readai-real-sample-${Date.now()}.epub`);
         const exported = runCli(["epub", "export", draftId, "--output", exportPath, "--profile", "publisher"], env);
         requireOk(exported);
         const exportedBytes = await readFile(exportPath);
@@ -669,7 +669,7 @@ async function main() {
   if (options.pdfBookId) {
     const pdfBook = runCli(["book", "get", options.pdfBookId], env);
     const pdfBookData = requireOk(pdfBook);
-    await addSampleFileEvidence(sampleFilesByBookId, "pdf", pdfBookData.book, options.readanyHome);
+    await addSampleFileEvidence(sampleFilesByBookId, "pdf", pdfBookData.book, options.readaiHome);
     const pdfChapters = runCli(["chapters", "list", options.pdfBookId], env);
     const pdfChaptersData = requireOk(pdfChapters);
     const pdfPage = pdfChaptersData.chapters.find((item) => item.source === "pdf");
@@ -729,7 +729,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     environment: createEnvironmentEvidence(),
     doctor: doctorData,
-    readanyHome: options.readanyHome,
+    readaiHome: options.readaiHome,
     bookId: options.bookId,
     epubBookId: options.epubBookId,
     pdfBookId: options.pdfBookId,

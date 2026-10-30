@@ -13,8 +13,8 @@ import type {
   StatsChartBlock,
   StatsInsight,
   TopBookEntry,
-} from "@readany/core/stats";
-import { cn } from "@readany/core/utils";
+} from "@readai/core/stats";
+import { cn } from "@readai/core/utils";
 import { Clock3, TrendingUp } from "lucide-react";
 import { BarChart } from "./BarChart";
 import { HeatmapChart } from "./HeatmapChart";

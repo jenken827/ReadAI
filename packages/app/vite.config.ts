@@ -39,7 +39,7 @@ function readCommitHash(): string {
 // https://vite.dev/config/
 export default defineConfig(async () => ({
   define: {
-    __READANY_COMMIT__: JSON.stringify(readCommitHash()),
+    __READAI_COMMIT__: JSON.stringify(readCommitHash()),
   },
   plugins: [react(), tailwindcss()],
   worker: {

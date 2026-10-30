@@ -42,7 +42,7 @@ function usage() {
   return `ReadAny acceptance bundle verifier
 
 Usage:
-  pnpm --filter @readany/cli acceptance:verify-bundle -- --bundle-dir <bundle-dir>
+  pnpm --filter @readai/cli acceptance:verify-bundle -- --bundle-dir <bundle-dir>
 
 Options:
   --bundle-dir <path>   Acceptance bundle directory created by acceptance:bundle or acceptance:assemble.

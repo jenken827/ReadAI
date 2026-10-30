@@ -233,13 +233,13 @@ function renderObsidian(
   const highlightCount = books.reduce((sum, item) => sum + item.highlights.length, 0);
   return [
     "---",
-    "type: readany-knowledge-export",
+    "type: readai-knowledge-export",
     `created: ${options.exportedAt}`,
     `books: ${options.includeBooks ? books.length : 0}`,
     `notes: ${options.includeNotes ? noteCount : 0}`,
     `highlights: ${options.includeHighlights ? highlightCount : 0}`,
     "tags:",
-    "  - readany",
+    "  - readai",
     "  - knowledge-export",
     "---",
     "",

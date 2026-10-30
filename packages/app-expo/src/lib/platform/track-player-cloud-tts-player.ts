@@ -5,7 +5,7 @@ import {
   fetchXiaomiTTSWav,
   isTTSAbortError,
   splitIntoChunks,
-} from "@readany/core/tts";
+} from "@readai/core/tts";
 import { File, Paths } from "expo-file-system";
 import { Image } from "react-native";
 import TrackPlayer, { Event, State } from "react-native-track-player";

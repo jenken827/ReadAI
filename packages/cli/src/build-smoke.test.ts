@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { seedLibrary } from "../scripts/agent-smoke.mjs";
 
 const cliRoot = resolve(import.meta.dirname, "..");
-const binPath = resolve(cliRoot, "dist/bin/readany.js");
+const binPath = resolve(cliRoot, "dist/bin/readai.js");
 
 function runBuiltCli(args: string[], env: NodeJS.ProcessEnv = process.env) {
   return spawnSync(process.execPath, [binPath, ...args], {
@@ -62,7 +62,7 @@ describe("built CLI smoke", () => {
   });
 
   it("runs management commands without loading better-sqlite3", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-cli-built-smoke-"));
+    const root = await mkdtemp(join(tmpdir(), "readai-cli-built-smoke-"));
     const blockBetterSqlite = join(root, "block-better-sqlite.cjs");
     await writeFile(
       blockBetterSqlite,
@@ -82,7 +82,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
     const env = {
       ...process.env,
       NODE_OPTIONS: `--require ${blockBetterSqlite}`,
-      READANY_HOME: join(root, "readany-home"),
+      READAI_HOME: join(root, "readai-home"),
       AGENT_HOME: join(root, "agent"),
     };
 
@@ -140,11 +140,11 @@ Module._load = function patchedLoad(request, parent, isMain) {
         profile: "readonly",
         snippet: expect.stringContaining('"mcpServers"'),
         mcpServers: {
-          readany: {
+          readai: {
             command: process.execPath,
             args: [
               expect.stringMatching(
-                /readany\.(js|ts|cmd)$|dist\/bin\/readany\.js|src\/bin\/readany\.ts/,
+                /readai\.(js|ts|cmd)$|dist\/bin\/readai\.js|src\/bin\/readai\.ts/,
               ),
               "mcp",
               "serve",
@@ -163,7 +163,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
         client: "codex",
         format: "toml",
         profile: "readonly",
-        snippet: expect.stringContaining("[mcp_servers.readany]"),
+        snippet: expect.stringContaining("[mcp_servers.readai]"),
       },
     });
     const opencodeConfig = runBuiltCli(["mcp", "config", "--client", "opencode", "--json"], env);
@@ -175,12 +175,12 @@ Module._load = function patchedLoad(request, parent, isMain) {
         format: "json",
         profile: "readonly",
         mcp: {
-          readany: {
+          readai: {
             type: "local",
             command: [
               process.execPath,
               expect.stringMatching(
-                /readany\.(js|ts|cmd)$|dist\/bin\/readany\.js|src\/bin\/readany\.ts/,
+                /readai\.(js|ts|cmd)$|dist\/bin\/readai\.js|src\/bin\/readai\.ts/,
               ),
               "mcp",
               "serve",
@@ -235,10 +235,10 @@ Module._load = function patchedLoad(request, parent, isMain) {
   });
 
   it("serves MCP over stdio from the built CLI", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-cli-built-mcp-"));
+    const root = await mkdtemp(join(tmpdir(), "readai-cli-built-mcp-"));
     const env = {
       ...process.env,
-      READANY_HOME: join(root, "readany-home"),
+      READAI_HOME: join(root, "readai-home"),
       AGENT_HOME: join(root, "agent"),
     };
     const responses = await runBuiltMcp(
@@ -274,7 +274,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
     expect(responses[0]).toMatchObject({
       jsonrpc: "2.0",
       id: 1,
-      result: { serverInfo: { name: "readany" } },
+      result: { serverInfo: { name: "readai" } },
     });
     expect(responses[1]).toMatchObject({
       jsonrpc: "2.0",
@@ -378,11 +378,11 @@ Module._load = function patchedLoad(request, parent, isMain) {
   });
 
   it("runs real-sample acceptance helper against fixture data", async () => {
-    const root = await mkdtemp(join(tmpdir(), "readany-cli-real-acceptance-"));
+    const root = await mkdtemp(join(tmpdir(), "readai-cli-real-acceptance-"));
     const dataRoot = join(root, "library");
     const env = {
       ...process.env,
-      READANY_HOME: dataRoot,
+      READAI_HOME: dataRoot,
       AGENT_HOME: join(root, "agent"),
     };
     expect(runBuiltCli(["doctor", "--json"], env).status).toBe(0);
@@ -395,7 +395,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
       process.execPath,
       [
         resolve(cliRoot, "scripts/real-sample-acceptance.mjs"),
-        "--readany-home",
+        "--readai-home",
         dataRoot,
         "--book",
         "agent-smoke-book",
@@ -650,14 +650,14 @@ Module._load = function patchedLoad(request, parent, isMain) {
           id: "external-agent-clients",
           evidence: expect.arrayContaining(["tools/list output"]),
           commands: expect.arrayContaining([
-            "readany mcp config --client codex --profile readonly --json",
-            "readany audit list --source mcp --json",
+            "readai mcp config --client codex --profile readonly --json",
+            "readai audit list --source mcp --json",
           ]),
         }),
         expect.objectContaining({
           id: "runtime-bundle",
           evidence: expect.arrayContaining(["nativeSqliteAvailable and nativeSqlitePath"]),
-          commands: expect.arrayContaining(["readany doctor --json"]),
+          commands: expect.arrayContaining(["readai doctor --json"]),
         }),
       ]),
     );
@@ -693,7 +693,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
         "fixture packaged cli",
         "--platform",
         "macOS",
-        "--readany-home",
+        "--readai-home",
         dataRoot,
         "--agent-home",
         join(root, "packaged-agent"),
@@ -779,7 +779,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
       usesNodeRuntime: true,
     });
     expect(packagedEvidence.mcp).toMatchObject({
-      serverName: "readany",
+      serverName: "readai",
       toolCount: 28,
       hasSafetyMetadata: true,
     });
@@ -856,14 +856,14 @@ Module._load = function patchedLoad(request, parent, isMain) {
         "--mcp-config-text",
         JSON.stringify({
           mcpServers: {
-            readany: {
+            readai: {
               command: process.execPath,
               args: [binPath, "mcp", "serve", "--profile", "readonly"],
             },
           },
         }),
         "--tools-list-summary",
-        "readany tools/list captured 28 tools with risk scopes and minimumProfile metadata",
+        "readai tools/list captured 28 tools with risk scopes and minimumProfile metadata",
         "--tool-count",
         "28",
         "--read-flow",
@@ -903,7 +903,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
         "--profile",
         "readonly/editor/publisher",
         "--read-flow",
-        "CLI-backed client prompt listed books and read a chapter through the installed readany command",
+        "CLI-backed client prompt listed books and read a chapter through the installed readai command",
         "--readonly-denial",
         "readonly write attempt was refused with permission_denied",
         "--draft-export-flow",
@@ -949,7 +949,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
       },
       mcp: {
         toolCount: 28,
-        configRedacted: expect.stringContaining("readany"),
+        configRedacted: expect.stringContaining("readai"),
         toolsListSummary: expect.stringContaining("minimumProfile"),
       },
       flows: {
@@ -1005,7 +1005,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
           doctor: evidence.doctor,
           skill: {
             installed: true,
-            path: join(root, "agent", "skills", "readany", "SKILL.md"),
+            path: join(root, "agent", "skills", "readai", "SKILL.md"),
             version: "0.1.0",
           },
           mcp: {
@@ -1013,11 +1013,11 @@ Module._load = function patchedLoad(request, parent, isMain) {
             client: "codex",
             config: {
               mcpServers: {
-                readany: {
+                readai: {
                   command: process.execPath,
                   args: [
                     expect.stringMatching(
-                      /readany\.(js|ts|cmd)$|dist\/bin\/readany\.js|src\/bin\/readany\.ts/,
+                      /readai\.(js|ts|cmd)$|dist\/bin\/readai\.js|src\/bin\/readai\.ts/,
                     ),
                     "mcp",
                     "serve",
@@ -1029,7 +1029,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
             },
           },
           tools: Array.from({ length: 28 }, (_, index) => ({
-            name: `readany.fixture.${index + 1}`,
+            name: `readai.fixture.${index + 1}`,
             risk: index % 3 === 0 ? "write" : "read",
           })),
           audit: {
@@ -1047,7 +1047,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
           lastAction: {
             action: "audit_list",
             ok: true,
-            command: "readany audit list --json",
+            command: "readai audit list --json",
             command_source: "fixture bundled CLI",
             status: 0,
           },
@@ -1065,7 +1065,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
         "--snapshot",
         desktopSnapshotPath,
         "--screenshot",
-        "docs/readany-cli/acceptance/screenshots/desktop-settings-fixture.png",
+        "docs/readai-cli/acceptance/screenshots/desktop-settings-fixture.png",
         "--reviewer",
         "Vitest",
         "--notes",
@@ -1193,27 +1193,27 @@ Module._load = function patchedLoad(request, parent, isMain) {
     );
     expect(scaffoldRecord).toContain("distribution：builtBundle: true");
     expect(scaffoldRecord).toContain(
-      `| macOS | fixture packaged cli | CLI executable checked; installer install TBD | builtBundle: true / desktopResourceBundle: false / nativeBinary: false / usesNodeRuntime: true | install/status/uninstall pass | readany / tools: 28 / safety metadata: yes | export pass / spine: ${packagedEvidence.draftExport.exportedInspect.spineCount} / hash: ${packagedEvidence.draftExport.outputHash} | partial |`,
+      `| macOS | fixture packaged cli | CLI executable checked; installer install TBD | builtBundle: true / desktopResourceBundle: false / nativeBinary: false / usesNodeRuntime: true | install/status/uninstall pass | readai / tools: 28 / safety metadata: yes | export pass / spine: ${packagedEvidence.draftExport.exportedInspect.spineCount} / hash: ${packagedEvidence.draftExport.outputHash} | partial |`,
     );
     expect(scaffoldRecord).toContain("| Windows |  |  |  |  |  |  |  |");
     expect(scaffoldRecord).toContain("| Linux |  |  |  |  |  |  |  |");
     expect(scaffoldRecord).toContain(
-      `- packaged macOS：packageSource: fixture packaged cli / builtBundle: true / desktopResourceBundle: false / nativeBinary: false / usesNodeRuntime: true / MCP readany / tools: 28 / safety metadata: yes / draftExport export pass / spine: ${packagedEvidence.draftExport.exportedInspect.spineCount} / hash: ${packagedEvidence.draftExport.outputHash}`,
+      `- packaged macOS：packageSource: fixture packaged cli / builtBundle: true / desktopResourceBundle: false / nativeBinary: false / usesNodeRuntime: true / MCP readai / tools: 28 / safety metadata: yes / draftExport export pass / spine: ${packagedEvidence.draftExport.exportedInspect.spineCount} / hash: ${packagedEvidence.draftExport.outputHash}`,
     );
     expect(scaffoldRecord).toContain(
-      "pnpm --filter @readany/cli acceptance:validate -- --record <acceptance-record.md> --evidence <evidence-json> --evidence <agent-evidence-json> --evidence <desktop-evidence-json> --evidence <macos-packaged-evidence-json> --evidence <windows-packaged-evidence-json> --evidence <linux-packaged-evidence-json> --strict-m5",
+      "pnpm --filter @readai/cli acceptance:validate -- --record <acceptance-record.md> --evidence <evidence-json> --evidence <agent-evidence-json> --evidence <desktop-evidence-json> --evidence <macos-packaged-evidence-json> --evidence <windows-packaged-evidence-json> --evidence <linux-packaged-evidence-json> --strict-m5",
     );
     expect(scaffoldRecord).toContain(
-      "pnpm --filter @readany/cli acceptance:finalize -- --record <acceptance-record.md> --evidence <evidence-json> --evidence <agent-evidence-json> --evidence <desktop-evidence-json> --evidence <macos-packaged-evidence-json> --evidence <windows-packaged-evidence-json> --evidence <linux-packaged-evidence-json> --release <release-label> --reviewer <name> --output <final-manifest.json>",
+      "pnpm --filter @readai/cli acceptance:finalize -- --record <acceptance-record.md> --evidence <evidence-json> --evidence <agent-evidence-json> --evidence <desktop-evidence-json> --evidence <macos-packaged-evidence-json> --evidence <windows-packaged-evidence-json> --evidence <linux-packaged-evidence-json> --release <release-label> --reviewer <name> --output <final-manifest.json>",
     );
     expect(scaffoldRecord).toContain(
-      "pnpm --filter @readany/cli acceptance:assemble -- --record <acceptance-record.md> --evidence <evidence-json> --evidence <agent-evidence-json> --evidence <desktop-evidence-json> --evidence <macos-packaged-evidence-json> --evidence <windows-packaged-evidence-json> --evidence <linux-packaged-evidence-json> --release <release-label> --reviewer <name> --output-dir <acceptance-bundle-dir>",
+      "pnpm --filter @readai/cli acceptance:assemble -- --record <acceptance-record.md> --evidence <evidence-json> --evidence <agent-evidence-json> --evidence <desktop-evidence-json> --evidence <macos-packaged-evidence-json> --evidence <windows-packaged-evidence-json> --evidence <linux-packaged-evidence-json> --release <release-label> --reviewer <name> --output-dir <acceptance-bundle-dir>",
     );
     expect(scaffoldRecord).toContain(
       "| Codex | fixture-1.0.0 | readonly/editor/publisher / MCP | tools: 28 / captured | books.search, chapters.get, and rag.search returned bounded ReadAny results | editor draft patch and publisher export completed to a new EPUB path | manual evidence captured |",
     );
     expect(scaffoldRecord).toContain(
-      "| Claude Desktop | fixture-2.0.0 | readonly/editor/publisher / CLI | CLI flow; MCP not used | CLI-backed client prompt listed books and read a chapter through the installed readany command | agent requested draft edit and export only after profile elevation was confirmed | manual evidence captured |",
+      "| Claude Desktop | fixture-2.0.0 | readonly/editor/publisher / CLI | CLI flow; MCP not used | CLI-backed client prompt listed books and read a chapter through the installed readai command | agent requested draft edit and export only after profile elevation was confirmed | manual evidence captured |",
     );
     expect(scaffoldRecord).toContain(
       "- external agent Codex：version: fixture-1.0.0 / profile: readonly/editor/publisher / usesMcp: true / tools: 28 / readonly denial: readonly epub.export returned permission_denied before any draft output / audit: audit.list source=mcp showed bounded MCP operation summaries without full content",
@@ -1339,7 +1339,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
 
     const partialRecordPath = resolve(
       cliRoot,
-      "../../docs/readany-cli/acceptance/2026-06-16-m3-m4-implementation.md",
+      "../../docs/readai-cli/acceptance/2026-06-16-m3-m4-implementation.md",
     );
     const validatePartialRecord = spawnSync(
       process.execPath,
@@ -1368,11 +1368,11 @@ Module._load = function patchedLoad(request, parent, isMain) {
       [
         "pnpm",
         "--filter",
-        "@readany/cli",
+        "@readai/cli",
         "acceptance:validate",
         "--",
         "--record",
-        "docs/readany-cli/acceptance/2026-06-16-m3-m4-implementation.md",
+        "docs/readai-cli/acceptance/2026-06-16-m3-m4-implementation.md",
         "--json",
       ],
       {
@@ -1434,7 +1434,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
 
 ## 执行命令
 \`\`\`bash
-pnpm --filter @readany/cli acceptance:validate -- --strict-m5
+pnpm --filter @readai/cli acceptance:validate -- --strict-m5
 \`\`\`
 
 ## 验收结果
@@ -1458,7 +1458,7 @@ pnpm --filter @readany/cli acceptance:validate -- --strict-m5
 | Claude Desktop | 2.0.0 | readonly/editor/publisher | pass | pass | pass | pass |
 
 ## 打包 / 安装矩阵
-| 平台 | 包来源 | 安装 | \`readany doctor --json\` | Skill install/status | MCP initialize/tools/list | Draft export | 结果 |
+| 平台 | 包来源 | 安装 | \`readai doctor --json\` | Skill install/status | MCP initialize/tools/list | Draft export | 结果 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | macOS | release dmg | pass | pass | pass | pass | pass | pass |
 | Windows | release msi | pass | pass | pass | pass | pass | pass |
@@ -1981,7 +1981,7 @@ pnpm --filter @readany/cli acceptance:validate -- --strict-m5
         resolve(cliRoot, "scripts/real-sample-acceptance.mjs"),
         "--workspace",
         acceptanceInitWorkspace,
-        "--readany-home",
+        "--readai-home",
         dataRoot,
         "--book",
         "agent-smoke-book",
@@ -2060,14 +2060,14 @@ pnpm --filter @readany/cli acceptance:validate -- --strict-m5
         "--mcp-config-text",
         JSON.stringify({
           mcpServers: {
-            readany: {
+            readai: {
               command: process.execPath,
               args: [binPath, "mcp", "serve", "--profile", "readonly"],
             },
           },
         }),
         "--tools-list-summary",
-        "readany tools/list captured 28 tools with risk scopes and minimumProfile metadata",
+        "readai tools/list captured 28 tools with risk scopes and minimumProfile metadata",
         "--tool-count",
         "28",
         "--read-flow",
@@ -2109,7 +2109,7 @@ pnpm --filter @readany/cli acceptance:validate -- --strict-m5
         "--profile",
         "readonly/editor/publisher",
         "--read-flow",
-        "CLI-backed client prompt listed books and read a chapter through the installed readany command",
+        "CLI-backed client prompt listed books and read a chapter through the installed readai command",
         "--readonly-denial",
         "readonly write attempt was refused with permission_denied",
         "--draft-export-flow",
@@ -2143,7 +2143,7 @@ pnpm --filter @readany/cli acceptance:validate -- --strict-m5
         "--snapshot",
         desktopSnapshotPath,
         "--screenshot",
-        "docs/readany-cli/acceptance/screenshots/desktop-settings-fixture.png",
+        "docs/readai-cli/acceptance/screenshots/desktop-settings-fixture.png",
         "--reviewer",
         "Vitest",
         "--notes",
@@ -2178,7 +2178,7 @@ pnpm --filter @readany/cli acceptance:validate -- --strict-m5
         "fixture packaged cli",
         "--platform",
         "macOS",
-        "--readany-home",
+        "--readai-home",
         dataRoot,
         "--agent-home",
         join(root, "workspace-packaged-agent"),

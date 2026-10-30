@@ -5,7 +5,7 @@
  * The dict JSON is read from disk and passed to the WebView via bridge.
  */
 import * as FileSystem from "expo-file-system/legacy";
-import { useRubyStore } from "@readany/core/stores/ruby-store";
+import { useRubyStore } from "@readai/core/stores/ruby-store";
 
 const DICT_DIR = `${FileSystem.documentDirectory}dicts/zh/`;
 const WORD_DICT_FILENAME = "pinyin-words.json";

@@ -56,7 +56,7 @@ function usage() {
   return `ReadAny acceptance readiness status
 
 Usage:
-  pnpm --filter @readany/cli acceptance:status -- [options]
+  pnpm --filter @readai/cli acceptance:status -- [options]
 
 Options:
   --record <path>      Acceptance Markdown record to analyze.
@@ -235,22 +235,22 @@ function packagedEntry(entries, platform) {
 function strictEvidencePaths(entries, workspace) {
   const paths = [];
   const realSample = firstEntry(entries, "real-sample");
-  paths.push(realSample?.path ?? workspaceRealSamplePath(workspace) ?? "docs/readany-cli/acceptance/evidence/real-sample.json");
+  paths.push(realSample?.path ?? workspaceRealSamplePath(workspace) ?? "docs/readai-cli/acceptance/evidence/real-sample.json");
 
   const codex = agentEntry(entries, "codex");
   if (codex) paths.push(codex.path);
-  else paths.push(workspaceAgentEvidencePath(workspace, "codex") ?? "docs/readany-cli/acceptance/evidence/agent-codex.json");
+  else paths.push(workspaceAgentEvidencePath(workspace, "codex") ?? "docs/readai-cli/acceptance/evidence/agent-codex.json");
 
   const secondClient = agentEntry(entries, "claude") ?? agentEntry(entries, "cursor");
   if (secondClient) paths.push(secondClient.path);
-  else paths.push(workspaceAgentEvidencePath(workspace, "claude") ?? "docs/readany-cli/acceptance/evidence/agent-second-client.json");
+  else paths.push(workspaceAgentEvidencePath(workspace, "claude") ?? "docs/readai-cli/acceptance/evidence/agent-second-client.json");
 
   const desktop = firstEntry(entries, "desktop-settings");
-  paths.push(desktop?.path ?? workspaceDesktopSettingsPath(workspace) ?? "docs/readany-cli/acceptance/evidence/desktop-settings.json");
+  paths.push(desktop?.path ?? workspaceDesktopSettingsPath(workspace) ?? "docs/readai-cli/acceptance/evidence/desktop-settings.json");
 
   for (const platform of ["macos", "windows", "linux"]) {
     const packaged = packagedEntry(entries, platform);
-    paths.push(packaged?.path ?? workspacePackagedEvidencePath(workspace, platform) ?? `docs/readany-cli/acceptance/evidence/packaged-${platform}.json`);
+    paths.push(packaged?.path ?? workspacePackagedEvidencePath(workspace, platform) ?? `docs/readai-cli/acceptance/evidence/packaged-${platform}.json`);
   }
 
   return paths;
@@ -263,7 +263,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
       commands.push(buildCommand([
         "pnpm",
         "--filter",
-        "@readany/cli",
+        "@readai/cli",
         "acceptance:real",
         "--",
         "--workspace",
@@ -274,7 +274,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
         "<query>",
       ]));
     } else {
-      commands.push("pnpm --filter @readany/cli acceptance:real -- --book <book-id> --rag-query <query> --evidence docs/readany-cli/acceptance/evidence/real-sample.json");
+      commands.push("pnpm --filter @readai/cli acceptance:real -- --book <book-id> --rag-query <query> --evidence docs/readai-cli/acceptance/evidence/real-sample.json");
     }
   }
   if (!summary.agentClients.includes("codex")) {
@@ -282,7 +282,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
       commands.push(buildCommand([
         "pnpm",
         "--filter",
-        "@readany/cli",
+        "@readai/cli",
         "acceptance:agent",
         "--",
         "--workspace",
@@ -310,7 +310,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
         "<summary>",
       ]));
     } else {
-      commands.push("pnpm --filter @readany/cli acceptance:agent -- --client Codex --client-version <version> --profile readonly/editor/publisher --uses-mcp --mcp-config <redacted-config> --tools-list-summary \"<summary>\" --tool-count <n> --read-flow \"<summary>\" --readonly-denial \"<summary>\" --draft-export-flow \"<summary>\" --audit-summary \"<summary>\" --evidence docs/readany-cli/acceptance/evidence/agent-codex.json");
+      commands.push("pnpm --filter @readai/cli acceptance:agent -- --client Codex --client-version <version> --profile readonly/editor/publisher --uses-mcp --mcp-config <redacted-config> --tools-list-summary \"<summary>\" --tool-count <n> --read-flow \"<summary>\" --readonly-denial \"<summary>\" --draft-export-flow \"<summary>\" --audit-summary \"<summary>\" --evidence docs/readai-cli/acceptance/evidence/agent-codex.json");
     }
   }
   if (!summary.agentClients.some((client) => client === "claude" || client === "cursor")) {
@@ -318,7 +318,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
       commands.push(buildCommand([
         "pnpm",
         "--filter",
-        "@readany/cli",
+        "@readai/cli",
         "acceptance:agent",
         "--",
         "--workspace",
@@ -339,7 +339,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
         "<summary>",
       ]));
     } else {
-      commands.push("pnpm --filter @readany/cli acceptance:agent -- --client <Claude Desktop|Cursor> --client-version <version> --profile readonly/editor/publisher --read-flow \"<summary>\" --readonly-denial \"<summary>\" --draft-export-flow \"<summary>\" --audit-summary \"<summary>\" --evidence docs/readany-cli/acceptance/evidence/agent-second-client.json");
+      commands.push("pnpm --filter @readai/cli acceptance:agent -- --client <Claude Desktop|Cursor> --client-version <version> --profile readonly/editor/publisher --read-flow \"<summary>\" --readonly-denial \"<summary>\" --draft-export-flow \"<summary>\" --audit-summary \"<summary>\" --evidence docs/readai-cli/acceptance/evidence/agent-second-client.json");
     }
   }
   if (summary.desktopSettingsCount < 1) {
@@ -347,7 +347,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
       commands.push(buildCommand([
         "pnpm",
         "--filter",
-        "@readany/cli",
+        "@readai/cli",
         "acceptance:desktop",
         "--",
         "--workspace",
@@ -358,7 +358,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
         "<screenshot-or-recording>",
       ]));
     } else {
-      commands.push("pnpm --filter @readany/cli acceptance:desktop -- --snapshot <copied-settings-snapshot.json> --screenshot <screenshot-or-recording> --evidence docs/readany-cli/acceptance/evidence/desktop-settings.json");
+      commands.push("pnpm --filter @readai/cli acceptance:desktop -- --snapshot <copied-settings-snapshot.json> --screenshot <screenshot-or-recording> --evidence docs/readai-cli/acceptance/evidence/desktop-settings.json");
     }
   }
   for (const platform of ["macos", "windows", "linux"]) {
@@ -367,7 +367,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
         commands.push(buildCommand([
           "pnpm",
           "--filter",
-          "@readany/cli",
+          "@readai/cli",
           "acceptance:packaged",
           "--",
           "--workspace",
@@ -378,7 +378,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
           displayPlatform(platform),
         ]));
       } else {
-        commands.push(`pnpm --filter @readany/cli acceptance:packaged -- --package-source <artifact> --platform ${displayPlatform(platform)} --evidence docs/readany-cli/acceptance/evidence/packaged-${platform}.json`);
+        commands.push(`pnpm --filter @readai/cli acceptance:packaged -- --package-source <artifact> --platform ${displayPlatform(platform)} --evidence docs/readai-cli/acceptance/evidence/packaged-${platform}.json`);
       }
     }
   }
@@ -389,7 +389,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
       commands.push(buildCommand([
         "pnpm",
         "--filter",
-        "@readany/cli",
+        "@readai/cli",
         "acceptance:scaffold",
         "--",
         "--workspace",
@@ -399,7 +399,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
       const scaffoldParts = [
         "pnpm",
         "--filter",
-        "@readany/cli",
+        "@readai/cli",
         "acceptance:scaffold",
         "--",
         "--evidence",
@@ -414,7 +414,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
           scaffoldParts.push("--packaged-evidence", path);
         }
       }
-      scaffoldParts.push("--output", "docs/readany-cli/acceptance/<m5-record>.md");
+      scaffoldParts.push("--output", "docs/readai-cli/acceptance/<m5-record>.md");
       commands.push(buildCommand(scaffoldParts));
     }
   }
@@ -424,7 +424,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
       commands.push(buildCommand([
         "pnpm",
         "--filter",
-        "@readany/cli",
+        "@readai/cli",
         "acceptance:validate",
         "--",
         "--workspace",
@@ -434,7 +434,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
       commands.push(buildCommand([
         "pnpm",
         "--filter",
-        "@readany/cli",
+        "@readai/cli",
         "acceptance:assemble",
         "--",
         "--workspace",
@@ -445,7 +445,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
       const validateParts = [
         "pnpm",
         "--filter",
-        "@readany/cli",
+        "@readai/cli",
         "acceptance:validate",
         "--",
         "--record",
@@ -460,7 +460,7 @@ function recommendedCommands(summary, recordPath, evidenceEntries, { workspaceFi
       const assembleParts = [
         "pnpm",
         "--filter",
-        "@readany/cli",
+        "@readai/cli",
         "acceptance:assemble",
         "--",
         "--record",

@@ -11,12 +11,12 @@
 ### 基础命令
 
 ```bash
-readany --version
-readany doctor [--json]
-readany agent setup [--user|--global] [--client generic|claude|cursor|codex|opencode|all] [--profile readonly|editor|publisher] [--json]
-readany agent uninstall [--user|--global] [--json]
-readany install [--global | --user]
-readany uninstall [--global | --user]
+readai --version
+readai doctor [--json]
+readai agent setup [--user|--global] [--client generic|claude|cursor|codex|opencode|all] [--profile readonly|editor|publisher] [--json]
+readai agent uninstall [--user|--global] [--json]
+readai install [--global | --user]
+readai uninstall [--global | --user]
 ```
 
 `install` 和 `uninstall` 用于安装或卸载全局 CLI shim。客户端随包携带 CLI binary，但全局命令由 CLI 自己管理。
@@ -24,11 +24,11 @@ readany uninstall [--global | --user]
 `agent setup` 是给外部 AI agent 使用的统一 bootstrap 命令，适合设置页直接复制给大模型执行：
 
 ```bash
-readany agent setup --user --client codex --profile readonly --json
-readany agent setup --user --client all --profile readonly --json
+readai agent setup --user --client codex --profile readonly --json
+readai agent setup --user --client all --profile readonly --json
 ```
 
-它会按安全顺序先校验 `profile/client`，再安装或修复本机 `readany` 命令 shim，安装或更新 `$AGENT_HOME/skills/readany/SKILL.md`，对 `codex` / `claude` / `cursor` / `opencode` 额外创建 ReadAny 管理的客户端 skill 链接，最后返回目标客户端的 MCP `snippet` 和下一步提示。`--client all` 会一次性创建所有已知 skill discovery 链接，包括 `~/.agents/skills/readany` 兼容目录。`generic` 不创建客户端 skill 链接。它不会静默写入 Claude/Cursor/Codex/OpenCode 等外部客户端配置；需要由用户或外部 agent 把返回的 `mcpConfigs[].snippet` 显式放到对应客户端配置里。默认建议只读 `readonly`，`editor` / `publisher` 必须由用户明确授权。
+它会按安全顺序先校验 `profile/client`，再安装或修复本机 `readai` 命令 shim，安装或更新 `$AGENT_HOME/skills/readai/SKILL.md`，对 `codex` / `claude` / `cursor` / `opencode` 额外创建 ReadAny 管理的客户端 skill 链接，最后返回目标客户端的 MCP `snippet` 和下一步提示。`--client all` 会一次性创建所有已知 skill discovery 链接，包括 `~/.agents/skills/readai` 兼容目录。`generic` 不创建客户端 skill 链接。它不会静默写入 Claude/Cursor/Codex/OpenCode 等外部客户端配置；需要由用户或外部 agent 把返回的 `mcpConfigs[].snippet` 显式放到对应客户端配置里。默认建议只读 `readonly`，`editor` / `publisher` 必须由用户明确授权。
 
 `agent uninstall` 会卸载 ReadAny 管理的 CLI shim 和 ReadAny skill；它不会修改外部客户端配置，返回结果会提醒用户删除曾经手动写入的 MCP 配置片段。
 
@@ -37,61 +37,61 @@ readany agent setup --user --client all --profile readonly --json
 ### MCP 命令
 
 ```bash
-readany mcp serve --profile readonly
-readany mcp serve --profile assistant
-readany mcp serve --profile editor
-readany mcp serve --profile publisher
-readany mcp config --profile readonly [--client generic|claude|cursor|codex|opencode] [--json]
+readai mcp serve --profile readonly
+readai mcp serve --profile assistant
+readai mcp serve --profile editor
+readai mcp serve --profile publisher
+readai mcp config --profile readonly [--client generic|claude|cursor|codex|opencode] [--json]
 ```
 
-默认使用 stdio。`mcp config` 只生成外部 agent 可复制的配置片段，不启动服务、不增加 MCP tool、不改变授权。`generic`、`claude`、`cursor` 的 `snippet` 是纯 JSON `mcpServers.readany`；`codex` 的 `snippet` 是可粘贴到 Codex `config.toml` 的 TOML 片段；`opencode` 的 `snippet` 是可粘贴到 OpenCode `opencode.json` 的 JSON `mcp.readany` 片段。`--json` 结果可以额外包含 `client`、`format`、`profile` 等元数据，但设置页复制时必须只复制 `snippet`。第一阶段不要求 daemon。
+默认使用 stdio。`mcp config` 只生成外部 agent 可复制的配置片段，不启动服务、不增加 MCP tool、不改变授权。`generic`、`claude`、`cursor` 的 `snippet` 是纯 JSON `mcpServers.readai`；`codex` 的 `snippet` 是可粘贴到 Codex `config.toml` 的 TOML 片段；`opencode` 的 `snippet` 是可粘贴到 OpenCode `opencode.json` 的 JSON `mcp.readai` 片段。`--json` 结果可以额外包含 `client`、`format`、`profile` 等元数据，但设置页复制时必须只复制 `snippet`。第一阶段不要求 daemon。
 
 ### Skill 命令
 
 ```bash
-readany skill install
-readany skill uninstall
-readany skill status [--json]
-readany skill update
+readai skill install
+readai skill uninstall
+readai skill status [--json]
+readai skill update
 ```
 
 默认安装到：
 
 ```text
-$AGENT_HOME/skills/readany
-~/.agent/skills/readany
+$AGENT_HOME/skills/readai
+~/.agent/skills/readai
 ```
 
-`agent setup --client codex|claude|cursor|opencode` 会把这个通用 skill 以 symlink 形式挂到对应客户端的已知用户 skill 目录；`agent setup --client all` 还会额外写入 OpenCode 兼容的 `~/.agents/skills/readany`。
+`agent setup --client codex|claude|cursor|opencode` 会把这个通用 skill 以 symlink 形式挂到对应客户端的已知用户 skill 目录；`agent setup --client all` 还会额外写入 OpenCode 兼容的 `~/.agents/skills/readai`。
 
 ### 验收与归档命令
 
 这些命令不进入 MCP `tools/list`，只作为 CLI 侧的验收、采证和归档工具：
 
 ```bash
-pnpm --filter @readany/cli acceptance:real -- --book <book-id> --rag-query <query> --evidence <evidence.json>
-pnpm --filter @readany/cli acceptance:real -- --workspace docs/readany-cli/acceptance/<workspace-dir> --book <book-id> --rag-query <query>
-pnpm --filter @readany/cli acceptance:agent -- --client <Codex|Claude Desktop|Cursor> --client-version <version> --profile <profiles> --evidence <evidence.json>
-pnpm --filter @readany/cli acceptance:agent -- --workspace docs/readany-cli/acceptance/<workspace-dir> --client <Codex|Claude Desktop|Cursor> --client-version <version> --profile <profiles>
-pnpm --filter @readany/cli acceptance:desktop -- --snapshot <snapshot.json> --screenshot <path> --evidence <evidence.json>
-pnpm --filter @readany/cli acceptance:desktop -- --workspace docs/readany-cli/acceptance/<workspace-dir> --snapshot <snapshot.json> --screenshot <path>
-pnpm --filter @readany/cli acceptance:packaged -- --package-source <artifact> --evidence <evidence.json>
-pnpm --filter @readany/cli acceptance:packaged -- --workspace docs/readany-cli/acceptance/<workspace-dir> --package-source <artifact> --platform <macOS|Windows|Linux>
-pnpm --filter @readany/cli acceptance:init -- --workspace docs/readany-cli/acceptance/<workspace-dir>
-pnpm --filter @readany/cli acceptance:scaffold -- --workspace docs/readany-cli/acceptance/<workspace-dir>
-pnpm --filter @readany/cli acceptance:scaffold -- --evidence <real-sample.json> --output <record.md>
-pnpm --filter @readany/cli acceptance:status -- --record <record.md> --evidence <evidence.json>
-pnpm --filter @readany/cli acceptance:status -- --workspace docs/readany-cli/acceptance/<workspace-dir>
-pnpm --filter @readany/cli acceptance:validate -- --workspace docs/readany-cli/acceptance/<workspace-dir> [--strict-m5]
-pnpm --filter @readany/cli acceptance:validate -- --record <record.md> --evidence <evidence.json> [--strict-m5]
-pnpm --filter @readany/cli acceptance:finalize -- --workspace docs/readany-cli/acceptance/<workspace-dir>
-pnpm --filter @readany/cli acceptance:finalize -- --record <record.md> --evidence <evidence.json>... --output <manifest.json>
-pnpm --filter @readany/cli acceptance:bundle -- --workspace docs/readany-cli/acceptance/<workspace-dir> --release <label>
-pnpm --filter @readany/cli acceptance:bundle -- --record <record.md> --manifest <manifest.json> --evidence <evidence.json>... --output-dir <bundle-dir>
-pnpm --filter @readany/cli acceptance:assemble -- --workspace docs/readany-cli/acceptance/<workspace-dir>
-pnpm --filter @readany/cli acceptance:verify-bundle -- --workspace docs/readany-cli/acceptance/<workspace-dir>
-pnpm --filter @readany/cli acceptance:verify-bundle -- --bundle-dir <bundle-dir>
-pnpm --filter @readany/cli acceptance:assemble -- --record <record.md> --evidence <evidence.json>... --output-dir <bundle-dir>
+pnpm --filter @readai/cli acceptance:real -- --book <book-id> --rag-query <query> --evidence <evidence.json>
+pnpm --filter @readai/cli acceptance:real -- --workspace docs/readai-cli/acceptance/<workspace-dir> --book <book-id> --rag-query <query>
+pnpm --filter @readai/cli acceptance:agent -- --client <Codex|Claude Desktop|Cursor> --client-version <version> --profile <profiles> --evidence <evidence.json>
+pnpm --filter @readai/cli acceptance:agent -- --workspace docs/readai-cli/acceptance/<workspace-dir> --client <Codex|Claude Desktop|Cursor> --client-version <version> --profile <profiles>
+pnpm --filter @readai/cli acceptance:desktop -- --snapshot <snapshot.json> --screenshot <path> --evidence <evidence.json>
+pnpm --filter @readai/cli acceptance:desktop -- --workspace docs/readai-cli/acceptance/<workspace-dir> --snapshot <snapshot.json> --screenshot <path>
+pnpm --filter @readai/cli acceptance:packaged -- --package-source <artifact> --evidence <evidence.json>
+pnpm --filter @readai/cli acceptance:packaged -- --workspace docs/readai-cli/acceptance/<workspace-dir> --package-source <artifact> --platform <macOS|Windows|Linux>
+pnpm --filter @readai/cli acceptance:init -- --workspace docs/readai-cli/acceptance/<workspace-dir>
+pnpm --filter @readai/cli acceptance:scaffold -- --workspace docs/readai-cli/acceptance/<workspace-dir>
+pnpm --filter @readai/cli acceptance:scaffold -- --evidence <real-sample.json> --output <record.md>
+pnpm --filter @readai/cli acceptance:status -- --record <record.md> --evidence <evidence.json>
+pnpm --filter @readai/cli acceptance:status -- --workspace docs/readai-cli/acceptance/<workspace-dir>
+pnpm --filter @readai/cli acceptance:validate -- --workspace docs/readai-cli/acceptance/<workspace-dir> [--strict-m5]
+pnpm --filter @readai/cli acceptance:validate -- --record <record.md> --evidence <evidence.json> [--strict-m5]
+pnpm --filter @readai/cli acceptance:finalize -- --workspace docs/readai-cli/acceptance/<workspace-dir>
+pnpm --filter @readai/cli acceptance:finalize -- --record <record.md> --evidence <evidence.json>... --output <manifest.json>
+pnpm --filter @readai/cli acceptance:bundle -- --workspace docs/readai-cli/acceptance/<workspace-dir> --release <label>
+pnpm --filter @readai/cli acceptance:bundle -- --record <record.md> --manifest <manifest.json> --evidence <evidence.json>... --output-dir <bundle-dir>
+pnpm --filter @readai/cli acceptance:assemble -- --workspace docs/readai-cli/acceptance/<workspace-dir>
+pnpm --filter @readai/cli acceptance:verify-bundle -- --workspace docs/readai-cli/acceptance/<workspace-dir>
+pnpm --filter @readai/cli acceptance:verify-bundle -- --bundle-dir <bundle-dir>
+pnpm --filter @readai/cli acceptance:assemble -- --record <record.md> --evidence <evidence.json>... --output-dir <bundle-dir>
 ```
 
 补充约定：
@@ -117,30 +117,30 @@ pnpm --filter @readany/cli acceptance:assemble -- --record <record.md> --evidenc
 已实现：
 
 ```bash
-readany tools list [--json]
-readany books list [--limit 50] [--json]
-readany books search <query> [--json]
-readany book get <book-id> [--json]
-readany chapters list <book-id> [--json]
-readany chapter get <book-id> <chapter-id> [--chunk-start 1] [--chunk-count 20] [--limit 12000] [--json]
-readany context get [--json] [--limit 12000] [--include-selection true|false] [--include-surrounding-text true|false] [--include-highlights true|false]
-readany notes search <query> [--book <book-id>] [--json]
-readany highlights search <query> [--book <book-id>] [--json]
-readany knowledge search <query> [--book <book-id>] [--limit 20] [--json]
-readany bookmarks list <book-id> [--json]
-readany skills list [--json]
-readany rag search <query> --book <book-id> [--mode bm25|hybrid|vector] [--limit 5] [--json]
-readany epub inspect <book-id> [--profile editor] [--json]
-readany epub draft create <book-id> [--profile editor] [--json]
-readany epub chapter read <draft-id> <chapter-id> [--profile editor] [--limit 12000] [--format text|xhtml] [--json]
-readany epub chapter patch <draft-id> <chapter-id> --xhtml <file> [--profile editor] [--json]
-readany epub chapters patch <draft-id> --patch <file> [--profile editor] [--json]
-readany epub metadata patch <draft-id> --patch <file> [--profile editor] [--json]
-readany epub toc rebuild <draft-id> [--profile editor] [--json]
-readany epub history <draft-id> [--profile editor] [--json]
-readany epub diff <draft-id> [--profile editor] [--json]
-readany epub validate <draft-id> [--profile publisher] [--json]
-readany epub export <draft-id> --output <path> [--profile publisher] [--overwrite] [--json]
+readai tools list [--json]
+readai books list [--limit 50] [--json]
+readai books search <query> [--json]
+readai book get <book-id> [--json]
+readai chapters list <book-id> [--json]
+readai chapter get <book-id> <chapter-id> [--chunk-start 1] [--chunk-count 20] [--limit 12000] [--json]
+readai context get [--json] [--limit 12000] [--include-selection true|false] [--include-surrounding-text true|false] [--include-highlights true|false]
+readai notes search <query> [--book <book-id>] [--json]
+readai highlights search <query> [--book <book-id>] [--json]
+readai knowledge search <query> [--book <book-id>] [--limit 20] [--json]
+readai bookmarks list <book-id> [--json]
+readai skills list [--json]
+readai rag search <query> --book <book-id> [--mode bm25|hybrid|vector] [--limit 5] [--json]
+readai epub inspect <book-id> [--profile editor] [--json]
+readai epub draft create <book-id> [--profile editor] [--json]
+readai epub chapter read <draft-id> <chapter-id> [--profile editor] [--limit 12000] [--format text|xhtml] [--json]
+readai epub chapter patch <draft-id> <chapter-id> --xhtml <file> [--profile editor] [--json]
+readai epub chapters patch <draft-id> --patch <file> [--profile editor] [--json]
+readai epub metadata patch <draft-id> --patch <file> [--profile editor] [--json]
+readai epub toc rebuild <draft-id> [--profile editor] [--json]
+readai epub history <draft-id> [--profile editor] [--json]
+readai epub diff <draft-id> [--profile editor] [--json]
+readai epub validate <draft-id> [--profile publisher] [--json]
+readai epub export <draft-id> --output <path> [--profile publisher] [--overwrite] [--json]
 ```
 
 当前 `chapters.*` 优先基于 indexed chunks 返回章节视图；没有 chunks 且书籍是 EPUB 时，会 fallback 到真实 EPUB spine/manifest；没有 chunks 且书籍是 PDF 时，会 fallback 到 page text，章节 id 形如 `page-1`。indexed 章节支持 chunk range 和 content limit；EPUB/PDF fallback 章节支持 content limit，避免一次返回超大正文。`epub inspect` 是只读结构检查，需要 `editor` profile 或更高权限；`epub draft create` 只复制原 EPUB 到受控 draft workspace，写入 manifest/history，不修改章节、不导出文件；`epub chapter read` 默认读取 draft 章节可读文本，`--format xhtml` 可读取完整 XHTML 供受控章节编辑器保存回 draft。
@@ -150,16 +150,16 @@ readany epub export <draft-id> --output <path> [--profile publisher] [--overwrit
 已实现：
 
 ```bash
-readany epub draft create <book-id> [--profile editor] [--json]
-readany epub chapter read <draft-id> <chapter-id> [--profile editor] [--limit 12000] [--format text|xhtml] [--json]
-readany epub chapter patch <draft-id> <chapter-id> --xhtml <file> [--profile editor] [--json]
-readany epub metadata patch <draft-id> --patch <file> [--profile editor] [--json]
-readany epub toc rebuild <draft-id> [--profile editor] [--json]
-readany epub history <draft-id> [--profile editor] [--json]
-readany epub diff <draft-id> [--profile editor] [--json]
-readany epub undo <draft-id> <operation-id> [--profile editor] [--json]
-readany epub validate <draft-id> [--profile publisher] [--json]
-readany epub export <draft-id> --output <path> [--profile publisher] [--overwrite] [--json]
+readai epub draft create <book-id> [--profile editor] [--json]
+readai epub chapter read <draft-id> <chapter-id> [--profile editor] [--limit 12000] [--format text|xhtml] [--json]
+readai epub chapter patch <draft-id> <chapter-id> --xhtml <file> [--profile editor] [--json]
+readai epub metadata patch <draft-id> --patch <file> [--profile editor] [--json]
+readai epub toc rebuild <draft-id> [--profile editor] [--json]
+readai epub history <draft-id> [--profile editor] [--json]
+readai epub diff <draft-id> [--profile editor] [--json]
+readai epub undo <draft-id> <operation-id> [--profile editor] [--json]
+readai epub validate <draft-id> [--profile publisher] [--json]
+readai epub export <draft-id> --output <path> [--profile publisher] [--overwrite] [--json]
 ```
 
 补充约定：

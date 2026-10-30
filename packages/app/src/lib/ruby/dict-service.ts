@@ -8,7 +8,7 @@
  * Dictionaries are stored in {appData}/dicts/{lang}/ and loaded on demand.
  */
 
-import { useRubyStore } from "@readany/core/stores/ruby-store";
+import { useRubyStore } from "@readai/core/stores/ruby-store";
 import {
   loadPinyinDicts,
   isPinyinDictLoaded,
@@ -23,7 +23,7 @@ import {
  * Get the dictionary directory path for a language.
  */
 async function getDictDir(lang: "zh" | "ja"): Promise<string> {
-  const { getPlatformService } = await import("@readany/core/services");
+  const { getPlatformService } = await import("@readai/core/services");
   const platform = getPlatformService();
   const appData = await platform.getAppDataDir();
   return `${appData}/dicts/${lang}`;

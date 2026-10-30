@@ -5,7 +5,7 @@ import {
   formatRelativeTimeShort,
   getMonthLabel,
   groupThreadsByTime,
-} from "@readany/core/utils";
+} from "@readai/core/utils";
 import { useTranslation } from "react-i18next";
 import {
   Animated,
