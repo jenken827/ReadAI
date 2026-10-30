@@ -77,7 +77,26 @@
     "pdfZoom": "Zoom PDF",
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
-    "resetZoom": "Réinitialiser le zoom"
+    "resetZoom": "Réinitialiser le zoom",
+    "dict": {
+      "lookup": "Dictionnaire",
+      "speak": "Prononcer",
+      "searching": "Recherche...",
+      "zhCandidate": "Chinois",
+      "offlineSource": "Dictionnaire hors ligne",
+      "aiSource": "Définition IA",
+      "cached": " (en cache)",
+      "example": "ex.",
+      "aiLoading": "Interrogation du modèle...",
+      "aiError": "Définition IA indisponible",
+      "aiDisabled": "Les définitions IA sont désactivées ; résultat hors ligne uniquement",
+      "noResult": "Aucune entrée pour ce mot",
+      "installPack": "Dictionnaire hors ligne non téléchargé et définition IA indisponible",
+      "pinyinMissing": "Données pinyin non téléchargées (Réglages → Dictionnaire)",
+      "addVocab": "Ajouter au carnet",
+      "vocabAdded": "Ajouté",
+      "sentenceTranslate": "Traduire le passage"
+    }
   },
   "bookmarks": {
     "title": "Signets",

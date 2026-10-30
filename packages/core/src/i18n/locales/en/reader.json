@@ -1,5 +1,24 @@
 {
   "reader": {
+    "dict": {
+      "lookup": "Dictionary",
+      "speak": "Pronounce",
+      "searching": "Lookup...",
+      "zhCandidate": "Chinese",
+      "offlineSource": "Offline dictionary",
+      "aiSource": "AI definition",
+      "cached": " (cached)",
+      "example": "e.g.",
+      "aiLoading": "Asking the model...",
+      "aiError": "AI definition unavailable",
+      "aiDisabled": "AI definitions are off; showing the offline result only",
+      "noResult": "No entry for this word",
+      "installPack": "Offline dictionary not downloaded and AI definition unavailable",
+      "pinyinMissing": "Pinyin data not downloaded (Settings → Dictionary)",
+      "addVocab": "Add to vocabulary",
+      "vocabAdded": "Added",
+      "sentenceTranslate": "Translate passage"
+    },
     "untitled": "Untitled",
     "loadingBook": "Loading book...",
     "failedToLoad": "Failed to load book",

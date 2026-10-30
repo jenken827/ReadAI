@@ -1,0 +1,207 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  buildDictUserPrompt,
+  lookupWithAI,
+  parseDictResponse,
+  responseToText,
+  toDictEntry,
+} from "../ai-dict";
+import {
+  normalizeReverseWord,
+  offlineTermCandidates,
+  rowToEntry,
+  splitDefs,
+  splitReverseTerms,
+} from "../offline";
+import { dictCacheKey, lookupDict, pickPinyin } from "../lookup";
+import type { DictEntry, DictQuery } from "../types";
+
+const query: DictQuery = {
+  kind: "zh",
+  term: "霰",
+  raw: "霰",
+  context: "冰霰如同白色的米粒",
+};
+
+describe("offline rows", () => {
+  it("splits definitions on the full-width semicolon", () => {
+    expect(splitDefs("graupel；snow pellet；；soft hail")).toEqual([
+      "graupel",
+      "snow pellet",
+      "soft hail",
+    ]);
+    expect(splitDefs(null)).toEqual([]);
+  });
+
+  it("maps a database row to a dictionary entry", () => {
+    const entry = rowToEntry({ term: "霰", pinyin: "xiàn", defs: "graupel；soft hail" });
+    expect(entry).toMatchObject({
+      term: "霰",
+      source: "offline",
+      pinyin: "xiàn",
+      pinyinOrigin: "offline",
+      en: ["graupel", "soft hail"],
+    });
+  });
+
+  it("caps the reverse candidate list and dedupes", () => {
+    expect(splitReverseTerms("银行 岸 银行 存款", 3)).toEqual(["银行", "岸", "存款"]);
+    expect(splitReverseTerms(null)).toEqual([]);
+    expect(normalizeReverseWord("  Bank ")).toBe("bank");
+  });
+
+  it("plans a first-character fallback for unknown words", () => {
+    expect(offlineTermCandidates("霰弹枪", "zh")).toEqual(["霰弹枪", "霰"]);
+    expect(offlineTermCandidates("霰", "zh")).toEqual(["霰"]);
+    expect(offlineTermCandidates("bank", "en")).toEqual(["bank"]);
+  });
+});
+
+describe("AI response parsing", () => {
+  it("strips markdown fences and trailing prose", () => {
+    const text = '```json\n{"defs":["小冰粒"],"en":["graupel"]}\n```\n以上。';
+    expect(parseDictResponse(text)).toMatchObject({ defs: ["小冰粒"], en: ["graupel"] });
+  });
+
+  it("rejects responses that are not the expected shape", () => {
+    expect(parseDictResponse("抱歉，我不能")).toBeNull();
+    expect(parseDictResponse('{"defs":"不是数组"}')).toBeNull();
+    expect(parseDictResponse('{"defs":[]}')).toEqual({ defs: [] });
+  });
+
+  it("truncates long definitions and drops empties", () => {
+    const entry = toDictEntry("霰", {
+      defs: ["  ", "很长的释义".repeat(30), "小冰粒"],
+      en: ["graupel"],
+      pos: ["名"],
+    });
+    expect(entry?.defs).toHaveLength(2);
+    expect(entry?.defs?.[0].length).toBeLessThanOrEqual(80);
+    expect(entry?.pos).toEqual(["名"]);
+  });
+
+  it("returns null when the model gives nothing usable", () => {
+    expect(toDictEntry("霰", { defs: [], en: [] })).toBeNull();
+  });
+
+  it("reads both string and block-array message contents", () => {
+    expect(responseToText({ content: "abc" })).toBe("abc");
+    expect(responseToText({ content: [{ text: "a" }, { text: "b" }] })).toBe("ab");
+    expect(responseToText(null)).toBe("");
+  });
+});
+
+describe("AI prompt", () => {
+  it("asks for JSON only and caps the number of senses", () => {
+    const prompt = buildDictUserPrompt(query);
+    expect(prompt).toContain("词条：霰");
+    expect(prompt).toContain("上下文：冰霰如同白色的米粒");
+    expect(prompt).toContain("最多 3 条");
+    expect(prompt).toContain("不要输出 JSON 以外");
+  });
+
+  it("swaps instructions for english terms", () => {
+    const prompt = buildDictUserPrompt({ ...query, kind: "en", term: "graupel" });
+    expect(prompt).toContain("词条本身是英文");
+  });
+});
+
+describe("lookupWithAI", () => {
+  it("invokes the model and returns a parsed entry", async () => {
+    const invoke = vi.fn(async (_messages: Array<[string, string]>) => ({
+      content: '{"defs":["小冰粒"],"pinyin":"xiàn"}',
+    }));
+    const entry = await lookupWithAI(query, { invoke });
+    expect(entry.defs).toEqual(["小冰粒"]);
+    expect(invoke).toHaveBeenCalledTimes(1);
+    const messages = invoke.mock.calls[0]?.[0];
+    expect(messages?.[0]?.[0]).toBe("system");
+  });
+
+  it("throws when the model returns unusable content", async () => {
+    await expect(
+      lookupWithAI(query, { invoke: async () => ({ content: "no json here" }) }),
+    ).rejects.toThrow(/不是可用的词条/);
+  });
+});
+
+describe("lookupDict", () => {
+  const offlineEntry: DictEntry = {
+    term: "霰",
+    source: "offline",
+    pinyin: "xiàn",
+    pinyinOrigin: "offline",
+    en: ["graupel"],
+  };
+  const aiEntry: DictEntry = {
+    term: "霰",
+    source: "ai",
+    defs: ["小冰粒"],
+    pinyin: "xiàn",
+    pinyinOrigin: "ai",
+  };
+
+  it("returns offline and ai blocks side by side", async () => {
+    const outcome = await lookupDict(query, {
+      sources: { offline: true, ai: true },
+      offline: async () => [offlineEntry],
+      ai: async () => aiEntry,
+      cachePut: async () => {},
+    });
+    expect(outcome.entries.map((entry) => entry.source)).toEqual(["offline", "ai"]);
+    expect(outcome.aiStatus).toBe("ready");
+  });
+
+  it("skips the model when the cache has the entry", async () => {
+    const ai = vi.fn(async () => aiEntry);
+    const outcome = await lookupDict(query, {
+      sources: { offline: true, ai: true },
+      offline: async () => [offlineEntry],
+      cacheGet: async () => aiEntry,
+      ai,
+    });
+    expect(ai).not.toHaveBeenCalled();
+    expect(outcome.aiStatus).toBe("cached");
+  });
+
+  it("keeps the offline block when the model fails", async () => {
+    const outcome = await lookupDict(query, {
+      sources: { offline: true, ai: true },
+      offline: async () => [offlineEntry],
+      ai: async () => {
+        throw new Error("401");
+      },
+    });
+    expect(outcome.entries).toHaveLength(1);
+    expect(outcome.aiStatus).toBe("error");
+    expect(outcome.aiError).toBe("401");
+  });
+
+  it("keeps the offline block when the offline query throws elsewhere", async () => {
+    const outcome = await lookupDict(query, {
+      sources: { offline: true, ai: false },
+      offline: async () => {
+        throw new Error("db locked");
+      },
+    });
+    expect(outcome.entries).toEqual([]);
+    expect(outcome.aiStatus).toBe("disabled");
+  });
+
+  it("ignores both sources when they are switched off", async () => {
+    const outcome = await lookupDict(query, { sources: { offline: false, ai: false } });
+    expect(outcome.entries).toEqual([]);
+    expect(outcome.aiStatus).toBe("disabled");
+  });
+
+  it("uses a term-only cache key", () => {
+    expect(dictCacheKey("霰", "ai")).toBe("ai:霰");
+  });
+
+  it("picks pinyin by origin priority", () => {
+    const local: DictEntry = { term: "霰", source: "offline", pinyin: "xiàn", pinyinOrigin: "local" };
+    expect(pickPinyin([aiEntry, offlineEntry, local])).toBe(local);
+    expect(pickPinyin([aiEntry])).toBe(aiEntry);
+    expect(pickPinyin([])).toBeNull();
+  });
+});

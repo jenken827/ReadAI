@@ -1,5 +1,6 @@
 import { MarkdownRenderer } from "@/components/chat/MarkdownRenderer";
 import { BookmarkRibbon } from "@/components/reader/BookmarkRibbon";
+import { DictionaryCard } from "@/components/reader/DictionaryCard";
 import { ChapterTranslationSheet } from "@/components/reader/ChapterTranslationSheet";
 import { ReadingProgressSlider } from "@/components/reader/ReadingProgressSlider";
 import { SelectionPopover } from "@/components/reader/SelectionPopover";
@@ -22,6 +23,7 @@ import { useReaderBridge } from "@/hooks/use-reader-bridge";
 import type { RelocateEvent, SelectionEvent, VisibleTTSSegment } from "@/hooks/use-reader-bridge";
 import { useEink } from "@/hooks/use-eink";
 import { setEinkKeepAwake } from "@/lib/eink/hardware";
+import { refreshDictPackState } from "@/lib/dict/dict-pack-service";
 import { startFileServer, stopFileServer } from "@/lib/reader/local-file-server";
 import type { RootStackParamList } from "@/navigation/RootNavigator";
 import {
@@ -41,10 +43,13 @@ import { readingContextService } from "@readai/core/ai/reading-context-service";
 import { runWithDbRetry } from "@readai/core/db/write-retry";
 import { useChapterTranslation } from "@readai/core/hooks";
 import { useReadingSession } from "@readai/core/hooks/use-reading-session";
+import { type DictEntry, buildDictQuery } from "@readai/core/dict";
 import { createSelectionNoteMutation } from "@readai/core/reader";
 import { getPlatformService } from "@readai/core/services";
 import { getCSSFontFace, useFontStore } from "@readai/core/stores";
-import type { HighlightColor, ReadSettings, TOCItem } from "@readai/core/types";
+import type { HighlightColor, Note, ReadSettings, TOCItem } from "@readai/core/types";
+import { VOCAB_TAG } from "@readai/core/types";
+import { generateId } from "@readai/core/utils";
 import { eventBus } from "@readai/core/utils/event-bus";
 import { throttle } from "@readai/core/utils/throttle";
 import { Asset } from "expo-asset";
@@ -240,6 +245,8 @@ export function ReaderScreen({ route, navigation }: Props) {
   const [readerHtmlUri, setReaderHtmlUri] = useState<string | null>(null);
   const [currentCfi, setCurrentCfi] = useState("");
   const [selection, setSelection] = useState<SelectionEvent | null>(null);
+  /** 手动打开的词卡（自动查词关掉时才用得上）。 */
+  const [dictCardOpen, setDictCardOpen] = useState(false);
   const [fontServerUrl, setFontServerUrl] = useState<string | null>(null);
   const [noteViewHighlight, setNoteViewHighlight] = useState<{
     id: string;
@@ -380,6 +387,7 @@ export function ReaderScreen({ route, navigation }: Props) {
     loadAnnotations,
     highlights,
     removeBookmark,
+    addNote,
   } = useAnnotationStore();
   const book = useMemo(() => books.find((b) => b.id === bookId), [books, bookId]);
 
@@ -520,6 +528,11 @@ export function ReaderScreen({ route, navigation }: Props) {
     });
     return () => sub.remove();
   }, [throttledSaveProgress]);
+
+  // 进阅读器时对一次词典包的账：包被删了 / 换过库，都靠这一步把状态拉回真实值。
+  useEffect(() => {
+    void refreshDictPackState();
+  }, []);
 
   // Load reader HTML asset
   useEffect(() => {
@@ -1087,6 +1100,7 @@ export function ReaderScreen({ route, navigation }: Props) {
   );
 
   const handleDismissSelection = useCallback(() => {
+    setDictCardOpen(false);
     setSelection(null);
   }, []);
 
@@ -1500,6 +1514,55 @@ export function ReaderScreen({ route, navigation }: Props) {
         },
       }
     : null;
+  // ── 划词查词 ────────────────────────────────────────────────────────────────
+  // 短词（1–4 汉字 / 单个英文词）默认直接出词卡，整句仍旧用原来的划词浮层。
+  // 关掉「自动查词」后，词卡只能从浮层上的词典按钮手动打开。
+  const autoDictLookup = readSettings.autoDictLookup !== false;
+  const dictQueryForSelection = selectionPopoverSelection
+    ? buildDictQuery(selectionPopoverSelection.text, selectionPopoverSelection.context ?? "")
+    : null;
+  const showDictCard = Boolean(
+    selectionPopoverSelection && (autoDictLookup ? dictQueryForSelection : dictCardOpen),
+  );
+
+  // 选区没了就把「手动开卡」的意图一起清掉，否则下一次划词会莫名直接开卡。
+  useEffect(() => {
+    if (!selection) setDictCardOpen(false);
+  }, [selection]);
+
+  /** 生词本 = 一条带标签的 Note：同步、导出、搜索都现成，不另建表。 */
+  const handleAddToVocab = useCallback(
+    async (entry: DictEntry) => {
+      if (!selectionPopoverSelection) return;
+      const blocks = [
+        entry.pinyin ? `[${entry.pinyin}]` : "",
+        ...(entry.pos?.length ? [entry.pos.join(" / ")] : []),
+        ...(entry.defs ?? []),
+        entry.en?.length ? `EN: ${entry.en.join("；")}` : "",
+        entry.example ? `例：${entry.example.text}` : "",
+      ].filter(Boolean);
+      const timestamp = Date.now();
+      const note: Note = {
+        id: generateId(),
+        bookId,
+        cfi: selectionPopoverSelection.cfi,
+        title: entry.term,
+        content: blocks.join("\n"),
+        tags: [VOCAB_TAG],
+        chapterTitle: currentChapter,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      };
+      addNote(note);
+    },
+    [
+      addNote,
+      bookId,
+      currentChapter,
+      selectionPopoverSelection,
+    ],
+  );
+
   const adjustedNoteTooltip = noteTooltip
     ? {
         ...noteTooltip,
@@ -1650,10 +1713,91 @@ export function ReaderScreen({ route, navigation }: Props) {
         </Animated.View>
       )}
 
-      {/* Selection Popover */}
-      {selectionPopoverSelection && (
+      {/* 划词词卡：短词自动出，整句不出（那边仍旧走下面的浮层） */}
+      {selectionPopoverSelection && showDictCard && (
+        <DictionaryCard
+          selection={selectionPopoverSelection}
+          onHighlight={handleHighlight}
+          onDismiss={handleDismissSelection}
+          onCopy={() => {
+            setSelection(null);
+          }}
+          onSpeak={(text, cfi) => {
+            tts.startSelectionTTS(text, cfi);
+            setSelection(null);
+          }}
+          onAIChat={() => {
+            const selectedText = selectionPopoverSelection.text;
+            const chapter = currentChapter;
+            setSelection(null);
+            navigation.navigate("BookChat", {
+              bookId,
+              selectedText,
+              chapterTitle: chapter,
+            });
+          }}
+          onNote={(text, cfi) => {
+            const mutation = createSelectionNoteMutation({
+              bookId,
+              cfi,
+              text: selectionPopoverSelection.text,
+              note: text,
+              chapterTitle: currentChapter,
+              existingHighlight: existingSelectionHighlight,
+              defaultColor: readSettings.defaultHighlightColor ?? "yellow",
+            });
+            if (mutation.kind === "create") {
+              addHighlight(mutation.highlight);
+              bridge.addAnnotation({
+                value: cfi,
+                type: "highlight",
+                color: mutation.highlight.color,
+                note: mutation.highlight.note,
+              });
+              return;
+            }
+            updateHighlight(mutation.id, mutation.updates);
+            bridge.addAnnotation({
+              value: cfi,
+              type: "highlight",
+              color: existingSelectionHighlight?.color || "yellow",
+              note: mutation.updates.note,
+            });
+          }}
+          onTranslate={(text) => {
+            setShowTranslation(true);
+            setTranslationText(text);
+          }}
+          onAddToVocab={handleAddToVocab}
+          existingHighlight={
+            existingSelectionHighlight
+              ? {
+                  id: existingSelectionHighlight.id,
+                  color: existingSelectionHighlight.color,
+                  note: existingSelectionHighlight.note,
+                }
+              : null
+          }
+          defaultColor={readSettings.defaultHighlightColor ?? "yellow"}
+          onRemoveHighlight={() => {
+            const existing = highlights.find(
+              (h) => h.bookId === bookId && h.cfi === selectionPopoverSelection.cfi,
+            );
+            if (existing) {
+              removeHighlight(existing.id);
+              bridge.removeAnnotation({ value: existing.cfi });
+            }
+          }}
+        />
+      )}
+
+      {/* Selection Popover（整句 / 关掉自动查词后的手动入口） */}
+      {selectionPopoverSelection && !showDictCard && (
         <SelectionPopover
           selection={selectionPopoverSelection}
+          onDict={
+            dictQueryForSelection ? () => setDictCardOpen(true) : undefined
+          }
           onHighlight={handleHighlight}
           onDismiss={handleDismissSelection}
           onCopy={() => {

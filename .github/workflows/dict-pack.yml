@@ -1,0 +1,81 @@
+name: Dictionary pack
+
+# 构建离线词典包（CC-CEDICT 派生）并挂到 `dict-v1` 这个固定 tag 的 release 上。
+#
+# 词典包不跟着应用版本走：应用读的是 `dict-v1` 下固定文件名的资产
+# （见 packages/core/src/dict/pack-meta.ts），所以换内容只需要重跑这个 workflow。
+#
+# 手动触发；也可以用 `source` 指定自己的 CEDICT 镜像（离线核对时有用）。
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "CC-CEDICT gzip URL (leave empty for the official export)"
+        required: false
+      release_tag:
+        description: "Release tag to attach the pack to"
+        required: false
+        default: "dict-v1"
+      upload:
+        description: "Upload to the release (uncheck to only build an artifact)"
+        required: false
+        default: "true"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dict-pack
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and publish pack
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build pack
+        run: |
+          node packages/app-expo/scripts/build-dict-pack.mjs \
+            --out "$GITHUB_WORKSPACE/dict-out" \
+            ${{ inputs.source && format('--source "{0}"', inputs.source) || '' }}
+
+      - name: Show manifest
+        run: cat dict-out/zh-dict.manifest.json
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zh-dict
+          path: |
+            dict-out/zh-dict.tsv.gz
+            dict-out/zh-dict.manifest.json
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: ${{ inputs.upload != 'false' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "Offline dictionary pack" \
+              --notes "CC-CEDICT 派生的离线词典包，供阅读器划词查词下载使用。数据许可 CC BY-SA 4.0。" \
+              --latest=false
+          fi
+          gh release upload "$TAG" dict-out/zh-dict.tsv.gz dict-out/zh-dict.manifest.json --clobber

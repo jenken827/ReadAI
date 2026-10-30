@@ -124,6 +124,18 @@ export interface ReadSettings extends ViewSettings {
    * persisted settings deserialize cleanly (absent means off).
    */
   keepAwakeWhileReading?: boolean;
+  /**
+   * Open the dictionary card as soon as a short selection settles, instead of
+   * waiting for the toolbar's dictionary button. Spec: `docs/dict-lookup.md`.
+   * Optional so existing persisted settings deserialize cleanly (absent = on).
+   */
+  autoDictLookup?: boolean;
+  /**
+   * Send the surrounding sentence along with the word when asking the model for
+   * a definition, so it can pick the right sense. Costs privacy, so it is a
+   * switch. Optional (absent = on).
+   */
+  dictSendContext?: boolean;
 }
 
 export type SortField = "title" | "author" | "addedAt" | "lastOpenedAt" | "progress";

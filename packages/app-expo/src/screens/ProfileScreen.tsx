@@ -81,6 +81,7 @@ type ProfileMenuRoute = Extract<
   | "AISettings"
   | "TTSSettings"
   | "TranslationSettings"
+  | "DictSettings"
   | "Skills"
   | "VectorModelSettings"
   | "Feedback"
@@ -464,6 +465,11 @@ export function ProfileScreen() {
             icon: LanguagesIcon,
             label: t("settings.translationTab", "翻译"),
             route: "TranslationSettings" as const,
+          },
+          {
+            icon: BookOpenIcon,
+            label: t("settings.dictTitle", "词典"),
+            route: "DictSettings" as const,
           },
           { icon: PuzzleIcon, label: t("skills.title", "技能"), route: "Skills" as const },
           {

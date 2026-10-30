@@ -49,6 +49,8 @@
     "./tts/*": "./src/tts/*.ts",
     "./reader": "./src/reader/index.ts",
     "./reader/*": "./src/reader/*.ts",
+    "./dict": "./src/dict/index.ts",
+    "./dict/*": "./src/dict/*.ts",
     "./stores": "./src/stores/index.ts",
     "./stores/*": "./src/stores/*.ts",
     "./hooks": "./src/hooks/index.ts",

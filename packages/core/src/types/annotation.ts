@@ -17,6 +17,14 @@ export const HIGHLIGHT_COLOR_HEX: Record<HighlightColor, string> = {
 // All available highlight colors in display order
 export const HIGHLIGHT_COLORS: HighlightColor[] = ["yellow", "green", "blue", "pink", "purple"];
 
+/**
+ * 生词本用的标签。
+ *
+ * 生词本不另建表：一条 `Note` 打上这个标签就是生词，同步/导出/搜索全都现成。
+ * 标签值固定用中文，跨语言界面下也保持一致（否则换语言生词本会「清空」）。
+ */
+export const VOCAB_TAG = "生词";
+
 export interface Highlight {
   id: string;
   bookId: string;

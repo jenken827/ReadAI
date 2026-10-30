@@ -77,7 +77,26 @@
     "pdfZoom": "PDF ズーム",
     "zoomIn": "拡大",
     "zoomOut": "縮小",
-    "resetZoom": "ズームをリセット"
+    "resetZoom": "ズームをリセット",
+    "dict": {
+      "lookup": "辞書",
+      "speak": "発音",
+      "searching": "検索中...",
+      "zhCandidate": "中国語",
+      "offlineSource": "オフライン辞書",
+      "aiSource": "AI の語義",
+      "cached": "（キャッシュ）",
+      "example": "例",
+      "aiLoading": "AI に問い合わせ中...",
+      "aiError": "AI の語義を取得できません",
+      "aiDisabled": "AI の語義はオフです。オフラインの結果のみ表示します",
+      "noResult": "この語は見つかりませんでした",
+      "installPack": "オフライン辞書が未ダウンロードで、AI の語義も使えません",
+      "pinyinMissing": "ピンインのデータが未ダウンロードです（設定 → 辞書）",
+      "addVocab": "単語帳に追加",
+      "vocabAdded": "追加しました",
+      "sentenceTranslate": "段落を翻訳"
+    }
   },
   "bookmarks": {
     "title": "ブックマーク",

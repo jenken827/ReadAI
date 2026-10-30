@@ -40,6 +40,9 @@ export type { SettingsState } from "./settings-store";
 export { useVectorModelStore } from "./vector-model-store";
 export type { BuiltinModelStatus, BuiltinModelState, VectorModelState } from "./vector-model-store";
 
+export { useDictStore } from "./dict-store";
+export type { DictPackStatus, DictSources, DictStoreState } from "./dict-store";
+
 export { useTTSStore, setTTSPlayerFactories } from "./tts-store";
 export type { TTSPlayState, TTSState, TTSPlayerFactories } from "./tts-store";
 

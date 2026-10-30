@@ -77,7 +77,26 @@
     "pdfZoom": "Zoom de PDF",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
-    "resetZoom": "Restablecer zoom"
+    "resetZoom": "Restablecer zoom",
+    "dict": {
+      "lookup": "Diccionario",
+      "speak": "Pronunciar",
+      "searching": "Buscando...",
+      "zhCandidate": "Chino",
+      "offlineSource": "Diccionario sin conexión",
+      "aiSource": "Definición IA",
+      "cached": " (en caché)",
+      "example": "ej.",
+      "aiLoading": "Consultando el modelo...",
+      "aiError": "Definición IA no disponible",
+      "aiDisabled": "Las definiciones IA están desactivadas; solo resultado sin conexión",
+      "noResult": "No hay entrada para esta palabra",
+      "installPack": "Diccionario sin conexión no descargado y definición IA no disponible",
+      "pinyinMissing": "Datos de pinyin no descargados (Ajustes → Diccionario)",
+      "addVocab": "Añadir al vocabulario",
+      "vocabAdded": "Añadido",
+      "sentenceTranslate": "Traducir el pasaje"
+    }
   },
   "bookmarks": {
     "title": "Marcadores",

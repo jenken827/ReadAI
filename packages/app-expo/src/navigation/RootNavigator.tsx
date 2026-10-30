@@ -17,6 +17,7 @@ import FontSettingsScreen from "@/screens/settings/FontSettingsScreen";
 import LogsScreen from "@/screens/settings/LogsScreen";
 import SyncSettingsScreen from "@/screens/settings/SyncSettingsScreen";
 import TTSSettingsScreen from "@/screens/settings/TTSSettingsScreen";
+import DictSettingsScreen from "@/screens/settings/DictSettingsScreen";
 import TranslationSettingsScreen from "@/screens/settings/TranslationSettingsScreen";
 import VectorModelSettingsScreen from "@/screens/settings/VectorModelSettingsScreen";
 import { useSettingsStore } from "@/stores";
@@ -41,6 +42,7 @@ export type RootStackParamList = {
   AISettings: undefined;
   TTSSettings: undefined;
   TranslationSettings: undefined;
+  DictSettings: undefined;
   SyncSettings: undefined;
   About: undefined;
   Feedback: undefined;
@@ -107,6 +109,7 @@ export function RootNavigator() {
             <Stack.Screen name="AISettings" component={AISettingsScreen} />
             <Stack.Screen name="TTSSettings" component={TTSSettingsScreen} />
             <Stack.Screen name="TranslationSettings" component={TranslationSettingsScreen} />
+            <Stack.Screen name="DictSettings" component={DictSettingsScreen} />
             <Stack.Screen name="SyncSettings" component={SyncSettingsScreen} />
             <Stack.Screen name="About" component={AboutScreen} />
             <Stack.Screen name="Feedback" component={FeedbackScreen} />

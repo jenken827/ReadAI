@@ -77,7 +77,26 @@
     "returnToOriginal": "是否返回搜索前的位置？",
     "searchComplete": "搜索完成",
     "unknownBook": "未命名书籍",
-    "viewNote": "查看笔记"
+    "viewNote": "查看笔记",
+    "dict": {
+      "lookup": "查词典",
+      "speak": "朗读词条",
+      "searching": "查询中...",
+      "zhCandidate": "汉语",
+      "offlineSource": "离线词典",
+      "aiSource": "AI 释义",
+      "cached": "（已缓存）",
+      "example": "例",
+      "aiLoading": "AI 释义查询中...",
+      "aiError": "AI 释义暂不可用",
+      "aiDisabled": "未开启 AI 释义，只显示离线结果",
+      "noResult": "没有查到这个词",
+      "installPack": "还没有下载离线词典，AI 释义也不可用",
+      "pinyinMissing": "拼音数据未下载，可在设置 → 词典里下载",
+      "addVocab": "加入生词本",
+      "vocabAdded": "已加入生词本",
+      "sentenceTranslate": "整段翻译"
+    }
   },
   "bookmarks": {
     "title": "书签",

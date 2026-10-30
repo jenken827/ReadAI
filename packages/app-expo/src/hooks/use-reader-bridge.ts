@@ -20,6 +20,11 @@ export interface RelocateEvent {
 export interface SelectionEvent {
   text: string;
   cfi: string;
+  /**
+   * 选区所在文本块（压成一行、限长约 200 字），只给词典查词做语境消歧。
+   * 旧版 reader.html 不带这个字段，所以是可选。
+   */
+  context?: string;
   position: {
     x: number;
     y: number;

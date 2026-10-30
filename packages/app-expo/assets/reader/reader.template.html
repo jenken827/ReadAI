@@ -3052,6 +3052,7 @@ ${EINK_DOC_CSS}
       postToRN('selection', {
         text,
         cfi,
+        context: getSelectionContext(range, 200),
         position: {
           x: iframeRect.left + rect.left + rect.width / 2,
           y: iframeRect.top + firstRect.top - 4,
@@ -3104,6 +3105,32 @@ ${EINK_DOC_CSS}
         if (text) return text;
       } catch {}
       return (fallback || '').trim();
+    }
+
+    /**
+     * 选区所在文本块的文字，给词典查词做上下文消歧用。
+     * 只取最近的块级祖先，压成一行并限长；拿不到就返回空串（不阻断查词）。
+     */
+    function getSelectionContext(range, maxLen) {
+      maxLen = maxLen || 200;
+      try {
+        var node = range.startContainer;
+        var el = node && node.nodeType === 1 ? node : (node && node.parentElement);
+        var BLOCK = 'p,li,blockquote,dd,dt,h1,h2,h3,h4,h5,h6,div,td,section,article';
+        var block = el && el.closest ? el.closest(BLOCK) : null;
+        var raw = block ? (block.textContent || '') : '';
+        var text = raw.replace(/\s+/g, ' ').trim();
+        if (!text) return '';
+        if (text.length <= maxLen) return text;
+        // 词条不可能在超长块的边缘：以选中文字为锚点截中间一段。
+        var selected = (range.toString() || '').replace(/\s+/g, ' ').trim();
+        var at = selected ? text.indexOf(selected) : -1;
+        if (at < 0) return text.slice(0, maxLen);
+        var start = Math.max(0, at - Math.floor((maxLen - selected.length) / 2));
+        return text.slice(start, start + maxLen);
+      } catch (err) {
+        return '';
+      }
     }
 
     function getVisibleTextSnippet(maxLen) {

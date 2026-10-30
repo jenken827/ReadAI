@@ -77,7 +77,26 @@
     "pdfZoom": "PDF 확대/축소",
     "zoomIn": "확대",
     "zoomOut": "축소",
-    "resetZoom": "확대/축소 초기화"
+    "resetZoom": "확대/축소 초기화",
+    "dict": {
+      "lookup": "사전",
+      "speak": "발음 듣기",
+      "searching": "검색 중...",
+      "zhCandidate": "중국어",
+      "offlineSource": "오프라인 사전",
+      "aiSource": "AI 뜻풀이",
+      "cached": " (캐시됨)",
+      "example": "예",
+      "aiLoading": "AI에 묻는 중...",
+      "aiError": "AI 뜻풀이를 사용할 수 없습니다",
+      "aiDisabled": "AI 뜻풀이가 꺼져 있어 오프라인 결과만 표시합니다",
+      "noResult": "이 단어를 찾지 못했습니다",
+      "installPack": "오프라인 사전이 없고 AI 뜻풀이도 사용할 수 없습니다",
+      "pinyinMissing": "병음 데이터가 없습니다(설정 → 사전)",
+      "addVocab": "단어장에 추가",
+      "vocabAdded": "추가됨",
+      "sentenceTranslate": "문단 번역"
+    }
   },
   "bookmarks": {
     "title": "북마크",
