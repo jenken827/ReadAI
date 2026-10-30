@@ -21,6 +21,7 @@ const DEFAULT_ARTWORK = (() => {
 export class TrackPlayerSystemTTSPlayer implements ITTSPlayer {
   onStateChange?: (state: "playing" | "paused" | "stopped") => void;
   onChunkChange?: (index: number, total: number) => void;
+  onError?: (error: Error) => void;
   onEnd?: () => void;
 
   private _stopped = false;
@@ -79,7 +80,15 @@ export class TrackPlayerSystemTTSPlayer implements ITTSPlayer {
 
     const initialBufferCount = Math.min(INITIAL_BUFFER_CHUNKS, this._chunks.length);
     for (let i = 0; i < initialBufferCount; i++) {
-      const queued = await this._synthesizeAndQueueChunk(gen, config, i);
+      let queued: boolean;
+      try {
+        queued = await this._synthesizeAndQueueChunk(gen, config, i);
+      } catch (error) {
+        if (gen !== this._speakGen || this._stopped) return;
+        this._stopped = true;
+        this.onError?.(error instanceof Error ? error : new Error(String(error)));
+        return;
+      }
       if (!queued || gen !== this._speakGen || this._stopped) return;
     }
     this._synthesisComplete = initialBufferCount >= this._chunks.length;
@@ -135,7 +144,7 @@ export class TrackPlayerSystemTTSPlayer implements ITTSPlayer {
       if (gen !== this._speakGen || this._stopped) return;
       console.warn("[TrackPlayerSystemTTSPlayer] synthesis failed:", error);
       this._stopped = true;
-      this.onStateChange?.("stopped");
+      this.onError?.(error instanceof Error ? error : new Error(String(error)));
     }
   }
 

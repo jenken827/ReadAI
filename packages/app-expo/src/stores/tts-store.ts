@@ -274,6 +274,12 @@ function armLoadWatchdog(
   }, TTS_LOAD_TIMEOUT_MS);
 }
 
+function describePlayFailure(error: unknown): string {
+  if (error instanceof Error && error.message) return error.message;
+  const text = typeof error === "string" ? error : "";
+  return text || "朗读失败";
+}
+
 function startPlayback(
   segments: string[],
   config: TTSConfig,
@@ -384,7 +390,7 @@ function startPlayback(
     if (gen !== _sessionGeneration) return;
     console.error("[TTSStore] play failed:", error);
     _activeTTS = null;
-    set({ playState: "stopped" });
+    set({ playState: "stopped", errorMessage: describePlayFailure(error) });
     return;
   }
   isStarting = false;
@@ -393,7 +399,7 @@ function startPlayback(
     if (gen !== _sessionGeneration) return;
     console.error("[TTSStore] play failed:", error);
     _activeTTS = null;
-    set({ playState: "stopped" });
+    set({ playState: "stopped", errorMessage: describePlayFailure(error) });
   });
 }
 
