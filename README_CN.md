@@ -51,7 +51,7 @@ ReadAI 使用独立的包名（`com.shifangyuan.readai`）和签名密钥，因�
 ## 从源码构建
 
 需要 Node.js 22、pnpm 9.15、JDK 17、Android SDK/NDK（安卓）或 Rust（桌面）。
-具体命令与发布流程见 [AGENTS.md](./AGENTS.md)。
+具体命令与发布流程见本机文档仓库（与本项目同名的那份）。
 
 ```bash
 pnpm install
@@ -62,7 +62,7 @@ pnpm tauri build                                   # 桌面端
 ## 版本
 
 版本号用 `node scripts/bump-version.js x.y.z` 修改；发布标签为 `readai-v<版本>`
-（例如 `readai-v1.3.6`）。发布细节见 [AGENTS.md](./AGENTS.md)。
+（例如 `readai-v1.3.6`）。发布细节见本机文档仓库（与本项目同名的那份）。
 
 ## 许可与溯源
 

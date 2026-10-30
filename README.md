@@ -55,7 +55,7 @@ now, then restore from the same remote after switching.
 ## Build from source
 
 Requires Node.js 22, pnpm 9.15, JDK 17, Android SDK/NDK (Android) or Rust (desktop).
-See [AGENTS.md](./AGENTS.md) for the exact commands and release steps.
+For the exact commands and release steps, see the same-named project document in the local docs repository.
 
 ```bash
 pnpm install
@@ -66,7 +66,7 @@ pnpm tauri build                                   # desktop app
 ## Versioning
 
 Versions are bumped with `node scripts/bump-version.js x.y.z`; releases are tagged
-`readai-v<version>` (for example `readai-v1.3.6`). Release details live in [AGENTS.md](./AGENTS.md).
+`readai-v<version>` (for example `readai-v1.3.6`). Release details live in the same-named project document in the local docs repository.
 
 ## License and attribution
 

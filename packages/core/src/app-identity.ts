@@ -3,7 +3,7 @@
  *
  * Shared by the desktop app, the mobile app and the update checker. The native
  * project files (Expo app config, Tauri config) carry the same values and must
- * be kept in sync — see AGENTS.md.
+ * be kept in sync.
  */
 
 export const APP_NAME = "ReadAI";
