@@ -1,20 +1,22 @@
 import { useResponsiveLayout } from "@/hooks/use-responsive-layout";
 import {
-  DICT_PACK_LICENSE,
-  DICT_PACK_SIZE_HINT,
-  DICT_PACK_SOURCE_NAME,
-  DICT_PACK_SOURCE_URL,
-} from "@readai/core/dict/pack-meta";
-import { useDictStore } from "@readai/core/stores/dict-store";
-import {
   downloadDictPack,
   importDictPackFromUri,
   refreshDictPackState,
   removeDictPack,
 } from "@/lib/dict/dict-pack-service";
 import { downloadChineseDictMobile } from "@/lib/ruby/dict-service-mobile";
-import { useRubyStore } from "@readai/core/stores/ruby-store";
 import { useSettingsStore } from "@/stores";
+import { fontSize, fontWeight, radius, spacing, useColors } from "@/styles/theme";
+import type { ThemeColors } from "@/styles/theme";
+import {
+  DICT_PACK_LICENSE,
+  DICT_PACK_SIZE_HINT,
+  DICT_PACK_SOURCE_NAME,
+  DICT_PACK_SOURCE_URL,
+} from "@readai/core/dict/pack-meta";
+import { useDictStore } from "@readai/core/stores/dict-store";
+import { useRubyStore } from "@readai/core/stores/ruby-store";
 import * as DocumentPicker from "expo-document-picker";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -30,8 +32,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { fontSize, fontWeight, radius, spacing, useColors } from "@/styles/theme";
-import type { ThemeColors } from "@/styles/theme";
 import { SettingsHeader } from "./SettingsHeader";
 
 /**
@@ -116,12 +116,30 @@ export default function DictSettingsScreen() {
     );
   }, [t]);
 
+  const pinyinStatus = rubyDictState.status;
+  const pinyinDownloading = pinyinStatus === "downloading";
+  const pinyinProgress = rubyDictState.progress ?? 0;
+
+  const handlePinyinDownload = useCallback(async () => {
+    try {
+      await downloadChineseDictMobile();
+    } catch (error) {
+      Alert.alert(
+        t("settings.dictPinyinFailedTitle", "拼音数据下载失败"),
+        error instanceof Error ? error.message : String(error),
+      );
+    }
+  }, [t]);
+
   const downloading = packStatus === "downloading" || packStatus === "importing";
   const packReady = packStatus === "ready" && entryCount > 0;
 
   return (
     <SafeAreaView style={[s.container, { backgroundColor: colors.background }]} edges={["top"]}>
-      <SettingsHeader title={t("settings.dictTitle", "词典")} subtitle={t("settings.dictSubtitle")} />
+      <SettingsHeader
+        title={t("settings.dictTitle", "词典")}
+        subtitle={t("settings.dictSubtitle")}
+      />
       <ScrollView style={s.scroll} contentContainerStyle={s.scrollContent}>
         <View style={[s.column, { maxWidth: layout.centeredContentWidth }]}>
           <View style={s.section}>
@@ -224,10 +242,14 @@ export default function DictSettingsScreen() {
             </View>
 
             <Text style={[s.hint, { color: colors.mutedForeground }]}>
-              {t("settings.dictPackSource", "数据来源：{{name}}（{{license}}）。本应用只做格式转换与合并。", {
-                name: DICT_PACK_SOURCE_NAME,
-                license: DICT_PACK_LICENSE,
-              })}
+              {t(
+                "settings.dictPackSource",
+                "数据来源：{{name}}（{{license}}）。本应用只做格式转换与合并。",
+                {
+                  name: DICT_PACK_SOURCE_NAME,
+                  license: DICT_PACK_LICENSE,
+                },
+              )}
             </Text>
             <TouchableOpacity onPress={() => void Linking.openURL(DICT_PACK_SOURCE_URL)}>
               <Text style={[s.link, { color: colors.primary }]}>{DICT_PACK_SOURCE_URL}</Text>
@@ -245,7 +267,10 @@ export default function DictSettingsScreen() {
                   {t("settings.dictAuto", "划词后自动查词")}
                 </Text>
                 <Text style={[s.hint, { color: colors.mutedForeground }]}>
-                  {t("settings.dictAutoHint", "选中 1–4 个字或一个英文词时直接弹词卡；关掉则需点词典按钮")}
+                  {t(
+                    "settings.dictAutoHint",
+                    "选中 1–4 个字或一个英文词时直接弹词卡；关掉则需点词典按钮",
+                  )}
                 </Text>
               </View>
               <Switch
@@ -277,21 +302,36 @@ export default function DictSettingsScreen() {
                   {t("settings.dictPinyin", "拼音数据")}
                 </Text>
                 <Text style={[s.hint, { color: colors.mutedForeground }]}>
-                  {rubyDictState.status === "ready"
+                  {pinyinStatus === "ready"
                     ? t("settings.dictPinyinReady", "已下载（与注音共用）")
-                    : t("settings.dictPinyinMissing", "未下载，词卡里不会显示拼音")}
+                    : pinyinDownloading
+                      ? t("settings.dictPinyinDownloading", "下载中 {{percent}}%", {
+                          percent: pinyinProgress,
+                        })
+                      : pinyinStatus === "error"
+                        ? t("settings.dictPinyinFailed", "下载失败：{{error}}", {
+                            error: rubyDictState.error ?? "",
+                          })
+                        : t("settings.dictPinyinMissing", "未下载，词卡里不会显示拼音")}
                 </Text>
               </View>
-              {rubyDictState.status === "ready" ? null : (
+              {pinyinStatus === "ready" ? null : (
                 <TouchableOpacity
                   style={[s.actionBtn, { borderColor: colors.border }]}
                   onPress={() => {
-                    void downloadChineseDictMobile().catch(() => {});
+                    void handlePinyinDownload();
                   }}
+                  disabled={pinyinDownloading}
                 >
-                  <Text style={[s.actionText, { color: colors.foreground }]}>
-                    {t("settings.dictPinyinDownload", "下载")}
-                  </Text>
+                  {pinyinDownloading ? (
+                    <ActivityIndicator size="small" color={colors.foreground} />
+                  ) : (
+                    <Text style={[s.actionText, { color: colors.foreground }]}>
+                      {pinyinStatus === "error"
+                        ? t("common.retry", "重试")
+                        : t("settings.dictPinyinDownload", "下载")}
+                    </Text>
+                  )}
                 </TouchableOpacity>
               )}
             </View>

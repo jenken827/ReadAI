@@ -1,3 +1,5 @@
+import { DICT_PACK_URL } from "@readai/core/dict/pack-meta";
+import { useDictStore } from "@readai/core/stores/dict-store";
 /**
  * 离线词典包的下载 / 导入 / 删除。
  *
@@ -8,8 +10,6 @@
  */
 import { File } from "expo-file-system";
 import * as FileSystem from "expo-file-system/legacy";
-import { DICT_PACK_URL } from "@readai/core/dict/pack-meta";
-import { useDictStore } from "@readai/core/stores/dict-store";
 import { clearDictPack, countDictRows, importDictPack } from "./dict-db";
 
 const DOWNLOAD_PATH = `${FileSystem.cacheDirectory}zh-dict.tsv.gz`;
@@ -17,7 +17,9 @@ const DOWNLOAD_PATH = `${FileSystem.cacheDirectory}zh-dict.tsv.gz`;
 /** 下载阶段占总进度的比例，剩下的留给导入。 */
 const DOWNLOAD_SHARE = 70;
 
-function setStore(partial: Parameters<ReturnType<typeof useDictStore.getState>["setPackState"]>[0]) {
+function setStore(
+  partial: Parameters<ReturnType<typeof useDictStore.getState>["setPackState"]>[0],
+) {
   useDictStore.getState().setPackState(partial);
 }
 
@@ -41,12 +43,19 @@ export async function refreshDictPackState(): Promise<boolean> {
 
 async function importCompressed(compressed: Uint8Array): Promise<void> {
   setStore({ packStatus: "importing", packProgress: DOWNLOAD_SHARE });
-  const meta = await importDictPack(compressed, (ratio) => {
-    setStore({
-      packStatus: "importing",
-      packProgress: Math.round(DOWNLOAD_SHARE + ratio * (100 - DOWNLOAD_SHARE)),
+  let meta: Awaited<ReturnType<typeof importDictPack>>;
+  try {
+    meta = await importDictPack(compressed, (ratio) => {
+      setStore({
+        packStatus: "importing",
+        packProgress: Math.round(DOWNLOAD_SHARE + ratio * (100 - DOWNLOAD_SHARE)),
+      });
     });
-  });
+  } catch (error) {
+    throw new Error(
+      `词典包解析失败（文件损坏或下载不完整）：${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
   const { entryCount, reverseCount } = await countDictRows();
   useDictStore.getState().setPackCounts(entryCount, reverseCount);
   useDictStore.getState().setManifest({
@@ -68,19 +77,32 @@ export async function downloadDictPack(): Promise<void> {
     const target = new File(DOWNLOAD_PATH);
     if (target.exists) target.delete();
 
-    const resumable = FileSystem.createDownloadResumable(DICT_PACK_URL, DOWNLOAD_PATH, {}, (event) => {
-      if (!event.totalBytesExpectedToWrite) return;
-      const ratio = event.totalBytesWritten / event.totalBytesExpectedToWrite;
-      setStore({
-        packStatus: "downloading",
-        packProgress: Math.min(DOWNLOAD_SHARE, Math.round(ratio * DOWNLOAD_SHARE)),
-      });
-    });
+    const resumable = FileSystem.createDownloadResumable(
+      DICT_PACK_URL,
+      DOWNLOAD_PATH,
+      {},
+      (event) => {
+        if (!event.totalBytesExpectedToWrite) return;
+        const ratio = event.totalBytesWritten / event.totalBytesExpectedToWrite;
+        setStore({
+          packStatus: "downloading",
+          packProgress: Math.min(DOWNLOAD_SHARE, Math.round(ratio * DOWNLOAD_SHARE)),
+        });
+      },
+    );
 
     const result = await resumable.downloadAsync();
     if (!result?.uri) throw new Error("下载失败");
+    if (result.status !== 200) {
+      throw new Error(
+        `词典包地址返回 HTTP ${result.status}（发布资产可能还没上传，可改用「从文件导入」）`,
+      );
+    }
 
     const compressed = await new File(result.uri).bytes();
+    if (compressed.length < 2 || compressed[0] !== 0x1f || compressed[1] !== 0x8b) {
+      throw new Error("下载到的不是 gzip 数据（地址可能返回了网页或空文件），可改用「从文件导入」");
+    }
     await importCompressed(compressed);
     new File(result.uri).delete();
   } catch (error) {

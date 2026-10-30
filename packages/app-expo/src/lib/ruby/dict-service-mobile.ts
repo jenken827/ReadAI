@@ -1,3 +1,4 @@
+import { useRubyStore } from "@readai/core/stores/ruby-store";
 /**
  * Mobile Ruby Dictionary Service — downloads and manages pinyin dictionaries.
  *
@@ -5,17 +6,25 @@
  * The dict JSON is read from disk and passed to the WebView via bridge.
  */
 import * as FileSystem from "expo-file-system/legacy";
-import { useRubyStore } from "@readai/core/stores/ruby-store";
 
 const DICT_DIR = `${FileSystem.documentDirectory}dicts/zh/`;
 const WORD_DICT_FILENAME = "pinyin-words.json";
 const CHAR_DICT_FILENAME = "pinyin-chars.json";
 
-// CDN URLs (same as desktop)
-const PINYIN_WORD_DICT_URL =
-  "https://cdn.jsdelivr.net/npm/@pinyin-pro/data@1.3.1/json/modern.json";
-const PINYIN_CHAR_DICT_URL =
-  "https://raw.githubusercontent.com/mozillazg/pinyin-data/master/pinyin.txt";
+// 词库镜像（和桌面端同一份数据）。国内网络对 jsDelivr / raw.githubusercontent 的
+// 可达性都不稳定，所以每个文件都配一条备用链；单条超时或失败就换下一条。
+const PINYIN_WORD_DICT_URLS = [
+  "https://cdn.jsdelivr.net/npm/@pinyin-pro/data@1.3.1/json/modern.json",
+  "https://fastly.jsdelivr.net/npm/@pinyin-pro/data@1.3.1/json/modern.json",
+  "https://unpkg.com/@pinyin-pro/data@1.3.1/json/modern.json",
+];
+const PINYIN_CHAR_DICT_URLS = [
+  "https://raw.githubusercontent.com/mozillazg/pinyin-data/master/pinyin.txt",
+  "https://cdn.jsdelivr.net/gh/mozillazg/pinyin-data@master/pinyin.txt",
+];
+
+/** 单条链路的超时。没有超时的话，被墙的域名会让下载按钮永远停在「没反应」。 */
+const DOWNLOAD_TIMEOUT_MS = 30_000;
 
 /**
  * Parse mozillazg/pinyin-data format (pinyin.txt) into a char→pinyin JSON string.
@@ -28,9 +37,12 @@ function parsePinyinTxt(text: string): string {
     const colonIdx = trimmed.indexOf(":");
     if (colonIdx < 0) continue;
     const cpStr = trimmed.slice(0, colonIdx).trim();
-    const rest = trimmed.slice(colonIdx + 1).split("#")[0].trim();
+    const rest = trimmed
+      .slice(colonIdx + 1)
+      .split("#")[0]
+      .trim();
     try {
-      const cp = parseInt(cpStr.replace("U+", ""), 16);
+      const cp = Number.parseInt(cpStr.replace("U+", ""), 16);
       if (
         (cp >= 0x4e00 && cp <= 0x9fff) ||
         (cp >= 0x3400 && cp <= 0x4dbf) ||
@@ -45,6 +57,40 @@ function parsePinyinTxt(text: string): string {
     }
   }
   return JSON.stringify(dict);
+}
+
+async function downloadWithTimeout(url: string, dest: string): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const result = await Promise.race([
+      FileSystem.downloadAsync(url, dest),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`超时（${DOWNLOAD_TIMEOUT_MS / 1000} 秒）`)),
+          DOWNLOAD_TIMEOUT_MS,
+        );
+      }),
+    ]);
+    if (result.status !== 200) throw new Error(`HTTP ${result.status}`);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/** 依次试每条镜像，全失败时报错里带上每个域名失败的原因。 */
+async function downloadFirstAvailable(urls: string[], dest: string): Promise<void> {
+  const failures: string[] = [];
+  for (const url of urls) {
+    try {
+      await downloadWithTimeout(url, dest);
+      return;
+    } catch (error) {
+      const host = url.replace(/^https?:\/\//, "").split("/")[0];
+      failures.push(`${host}: ${error instanceof Error ? error.message : String(error)}`);
+      await FileSystem.deleteAsync(dest, { idempotent: true }).catch(() => {});
+    }
+  }
+  throw new Error(`所有镜像都下载失败（${failures.join("；")}）`);
 }
 
 /**
@@ -63,34 +109,31 @@ export async function downloadChineseDictMobile(): Promise<void> {
 
     // Download word dict (~1.9MB)
     store.setDictState("zh", { progress: 10 });
-    const wordResult = await FileSystem.downloadAsync(
-      PINYIN_WORD_DICT_URL,
-      `${DICT_DIR}${WORD_DICT_FILENAME}`,
-    );
-    if (wordResult.status !== 200) {
-      throw new Error(`Word dict download failed: HTTP ${wordResult.status}`);
+    const wordPath = `${DICT_DIR}${WORD_DICT_FILENAME}`;
+    await downloadFirstAvailable(PINYIN_WORD_DICT_URLS, wordPath);
+    const wordHead = await FileSystem.readAsStringAsync(wordPath, { length: 1 });
+    if (wordHead.trim() !== "{") {
+      throw new Error("词库内容异常（可能下到了错误页）");
     }
 
     store.setDictState("zh", { progress: 70 });
 
     // Download char dict (text format, ~600KB) → parse → save as JSON
-    const charTextResult = await FileSystem.downloadAsync(
-      PINYIN_CHAR_DICT_URL,
-      `${DICT_DIR}pinyin-raw.txt`,
-    );
-    if (charTextResult.status !== 200) {
-      throw new Error(`Char dict download failed: HTTP ${charTextResult.status}`);
-    }
+    const rawPath = `${DICT_DIR}pinyin-raw.txt`;
+    await downloadFirstAvailable(PINYIN_CHAR_DICT_URLS, rawPath);
 
     store.setDictState("zh", { progress: 85 });
 
     // Parse and save
-    const rawText = await FileSystem.readAsStringAsync(`${DICT_DIR}pinyin-raw.txt`);
+    const rawText = await FileSystem.readAsStringAsync(rawPath);
     const charJson = parsePinyinTxt(rawText);
+    if (charJson === "{}") {
+      throw new Error("拼音数据为空（可能下到了错误页）");
+    }
     await FileSystem.writeAsStringAsync(`${DICT_DIR}${CHAR_DICT_FILENAME}`, charJson);
 
     // Clean up raw file
-    await FileSystem.deleteAsync(`${DICT_DIR}pinyin-raw.txt`, { idempotent: true });
+    await FileSystem.deleteAsync(rawPath, { idempotent: true });
 
     store.setDictState("zh", { status: "ready", progress: 100, error: undefined });
   } catch (err) {
