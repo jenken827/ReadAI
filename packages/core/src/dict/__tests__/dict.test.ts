@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   buildDictUserPrompt,
+  describeUnusableResponse,
+  extractJsonPayload,
   lookupWithAI,
   parseDictResponse,
   responseToText,
   toDictEntry,
 } from "../ai-dict";
+import { dictCacheKey, lookupDict, pickPinyin } from "../lookup";
 import {
   normalizeReverseWord,
   offlineTermCandidates,
@@ -13,7 +16,6 @@ import {
   splitDefs,
   splitReverseTerms,
 } from "../offline";
-import { dictCacheKey, lookupDict, pickPinyin } from "../lookup";
 import type { DictEntry, DictQuery } from "../types";
 
 const query: DictQuery = {
@@ -88,6 +90,40 @@ describe("AI response parsing", () => {
     expect(responseToText({ content: "abc" })).toBe("abc");
     expect(responseToText({ content: [{ text: "a" }, { text: "b" }] })).toBe("ab");
     expect(responseToText(null)).toBe("");
+  });
+
+  it("falls back to reasoning_content when content is empty", () => {
+    expect(
+      responseToText({
+        content: "",
+        additional_kwargs: { reasoning_content: '{"defs":["小冰粒"]}' },
+      }),
+    ).toBe('{"defs":["小冰粒"]}');
+  });
+
+  it("skips schema examples left in the reasoning before the real JSON", () => {
+    const text = [
+      '思考：要按 {"pinyin":string,"defs":string[]} 这个形状输出。',
+      '最终：{"pinyin":"xiàn","defs":["空中降落的白色不透明小冰粒"],"en":["graupel"]}',
+    ].join("\n");
+    expect(extractJsonPayload(text)).toBe(
+      '{"pinyin":"xiàn","defs":["空中降落的白色不透明小冰粒"],"en":["graupel"]}',
+    );
+  });
+
+  it("keeps braces that live inside JSON strings", () => {
+    const text = '{"defs":["含 } 和 { 的释义"],"en":["x"]}';
+    expect(extractJsonPayload(text)).toBe(text);
+  });
+
+  it("explains why a response was unusable", () => {
+    expect(
+      describeUnusableResponse({ response_metadata: { finish_reason: "length" } }, ""),
+    ).toMatch(/截断/);
+    expect(
+      describeUnusableResponse({ response_metadata: { finish_reason: "stop" } }, "  "),
+    ).toMatch(/没有返回内容/);
+    expect(describeUnusableResponse({}, "no json here")).toBe("AI 返回的内容不是可用的词条");
   });
 });
 
@@ -199,7 +235,12 @@ describe("lookupDict", () => {
   });
 
   it("picks pinyin by origin priority", () => {
-    const local: DictEntry = { term: "霰", source: "offline", pinyin: "xiàn", pinyinOrigin: "local" };
+    const local: DictEntry = {
+      term: "霰",
+      source: "offline",
+      pinyin: "xiàn",
+      pinyinOrigin: "local",
+    };
     expect(pickPinyin([aiEntry, offlineEntry, local])).toBe(local);
     expect(pickPinyin([aiEntry])).toBe(aiEntry);
     expect(pickPinyin([])).toBeNull();

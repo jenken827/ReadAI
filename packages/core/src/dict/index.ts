@@ -40,10 +40,12 @@ export {
 
 export type { DictAIResponse, DictChatInvoker } from "./ai-dict";
 export {
+  DICT_MAX_TOKENS,
   DICT_SYSTEM_PROMPT,
   MAX_DEFS,
   MAX_DEF_LENGTH,
   buildDictUserPrompt,
+  describeUnusableResponse,
   dictResponseSchema,
   extractJsonPayload,
   lookupWithAI,

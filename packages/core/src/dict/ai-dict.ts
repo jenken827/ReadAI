@@ -16,6 +16,13 @@ export const MAX_DEF_LENGTH = 80;
 /** 最多几条释义。 */
 export const MAX_DEFS = 3;
 
+/**
+ * 划词查词的输出预算。释义本身几十个 token 就够，但推理模型（GLM / Kimi /
+ * DeepSeek 的思考模式）会先花掉几百个 token 思考；预算太小就会把 JSON 截断，
+ * 表现为「AI 返回的内容不是可用的词条」。
+ */
+export const DICT_MAX_TOKENS = 2000;
+
 export function buildDictUserPrompt(query: DictQuery): string {
   const ruleForKind =
     query.kind === "en"
@@ -51,15 +58,62 @@ export const dictResponseSchema = z.object({
 
 export type DictAIResponse = z.infer<typeof dictResponseSchema>;
 
-/** 去掉 ```json 围栏，截出第一个完整的 JSON 对象。 */
+/** 按括号配平切出文本里所有「看起来是对象」的片段（跳过字符串里的括号）。 */
+function collectJsonObjects(text: string): string[] {
+  const objects: string[] = [];
+  let start = -1;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (char === "\\") escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') {
+      inString = true;
+    } else if (char === "{") {
+      if (depth === 0) start = index;
+      depth += 1;
+    } else if (char === "}" && depth > 0) {
+      depth -= 1;
+      if (depth === 0 && start >= 0) {
+        objects.push(text.slice(start, index + 1));
+        start = -1;
+      }
+    }
+  }
+
+  return objects;
+}
+
+/**
+ * 去掉 ```json 围栏，挑出**最后一个能解析**的 JSON 对象。
+ *
+ * 不能简单地从第一个 `{` 截到最后一个 `}`：推理模型的思考里常出现 schema 示例
+ * （`{"pinyin":string,...}`）或半截对象，那样拼出来的文本必然解析失败。
+ */
 export function extractJsonPayload(text: string): string | null {
   if (!text) return null;
   const fenced = text.replace(/```(?:json)?/gi, "").trim();
-  const start = fenced.indexOf("{");
-  if (start < 0) return null;
-  const end = fenced.lastIndexOf("}");
-  if (end <= start) return null;
-  return fenced.slice(start, end + 1);
+  let payload: string | null = null;
+
+  for (const candidate of collectJsonObjects(fenced)) {
+    try {
+      const parsed: unknown = JSON.parse(candidate);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        payload = candidate;
+      }
+    } catch {
+      // 不是完整 JSON，继续看下一段
+    }
+  }
+
+  return payload;
 }
 
 /** 解析模型输出；结构不对返回 `null`，由调用方降级。 */
@@ -100,9 +154,7 @@ export function toDictEntry(term: string, parsed: DictAIResponse): DictEntry | n
   return {
     term,
     source: "ai",
-    ...(parsed.pinyin?.trim()
-      ? { pinyin: parsed.pinyin.trim(), pinyinOrigin: "ai" as const }
-      : {}),
+    ...(parsed.pinyin?.trim() ? { pinyin: parsed.pinyin.trim(), pinyinOrigin: "ai" as const } : {}),
     ...(pos.length ? { pos } : {}),
     ...(defs.length ? { defs } : {}),
     ...(en.length ? { en } : {}),
@@ -120,29 +172,58 @@ export interface DictChatInvoker {
 /** LangChain 的 content 可能是字符串，也可能是内容块数组。 */
 export function responseToText(response: unknown): string {
   const content = (response as { content?: unknown } | null)?.content;
-  if (typeof content === "string") return content;
+  if (typeof content === "string" && content.trim()) return content;
   if (Array.isArray(content)) {
-    return content
+    const joined = content
       .map((part) => {
         if (typeof part === "string") return part;
         const text = (part as { text?: unknown } | null)?.text;
         return typeof text === "string" ? text : "";
       })
       .join("");
+    if (joined.trim()) return joined;
   }
-  return "";
+  // 有些推理端点只把答案放进 reasoning_content，content 留空。
+  const kwargs = (response as { additional_kwargs?: Record<string, unknown> } | null)
+    ?.additional_kwargs;
+  for (const key of ["reasoning_content", "reasoning"]) {
+    const value = kwargs?.[key];
+    if (typeof value === "string" && value.trim()) return value;
+  }
+
+  return typeof content === "string" ? content : "";
 }
 
-export async function lookupWithAI(
-  query: DictQuery,
-  invoker: DictChatInvoker,
-): Promise<DictEntry> {
+/** 把「为什么这条响应不能用」写清楚，界面上直接显示。 */
+export function describeUnusableResponse(response: unknown, text: string): string {
+  const metadata = (response as { response_metadata?: Record<string, unknown> } | null)
+    ?.response_metadata;
+  const finish = metadata?.finish_reason ?? metadata?.stop_reason;
+  if (finish === "length" || finish === "max_tokens") {
+    return "AI 输出被截断（思考占满了输出预算），请重试或换更快的模型";
+  }
+  if (!text.trim()) {
+    return "AI 没有返回内容（可能只输出了思考），请重试或换更快的模型";
+  }
+  return "AI 返回的内容不是可用的词条";
+}
+
+export async function lookupWithAI(query: DictQuery, invoker: DictChatInvoker): Promise<DictEntry> {
   const response = await invoker.invoke([
     ["system", DICT_SYSTEM_PROMPT],
     ["user", buildDictUserPrompt(query)],
   ]);
-  const parsed = parseDictResponse(responseToText(response));
+  const text = responseToText(response);
+  const parsed = parseDictResponse(text);
   const entry = parsed ? toDictEntry(query.term, parsed) : null;
-  if (!entry) throw new Error("AI 返回的内容不是可用的词条");
+
+  if (!entry) {
+    // 模型给的东西用不了：留一段原文，方便用户反馈时定位是哪一类输出。
+    console.warn("[dict] unusable AI response:", text.slice(0, 300));
+    throw new Error(
+      parsed ? "AI 返回了 JSON，但没有给出可用释义" : describeUnusableResponse(response, text),
+    );
+  }
+
   return entry;
 }

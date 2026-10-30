@@ -1,3 +1,5 @@
+import { readDictStrings } from "@/lib/ruby/dict-service-mobile";
+import { useSettingsStore } from "@/stores";
 /**
  * 查词的移动端装配层：把 core 的编排接到本地 SQLite、注音词典和 AI 配置上。
  *
@@ -9,6 +11,7 @@
 import { createChatModelFromEndpoint } from "@readai/core/ai/llm-provider";
 import {
   type CharPinyinDict,
+  DICT_MAX_TOKENS,
   type DictChatInvoker,
   type DictEntry,
   type DictLookupOutcome,
@@ -17,14 +20,12 @@ import {
   type WordPinyinDict,
   lookupDict,
   lookupWithAI,
-  offlineTermCandidates,
   normalizeReverseWord,
+  offlineTermCandidates,
   pinyinFromDicts,
   rowToEntry,
 } from "@readai/core/dict";
-import { readDictStrings } from "@/lib/ruby/dict-service-mobile";
 import { useDictStore } from "@readai/core/stores/dict-store";
-import { useSettingsStore } from "@/stores";
 import { providerRequiresApiKey } from "@readai/core/utils";
 import {
   pruneDictCache,
@@ -147,10 +148,11 @@ async function resolveAIInvoker(): Promise<DictChatInvoker | null> {
     }
     if (!model) return null;
 
+    // 划词只需要几句释义，但推理模型会先思考：预算给少了 JSON 会被截断。
     const chat = await createChatModelFromEndpoint(endpoint, model, {
       streaming: false,
       temperature: 0,
-      maxTokens: 400,
+      maxTokens: DICT_MAX_TOKENS,
     });
     return asInvoker(chat as unknown as { invoke: (messages: unknown) => Promise<unknown> });
   } catch (error) {
@@ -196,4 +198,3 @@ export async function runDictLookup(
     { onPartial },
   );
 }
-
