@@ -59,16 +59,13 @@ function parsePinyinTxt(text: string): string {
   return JSON.stringify(dict);
 }
 
-async function downloadWithTimeout(url: string, dest: string): Promise<void> {
+async function downloadWithTimeout(url: string, dest: string, timeoutMs: number): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const result = await Promise.race([
       FileSystem.downloadAsync(url, dest),
       new Promise<never>((_, reject) => {
-        timer = setTimeout(
-          () => reject(new Error(`超时（${DOWNLOAD_TIMEOUT_MS / 1000} 秒）`)),
-          DOWNLOAD_TIMEOUT_MS,
-        );
+        timer = setTimeout(() => reject(new Error(`超时（${timeoutMs / 1000} 秒）`)), timeoutMs);
       }),
     ]);
     if (result.status !== 200) throw new Error(`HTTP ${result.status}`);
@@ -78,11 +75,15 @@ async function downloadWithTimeout(url: string, dest: string): Promise<void> {
 }
 
 /** 依次试每条镜像，全失败时报错里带上每个域名失败的原因。 */
-async function downloadFirstAvailable(urls: string[], dest: string): Promise<void> {
+async function downloadFirstAvailable(
+  urls: string[],
+  dest: string,
+  timeoutMs = DOWNLOAD_TIMEOUT_MS,
+): Promise<void> {
   const failures: string[] = [];
   for (const url of urls) {
     try {
-      await downloadWithTimeout(url, dest);
+      await downloadWithTimeout(url, dest, timeoutMs);
       return;
     } catch (error) {
       const host = url.replace(/^https?:\/\//, "").split("/")[0];
@@ -91,6 +92,22 @@ async function downloadFirstAvailable(urls: string[], dest: string): Promise<voi
     }
   }
   throw new Error(`所有镜像都下载失败（${failures.join("；")}）`);
+}
+
+/** 字库（逐字读音）可选：失败只影响多音字覆盖率，不改下载状态。 */
+async function refreshChineseCharDict(): Promise<void> {
+  const rawPath = `${DICT_DIR}pinyin-raw.txt`;
+  try {
+    await downloadFirstAvailable(PINYIN_CHAR_DICT_URLS, rawPath, 15_000);
+    const rawText = await FileSystem.readAsStringAsync(rawPath);
+    const charJson = parsePinyinTxt(rawText);
+    if (charJson === "{}") throw new Error("拼音数据为空（可能下到了错误页）");
+    await FileSystem.writeAsStringAsync(`${DICT_DIR}${CHAR_DICT_FILENAME}`, charJson);
+  } catch (error) {
+    console.warn("[RubyDict] char dict unavailable; word dict already covers pinyin:", error);
+  } finally {
+    await FileSystem.deleteAsync(rawPath, { idempotent: true }).catch(() => {});
+  }
 }
 
 /**
@@ -116,26 +133,10 @@ export async function downloadChineseDictMobile(): Promise<void> {
       throw new Error("词库内容异常（可能下到了错误页）");
     }
 
-    store.setDictState("zh", { progress: 70 });
-
-    // Download char dict (text format, ~600KB) → parse → save as JSON
-    const rawPath = `${DICT_DIR}pinyin-raw.txt`;
-    await downloadFirstAvailable(PINYIN_CHAR_DICT_URLS, rawPath);
-
-    store.setDictState("zh", { progress: 85 });
-
-    // Parse and save
-    const rawText = await FileSystem.readAsStringAsync(rawPath);
-    const charJson = parsePinyinTxt(rawText);
-    if (charJson === "{}") {
-      throw new Error("拼音数据为空（可能下到了错误页）");
-    }
-    await FileSystem.writeAsStringAsync(`${DICT_DIR}${CHAR_DICT_FILENAME}`, charJson);
-
-    // Clean up raw file
-    await FileSystem.deleteAsync(rawPath, { idempotent: true });
-
+    // 词库本身已经带单字读音，拼音已经够用了；字库（逐字读音，raw.githubusercontent）
+    // 只提高多音字覆盖率，放到后台补。之前把它当必需步骤，网络不通就会卡在 70%。
     store.setDictState("zh", { status: "ready", progress: 100, error: undefined });
+    void refreshChineseCharDict();
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     store.setDictState("zh", { status: "error", error: message, progress: 0 });
@@ -162,8 +163,7 @@ export async function deleteChineseDictMobile(): Promise<void> {
 export async function checkExistingDictMobile(): Promise<boolean> {
   try {
     const wordInfo = await FileSystem.getInfoAsync(`${DICT_DIR}${WORD_DICT_FILENAME}`);
-    const charInfo = await FileSystem.getInfoAsync(`${DICT_DIR}${CHAR_DICT_FILENAME}`);
-    if (wordInfo.exists && charInfo.exists) {
+    if (wordInfo.exists) {
       useRubyStore.getState().setDictState("zh", { status: "ready", progress: 100 });
       return true;
     }
