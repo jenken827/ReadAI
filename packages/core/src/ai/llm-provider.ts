@@ -1,7 +1,8 @@
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import type { AIConfig, AIEndpoint } from "../types";
 import { providerRequiresApiKey } from "../utils";
-import { formatApiHost } from "../utils/api";
+import { formatApiHost, isOpencodeEndpointUrl, resolveOpencodeChatBaseUrl } from "../utils/api";
+import { getOpencodeSessionHeaders } from "./opencode-headers";
 import { logAIEndpointDebug, summarizeDebugText } from "./request-debug";
 
 /**
@@ -54,11 +55,14 @@ function mergeRequestHeaders(input: RequestInfo | URL, init?: RequestInit): Head
   return hasHeaders ? merged : undefined;
 }
 
-function sanitizeCustomHeaders(headers?: Headers): Headers | undefined {
+function sanitizeCustomHeaders(
+  headers?: Headers,
+  extraAllowedKeys: readonly string[] = [],
+): Headers | undefined {
   if (!headers) return undefined;
 
   const sanitized = new Headers();
-  for (const key of ["accept", "authorization", "content-type"]) {
+  for (const key of ["accept", "authorization", "content-type", ...extraAllowedKeys]) {
     const value = headers.get(key);
     if (value) sanitized.set(key, value);
   }
@@ -391,14 +395,35 @@ export function getEndpointFetch(endpoint: AIEndpoint, model?: string): typeof g
     let requestInput = finalInput;
     let requestInit = init;
 
+    // Provider-mandated headers (e.g. OpenCode's session id) have to survive the
+    // custom-provider header sanitizing below, so merge them first and keep them
+    // in the allow list.
+    const endpointHeaders = getOpencodeSessionHeaders(endpoint);
+    const endpointHeaderNames = Object.keys(endpointHeaders);
+    if (endpointHeaderNames.length > 0) {
+      const mergedHeaders = mergeRequestHeaders(finalInput, init) ?? new Headers();
+      for (const [key, value] of Object.entries(endpointHeaders)) {
+        mergedHeaders.set(key, value);
+      }
+      if (isRequestLike(finalInput) && !init) {
+        requestInput = new Request(finalInput, { headers: mergedHeaders });
+        requestInit = { headers: mergedHeaders };
+      } else {
+        requestInit = { ...(init ?? {}), headers: mergedHeaders };
+      }
+    }
+
     if (shouldSanitizeCustomHeaders(endpoint)) {
-      const sanitizedHeaders = sanitizeCustomHeaders(mergeRequestHeaders(finalInput, init));
+      const sanitizedHeaders = sanitizeCustomHeaders(
+        mergeRequestHeaders(requestInput, requestInit),
+        endpointHeaderNames,
+      );
       if (sanitizedHeaders) {
         if (isRequestLike(requestInput)) {
           requestInput = new Request(requestInput, { headers: sanitizedHeaders });
           requestInit = init ? { ...init, headers: sanitizedHeaders } : undefined;
         } else {
-          requestInit = { ...(init ?? {}), headers: sanitizedHeaders };
+          requestInit = { ...(requestInit ?? {}), headers: sanitizedHeaders };
         }
       }
     }
@@ -534,7 +559,9 @@ export function getEndpointFetch(endpoint: AIEndpoint, model?: string): typeof g
 
 function getEndpointBaseUrl(endpoint: AIEndpoint): string | undefined {
   if (!endpoint.baseUrl) return undefined;
-  return endpoint.useExactRequestUrl ? endpoint.baseUrl.trim() : formatApiHost(endpoint.baseUrl);
+  if (endpoint.useExactRequestUrl) return endpoint.baseUrl.trim();
+  if (isOpencodeEndpointUrl(endpoint.baseUrl)) return resolveOpencodeChatBaseUrl(endpoint.baseUrl);
+  return formatApiHost(endpoint.baseUrl);
 }
 
 export interface LLMOptions {

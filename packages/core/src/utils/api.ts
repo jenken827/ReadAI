@@ -201,6 +201,14 @@ export const PROVIDER_CONFIGS: Record<string, ProviderConfig> = {
     placeholder: "https://aihubmix.com",
     keyPlaceholder: "sk-...",
   },
+  opencode: {
+    id: "opencode",
+    name: "OpenCode",
+    defaultBaseUrl: "https://opencode.ai/inference/go",
+    needsV1Suffix: false,
+    placeholder: "https://opencode.ai/inference/go",
+    keyPlaceholder: "oc_sk_...",
+  },
   custom: {
     id: "custom",
     name: "Custom (OpenAI Compatible)",
@@ -260,6 +268,47 @@ export function ensureUrlProtocol(url: string): string {
   const isLoopback =
     /^(localhost(?:[:/]|$)|127\.\d+\.\d+\.\d+|0\.0\.0\.0(?:[:/]|$)|\[::1?\])/i.test(stripped);
   return `${isLoopback ? "http://" : "https://"}${stripped}`;
+}
+
+/**
+ * OpenCode Console (both the Go subscription and pay-as-you-go) serves its
+ * OpenAI-compatible chat under `<base>/openai/v1`, while its model list lives at
+ * `<base>/v1/models` — so a single suffix rule cannot cover both. The older
+ * `/zen/...` bases are the exception: they take plain `/v1` for everything.
+ */
+const OPENCODE_HOST = "opencode.ai";
+
+export function isOpencodeEndpointUrl(url?: string): boolean {
+  const trimmed = url?.trim();
+  if (!trimmed) return false;
+
+  try {
+    const hostname = new URL(ensureUrlProtocol(trimmed)).hostname.toLowerCase();
+    return hostname === OPENCODE_HOST || hostname.endsWith(`.${OPENCODE_HOST}`);
+  } catch {
+    return false;
+  }
+}
+
+/** Strip a trailing `/v1` and `/openai` so every suffix form maps to one base. */
+export function normalizeOpencodeApiBase(baseUrl?: string): string {
+  let base = trimApiUrl(ensureUrlProtocol((baseUrl || "").trim()));
+  while (true) {
+    const withoutVersion = base.replace(/\/v\d+$/i, "");
+    const withoutOpenai = withoutVersion.replace(/\/openai$/i, "");
+    if (withoutOpenai === base) return base;
+    base = withoutOpenai;
+  }
+}
+
+export function resolveOpencodeModelsUrl(baseUrl?: string): string {
+  return `${normalizeOpencodeApiBase(baseUrl)}/v1/models`;
+}
+
+/** Base URL the OpenAI-compatible client should append `/chat/completions` to. */
+export function resolveOpencodeChatBaseUrl(baseUrl?: string): string {
+  const base = normalizeOpencodeApiBase(baseUrl);
+  return /\/zen(\/|$)/i.test(base) ? `${base}/v1` : `${base}/openai/v1`;
 }
 
 function sanitizeOpenAICompatibleBaseUrl(url: string): string {
@@ -336,6 +385,8 @@ export function buildProviderModelsUrl(
       const keyQuery = apiKey ? `?key=${encodeURIComponent(apiKey)}` : "";
       return `${resolvedBaseUrl}/v1beta/models${keyQuery}`;
     }
+    case "opencode":
+      return resolveOpencodeModelsUrl(rawBaseUrl);
     case "ollama":
       return `${trimApiUrl(rawBaseUrl)}/api/tags`;
     default: {
@@ -351,14 +402,18 @@ export function buildOpenAICompatibleUrl(
   fallbackBaseUrl = "https://api.openai.com",
   exactRequestUrl = false,
 ): string {
-  const resolvedBaseUrl = resolveProviderBaseUrl(
-    "custom",
-    baseUrl || fallbackBaseUrl,
-    exactRequestUrl,
-  );
+  const requestBase = baseUrl || fallbackBaseUrl;
+  const normalizedPath = path.replace(/^\/+/, "");
+
+  // OpenCode keeps chat under /openai/v1 even though its model list lives under /v1.
+  if (!exactRequestUrl && normalizedPath.startsWith("chat") && isOpencodeEndpointUrl(requestBase)) {
+    return `${resolveOpencodeChatBaseUrl(requestBase)}/${normalizedPath}`;
+  }
+
+  const resolvedBaseUrl = resolveProviderBaseUrl("custom", requestBase, exactRequestUrl);
   if (!resolvedBaseUrl) return "";
   if (exactRequestUrl) return resolvedBaseUrl;
-  return `${resolvedBaseUrl}/${path.replace(/^\/+/, "")}`;
+  return `${resolvedBaseUrl}/${normalizedPath}`;
 }
 
 function getPathSegments(url: string): string[] {
@@ -545,6 +600,7 @@ export function detectProviderFromUrl(url: string): string {
   const urlLower = url.toLowerCase();
 
   if (urlLower.includes("api.atlascloud.ai")) return "atlascloud";
+  if (urlLower.includes("opencode.ai")) return "opencode";
   if (urlLower.includes("openai.com")) return "openai";
   if (urlLower.includes("deepseek.com")) return "deepseek";
   if (urlLower.includes("anthropic.com")) return "anthropic";

@@ -3,6 +3,7 @@
  * Supports AI (using existing AI config) and DeepL
  */
 
+import { getOpencodeSessionHeadersForUrl } from "../ai/opencode-headers";
 import { buildOpenAICompatibleUrl } from "../utils/api";
 import type { TranslationProvider, TranslatorName } from "./types";
 
@@ -75,6 +76,7 @@ export async function aiTranslate(
   );
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
+    ...getOpencodeSessionHeadersForUrl(baseUrl, `${baseUrl}:${model}`),
   };
   if (apiKey) {
     headers.Authorization = `Bearer ${apiKey}`;
@@ -178,6 +180,7 @@ export async function aiTranslateBatch(
   );
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
+    ...getOpencodeSessionHeadersForUrl(baseUrl, `${baseUrl}:${model}`),
   };
   if (apiKey) {
     headers.Authorization = `Bearer ${apiKey}`;
