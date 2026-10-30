@@ -20,15 +20,30 @@ const BRAND_BG = "#E0F0D7";
 
 const svg = fs.readFileSync(MASTER);
 
-function logo(size) {
-  return sharp(svg).resize(size, size).png().toBuffer();
+/**
+ * 夜间启动图：同一张母版换一套配色。启动窗口的夜间底色是 #05042B，
+ * 母版自带的圆角底板要是还留在品牌绿上，四个角就会透出深色、看起来像黑边；
+ * 这里把底板直接换成和启动底色一致的深蓝，书页提亮，保证在深色底上也看得清。
+ */
+const SPLASH_DARK_PALETTE = [
+  ["#E0F0D7", "#05042B"],
+  ["#2F3A7A", "#5566C7"],
+  ["#3D4A91", "#6D7CD8"],
+  ["#161C46", "#0B1030"],
+];
+const splashDarkSvg = Buffer.from(
+  SPLASH_DARK_PALETTE.reduce((text, [from, to]) => text.split(from).join(to), svg.toString()),
+);
+
+function logo(size, source = svg) {
+  return sharp(source).resize(size, size).png().toBuffer();
 }
 
 /**
  * Compose the logo on a square canvas. `scale` is the logo size relative to
  * the canvas; with `background: null` the canvas stays transparent.
  */
-async function canvas(size, scale, background) {
+async function canvas(size, scale, background, source = svg) {
   const inner = Math.round(size * scale);
   const pad = Math.round((size - inner) / 2);
   return sharp({
@@ -39,7 +54,7 @@ async function canvas(size, scale, background) {
       background: background ?? { r: 0, g: 0, b: 0, alpha: 0 },
     },
   })
-    .composite([{ input: await logo(inner), left: pad, top: pad }])
+    .composite([{ input: await logo(inner, source), left: pad, top: pad }])
     .png()
     .toBuffer();
 }
@@ -74,6 +89,7 @@ async function main() {
   // behind it so the cropped corners blend in.
   await write("packages/app-expo/assets/adaptive-icon.png", await canvas(1024, 1, BRAND_BG));
   await write("packages/app-expo/assets/splash-icon.png", await canvas(1024, 0.6, null));
+  await write("packages/app-expo/assets/splash-icon-dark.png", await canvas(1024, 0.6, null, splashDarkSvg));
   await write("packages/app-expo/assets/favicon.png", await logo(48));
 
   // Tauri icon source (transparent, so Windows/Linux keep rounded corners).

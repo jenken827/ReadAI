@@ -44,7 +44,7 @@ module.exports = {
       // 有测试（src/components/splash/splash-colors.test.ts）盯着这三处。
       backgroundColor: "#E0F0D7",
       dark: {
-        image: "./assets/splash-icon.png",
+        image: "./assets/splash-icon-dark.png",
         backgroundColor: "#05042B",
       }
     },
