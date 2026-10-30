@@ -1388,6 +1388,42 @@ export function ReaderScreen({ route, navigation }: Props) {
     };
   }, [bookId, currentCfi, goToCFISafely, loading, navigation, openTTS, webViewReady]);
 
+  // 这两个 hook 必须留在任何条件 return 之前：加载中、出错、还没拿到 reader.html
+  // 时都会提前 return，hook 放到后面会触发 "Rendered more hooks than during the
+  // previous render"，release 包会直接闪退。
+  // 选区没了就把「手动开卡」的意图一起清掉，否则下一次划词会莫名直接开卡。
+  useEffect(() => {
+    if (!selection) setDictCardOpen(false);
+  }, [selection]);
+
+  /** 生词本 = 一条带标签的 Note：同步、导出、搜索都现成，不另建表。 */
+  const handleAddToVocab = useCallback(
+    async (entry: DictEntry) => {
+      if (!selection) return;
+      const blocks = [
+        entry.pinyin ? `[${entry.pinyin}]` : "",
+        ...(entry.pos?.length ? [entry.pos.join(" / ")] : []),
+        ...(entry.defs ?? []),
+        entry.en?.length ? `EN: ${entry.en.join("；")}` : "",
+        entry.example ? `例：${entry.example.text}` : "",
+      ].filter(Boolean);
+      const timestamp = Date.now();
+      const note: Note = {
+        id: generateId(),
+        bookId,
+        cfi: selection.cfi,
+        title: entry.term,
+        content: blocks.join("\n"),
+        tags: [VOCAB_TAG],
+        chapterTitle: currentChapter,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      };
+      addNote(note);
+    },
+    [addNote, bookId, currentChapter, selection],
+  );
+
   // A native spinner is a continuous animation, which e-ink renders as a
   // smeared ring; the accompanying labels carry the meaning on their own.
   const loadingSpinner = eink ? null : (
@@ -1523,44 +1559,6 @@ export function ReaderScreen({ route, navigation }: Props) {
     : null;
   const showDictCard = Boolean(
     selectionPopoverSelection && (autoDictLookup ? dictQueryForSelection : dictCardOpen),
-  );
-
-  // 选区没了就把「手动开卡」的意图一起清掉，否则下一次划词会莫名直接开卡。
-  useEffect(() => {
-    if (!selection) setDictCardOpen(false);
-  }, [selection]);
-
-  /** 生词本 = 一条带标签的 Note：同步、导出、搜索都现成，不另建表。 */
-  const handleAddToVocab = useCallback(
-    async (entry: DictEntry) => {
-      if (!selectionPopoverSelection) return;
-      const blocks = [
-        entry.pinyin ? `[${entry.pinyin}]` : "",
-        ...(entry.pos?.length ? [entry.pos.join(" / ")] : []),
-        ...(entry.defs ?? []),
-        entry.en?.length ? `EN: ${entry.en.join("；")}` : "",
-        entry.example ? `例：${entry.example.text}` : "",
-      ].filter(Boolean);
-      const timestamp = Date.now();
-      const note: Note = {
-        id: generateId(),
-        bookId,
-        cfi: selectionPopoverSelection.cfi,
-        title: entry.term,
-        content: blocks.join("\n"),
-        tags: [VOCAB_TAG],
-        chapterTitle: currentChapter,
-        createdAt: timestamp,
-        updatedAt: timestamp,
-      };
-      addNote(note);
-    },
-    [
-      addNote,
-      bookId,
-      currentChapter,
-      selectionPopoverSelection,
-    ],
   );
 
   const adjustedNoteTooltip = noteTooltip
