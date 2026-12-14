@@ -121,18 +121,26 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # 该 action 默认会装 `tools`，而新版 SDK 仓库里已经没有这个包了
+          # （sdkmanager 报 `Failed to find package 'tools'` 直接退出）。
+          packages: "platform-tools"
 
-      - name: Ensure NDK and CMake
+      - name: Ensure NDK, CMake, platform and build-tools
         run: |
           set -euo pipefail
           SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          if [ ! -d "$SDK_ROOT/ndk/27.1.12297006" ]; then
-            yes | sdkmanager --install "ndk;27.1.12297006" > /dev/null
-          fi
-          if [ ! -d "$SDK_ROOT/cmake/3.22.1" ]; then
-            yes | sdkmanager --install "cmake;3.22.1" > /dev/null
-          fi
+          install_if_missing() {
+            local path="$1" pkg="$2"
+            if [ ! -d "$SDK_ROOT/$path" ]; then
+              yes | sdkmanager --install "$pkg" > /dev/null
+            fi
+          }
+          install_if_missing "platforms/android-36" "platforms;android-36"
+          install_if_missing "build-tools/36.0.0" "build-tools;36.0.0"
+          install_if_missing "ndk/27.1.12297006" "ndk;27.1.12297006"
+          install_if_missing "cmake/3.22.1" "cmake;3.22.1"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
