@@ -130,11 +130,13 @@ jobs:
         run: |
           set -euo pipefail
           SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          # `yes |` 会在 sdkmanager 先退出时让 yes 收到 SIGPIPE（exit 1），
+          # 配上 pipefail 整步就红；许可证上面已经全部接受，直接装即可。
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
           install_if_missing() {
             local path="$1" pkg="$2"
             if [ ! -d "$SDK_ROOT/$path" ]; then
-              yes | sdkmanager --install "$pkg" > /dev/null
+              sdkmanager --install "$pkg" > /dev/null
             fi
           }
           install_if_missing "platforms/android-36" "platforms;android-36"
