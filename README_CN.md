@@ -59,6 +59,10 @@ pnpm --filter @readai/app-expo run build:reader   # 安卓阅读器资源
 pnpm tauri build                                   # 桌面端
 ```
 
+离线词典包在运行时从 `dict-v1` release 资产下载。构建时可用
+`EXPO_PUBLIC_READAI_DICT_MIRROR` 指定一个或多个镜像 base（逗号分隔），会排在 GitHub
+地址前面依次尝试；GitHub 地址永远在最后，不设置时行为和原来一致。
+
 ## 版本
 
 版本号用 `node scripts/bump-version.js x.y.z` 修改；发布标签为 `readai-v<版本>`

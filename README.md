@@ -63,6 +63,11 @@ pnpm --filter @readai/app-expo run build:reader   # Android reader assets
 pnpm tauri build                                   # desktop app
 ```
 
+The offline dictionary pack is downloaded at runtime from the `dict-v1` release asset.
+Set `EXPO_PUBLIC_READAI_DICT_MIRROR` to a comma-separated list of mirror base URLs to
+try before the GitHub release URL (handy where GitHub is slow or unreachable); the
+GitHub URL is always the last entry and unset builds keep the original behaviour.
+
 ## Versioning
 
 Versions are bumped with `node scripts/bump-version.js x.y.z`; releases are tagged

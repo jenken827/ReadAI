@@ -93,6 +93,9 @@ jobs:
       APP_VARIANT: production
       EXPO_NO_METRO_WORKSPACE_ROOT: "1"
       EXPO_NO_TELEMETRY: "1"
+      # 可选：离线词典包的镜像 base（仓库变量，不写在代码里）。
+      # 为空时客户端只用 GitHub release 地址。
+      EXPO_PUBLIC_READAI_DICT_MIRROR: ${{ vars.READAI_DICT_MIRROR }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

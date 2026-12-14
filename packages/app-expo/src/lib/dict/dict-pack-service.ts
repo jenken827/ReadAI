@@ -1,4 +1,4 @@
-import { DICT_PACK_URL } from "@readai/core/dict/pack-meta";
+import { dictPackDownloadUrls } from "@readai/core/dict/pack-meta";
 import { useDictStore } from "@readai/core/stores/dict-store";
 /**
  * 离线词典包的下载 / 导入 / 删除。
@@ -16,6 +16,15 @@ const DOWNLOAD_PATH = `${FileSystem.cacheDirectory}zh-dict.tsv.gz`;
 
 /** 下载阶段占总进度的比例，剩下的留给导入。 */
 const DOWNLOAD_SHARE = 70;
+
+/**
+ * 下载源列表：构建期注入的镜像在前，官方地址兜底。
+ * 镜像通过 `EXPO_PUBLIC_READAI_DICT_MIRROR` 注入（逗号分隔），
+ * 没注入时只有一个官方地址，行为和以前一致。
+ */
+const DOWNLOAD_URLS = dictPackDownloadUrls(
+  (process.env.EXPO_PUBLIC_READAI_DICT_MIRROR ?? "").split(","),
+);
 
 function setStore(
   partial: Parameters<ReturnType<typeof useDictStore.getState>["setPackState"]>[0],
@@ -73,42 +82,68 @@ async function importCompressed(compressed: Uint8Array): Promise<void> {
 /** 下载并导入。失败时状态停在 `error`，界面上给重试或手动导入。 */
 export async function downloadDictPack(): Promise<void> {
   setStore({ packStatus: "downloading", packProgress: 0 });
+  const failures: string[] = [];
   try {
-    const target = new File(DOWNLOAD_PATH);
-    if (target.exists) target.delete();
-
-    const resumable = FileSystem.createDownloadResumable(
-      DICT_PACK_URL,
-      DOWNLOAD_PATH,
-      {},
-      (event) => {
-        if (!event.totalBytesExpectedToWrite) return;
-        const ratio = event.totalBytesWritten / event.totalBytesExpectedToWrite;
-        setStore({
-          packStatus: "downloading",
-          packProgress: Math.min(DOWNLOAD_SHARE, Math.round(ratio * DOWNLOAD_SHARE)),
+    for (const [index, url] of DOWNLOAD_URLS.entries()) {
+      const slice = DOWNLOAD_SHARE / DOWNLOAD_URLS.length;
+      const from = Math.round(index * slice);
+      const to = Math.round((index + 1) * slice);
+      try {
+        setStore({ packProgress: from });
+        const compressed = await downloadPackBytes(url, (ratio) => {
+          setStore({
+            packStatus: "downloading",
+            packProgress: Math.min(to, Math.round(from + ratio * (to - from))),
+          });
         });
-      },
+        await importCompressed(compressed);
+        return;
+      } catch (error) {
+        failures.push(
+          `${describeSource(url)}：${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+    throw new Error(
+      `词典包下载失败（已尝试 ${DOWNLOAD_URLS.length} 个下载源 —— ${failures.join("；")}）。可稍后重试，或改用「从文件导入」。`,
     );
-
-    const result = await resumable.downloadAsync();
-    if (!result?.uri) throw new Error("下载失败");
-    if (result.status !== 200) {
-      throw new Error(
-        `词典包地址返回 HTTP ${result.status}（发布资产可能还没上传，可改用「从文件导入」）`,
-      );
-    }
-
-    const compressed = await new File(result.uri).bytes();
-    if (compressed.length < 2 || compressed[0] !== 0x1f || compressed[1] !== 0x8b) {
-      throw new Error("下载到的不是 gzip 数据（地址可能返回了网页或空文件），可改用「从文件导入」");
-    }
-    await importCompressed(compressed);
-    new File(result.uri).delete();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     setStore({ packStatus: "error", packProgress: 0, packError: message });
     throw error;
+  }
+}
+
+/** 只留主机名，报错时别把整条带签名/路径的 URL 糊到界面上。 */
+function describeSource(url: string): string {
+  return url.replace(/^https?:\/\//, "").split("/")[0] ?? url;
+}
+
+/** 从单个源拉一次，成功则返回校验过的 gzip 字节，失败抛出可读原因。 */
+async function downloadPackBytes(
+  url: string,
+  onProgress: (ratio: number) => void,
+): Promise<Uint8Array> {
+  const target = new File(DOWNLOAD_PATH);
+  if (target.exists) target.delete();
+
+  const resumable = FileSystem.createDownloadResumable(url, DOWNLOAD_PATH, {}, (event) => {
+    if (!event.totalBytesExpectedToWrite) return;
+    onProgress(event.totalBytesWritten / event.totalBytesExpectedToWrite);
+  });
+
+  const result = await resumable.downloadAsync();
+  if (!result?.uri) throw new Error("下载中断，未拿到文件");
+  const file = new File(result.uri);
+  try {
+    if (result.status !== 200) throw new Error(`HTTP ${result.status}`);
+    const bytes = await file.bytes();
+    if (bytes.length < 2 || bytes[0] !== 0x1f || bytes[1] !== 0x8b) {
+      throw new Error("返回的不是 gzip 数据（可能是网页或错误页）");
+    }
+    return bytes;
+  } finally {
+    if (file.exists) file.delete();
   }
 }
 
