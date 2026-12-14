@@ -32,7 +32,7 @@ Development and maintenance are mostly done by AI agents.
 | Android (arm64-v8a, Android 8+) | `ReadAI-<version>-arm64-v8a.apk` |
 | Windows (x64) | `ReadAI_<version>_x64-setup.exe` |
 
-See [Releases](https://github.com/shifangyuan/ReadAI/releases). Desktop builds use the
+See [Releases](https://github.com/jenken827/ReadAI/releases). Desktop builds use the
 `latest.json` feed in the same release; Android looks for a newer `arm64` APK.
 
 No macOS, iOS or Linux builds for now.

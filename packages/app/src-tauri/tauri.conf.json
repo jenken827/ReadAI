@@ -68,7 +68,7 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://github.com/shifangyuan/ReadAI/releases/latest/download/latest.json"
+        "https://github.com/jenken827/ReadAI/releases/latest/download/latest.json"
       ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDc2RTExMzQzQkE2ODBENUUKUldSZURXaTZReFBoZG5YTGdGblBLN1VwNmZmYkZIalB3S0tWUG1QMHRMQlVub3ZDSEo4Wmc2Y3YK"
     }

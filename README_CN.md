@@ -30,7 +30,7 @@ ReadAI 不是要取代 ReadAny。上游更新较慢，这个项目首先是自�
 | Android（arm64-v8a，Android 8+） | `ReadAI-<版本>-arm64-v8a.apk` |
 | Windows（x64） | `ReadAI_<版本>_x64-setup.exe` |
 
-见 [Releases](https://github.com/shifangyuan/ReadAI/releases)。桌面端自动更新读取同一 release 里的
+见 [Releases](https://github.com/jenken827/ReadAI/releases)。桌面端自动更新读取同一 release 里的
 `latest.json`；Android 端检查 release 里较新的 `arm64` APK。
 
 目前不提供 macOS、iOS、Linux 构建。

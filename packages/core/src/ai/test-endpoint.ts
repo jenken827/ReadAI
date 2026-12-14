@@ -136,6 +136,77 @@ async function fetchJson(
   }
 }
 
+/** Count entries in a model-list response (OpenAI `data`, Google / Ollama `models`). */
+function countModelEntries(data: unknown): number {
+  if (typeof data !== "object" || data === null) return 0;
+  const record = data as { data?: unknown; models?: unknown };
+  if (Array.isArray(record.data)) return record.data.length;
+  if (Array.isArray(record.models)) return record.models.length;
+  return 0;
+}
+
+/**
+ * Build the read-only connectivity probe: `GET <models>` for the endpoint.
+ * Returns null when no model-list URL is derivable (exact-request mode).
+ */
+function buildModelsProbe(
+  endpoint: AIEndpoint,
+): { url: string; headers: Record<string, string> } | null {
+  if (endpoint.useExactRequestUrl && providerSupportsExactRequestUrl(endpoint.provider)) {
+    return null;
+  }
+  const url = buildProviderModelsUrl(
+    endpoint.provider,
+    endpoint.baseUrl,
+    endpoint.apiKey,
+    endpoint.useExactRequestUrl,
+  );
+  if (!url) return null;
+
+  const headers: Record<string, string> = {};
+  switch (endpoint.provider) {
+    case "anthropic":
+      headers["x-api-key"] = endpoint.apiKey;
+      headers["anthropic-version"] = "2023-06-01";
+      headers["anthropic-dangerous-direct-browser-access"] = "true";
+      break;
+    case "google":
+    case "ollama":
+      // Google carries the key in the query string; Ollama has no auth.
+      break;
+    default:
+      if (endpoint.apiKey) headers.Authorization = `Bearer ${endpoint.apiKey}`;
+  }
+
+  return { url, headers };
+}
+
+/**
+ * Test connectivity through the model-list endpoint instead of a chat request:
+ * read-only, no token spend, and independent of which model sorts first (a
+ * restricted `models[0]` used to fail the whole test).
+ * Returns null when the gateway has no model-list route (404/405), so the
+ * caller can fall back to one minimal chat request.
+ */
+async function testEndpointModelList(
+  endpoint: AIEndpoint,
+): Promise<{ requestUrl: string; modelCount: number } | null> {
+  const probe = buildModelsProbe(endpoint);
+  if (!probe) return null;
+
+  try {
+    const data = await fetchJson(probe.url, { headers: probe.headers }, {
+      endpoint,
+      action: "test-connection",
+    });
+    return { requestUrl: probe.url, modelCount: countModelEntries(data) };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/\b(404|405)\b/.test(message)) return null;
+    throw error;
+  }
+}
+
 async function listOpenAICompatibleModels(endpoint: AIEndpoint): Promise<string[]> {
   const requestUrl = buildProviderModelsUrl(
     endpoint.provider,
@@ -437,6 +508,12 @@ export async function testAIEndpoint(
 ): Promise<EndpointTestResult> {
   const baseUrl = getEndpointBaseUrl(endpoint);
   assertConfigured(endpoint, baseUrl);
+
+  // Prefer the model-list endpoint: read-only, no token spend, and it no longer
+  // depends on which model the endpoint happens to list first.
+  const modelListProbe = await testEndpointModelList(endpoint);
+  if (modelListProbe) return modelListProbe;
+
   if (endpoint.useExactRequestUrl && providerSupportsExactRequestUrl(endpoint.provider) && !options.model && endpoint.models.length === 0) {
     throw new Error("Exact request URL mode requires a model name. Add one manually before testing.");
   }

@@ -10,7 +10,7 @@ export const APP_NAME = "ReadAI";
 export const APP_ID = "com.shifangyuan.readai";
 
 /** GitHub repository that hosts this project's releases. */
-export const RELEASE_REPO = "shifangyuan/ReadAI";
+export const RELEASE_REPO = "jenken827/ReadAI";
 
 /** Release tags: `readai-v1.3.6`, `readai-v1.3.7`, ... */
 export const RELEASE_TAG_PREFIX = "readai-v";
