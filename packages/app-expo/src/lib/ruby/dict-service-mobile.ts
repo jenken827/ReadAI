@@ -11,17 +11,24 @@ const DICT_DIR = `${FileSystem.documentDirectory}dicts/zh/`;
 const WORD_DICT_FILENAME = "pinyin-words.json";
 const CHAR_DICT_FILENAME = "pinyin-chars.json";
 
-// 词库镜像（和桌面端同一份数据）。国内网络对 jsDelivr / raw.githubusercontent 的
-// 可达性都不稳定，所以每个文件都配一条备用链；单条超时或失败就换下一条。
-const PINYIN_WORD_DICT_URLS = [
+// 词典包镜像（构建期注入，和离线词典包共用一个变量 `EXPO_PUBLIC_READAI_DICT_MIRROR`）。
+// 国内对 jsDelivr / unpkg / raw.githubusercontent 的可达性都不稳定，而且有时会返回
+// **200 的拦截页**——所以镜像排最前，并且每个源下载完都要校验内容，不合格就换下一个。
+const MIRROR_BASE = (process.env.EXPO_PUBLIC_READAI_DICT_MIRROR ?? "").trim().replace(/\/+$/, "");
+
+function withMirror(path: string, urls: string[]): string[] {
+  return MIRROR_BASE ? [`${MIRROR_BASE}/${path}`, ...urls] : urls;
+}
+
+const PINYIN_WORD_DICT_URLS = withMirror("pinyin/modern.json", [
   "https://cdn.jsdelivr.net/npm/@pinyin-pro/data@1.3.1/json/modern.json",
   "https://fastly.jsdelivr.net/npm/@pinyin-pro/data@1.3.1/json/modern.json",
   "https://unpkg.com/@pinyin-pro/data@1.3.1/json/modern.json",
-];
-const PINYIN_CHAR_DICT_URLS = [
+]);
+const PINYIN_CHAR_DICT_URLS = withMirror("pinyin/pinyin.txt", [
   "https://raw.githubusercontent.com/mozillazg/pinyin-data/master/pinyin.txt",
   "https://cdn.jsdelivr.net/gh/mozillazg/pinyin-data@master/pinyin.txt",
-];
+]);
 
 /** 单条链路的超时。没有超时的话，被墙的域名会让下载按钮永远停在「没反应」。 */
 const DOWNLOAD_TIMEOUT_MS = 30_000;
@@ -74,16 +81,24 @@ async function downloadWithTimeout(url: string, dest: string, timeoutMs: number)
   }
 }
 
-/** 依次试每条镜像，全失败时报错里带上每个域名失败的原因。 */
+/**
+ * 依次试每条镜像，全失败时报错里带上每个域名失败的原因。
+ *
+ * `validate` 在每次下载成功后立刻跑：HTTP 200 不代表拿到了想要的文件
+ * （国内常见 DNS 污染 / 拦截页，jsDelivr 也会回 HTML 错误页），
+ * 校验不过就删掉文件换下一个源，而不是直接判死。
+ */
 async function downloadFirstAvailable(
   urls: string[],
   dest: string,
+  validate: (path: string) => Promise<void>,
   timeoutMs = DOWNLOAD_TIMEOUT_MS,
 ): Promise<void> {
   const failures: string[] = [];
   for (const url of urls) {
     try {
       await downloadWithTimeout(url, dest, timeoutMs);
+      await validate(dest);
       return;
     } catch (error) {
       const host = url.replace(/^https?:\/\//, "").split("/")[0];
@@ -94,15 +109,29 @@ async function downloadFirstAvailable(
   throw new Error(`所有镜像都下载失败（${failures.join("；")}）`);
 }
 
+/** 词库必须是 JSON 对象；200 的 HTML 拦截页 / 错误页在这里被挡掉。 */
+async function validateWordDict(path: string): Promise<void> {
+  const head = await FileSystem.readAsStringAsync(path, { length: 1 });
+  if (head.trim() !== "{") {
+    throw new Error("词库内容异常（可能下到了错误页）");
+  }
+}
+
 /** 字库（逐字读音）可选：失败只影响多音字覆盖率，不改下载状态。 */
 async function refreshChineseCharDict(): Promise<void> {
   const rawPath = `${DICT_DIR}pinyin-raw.txt`;
   try {
-    await downloadFirstAvailable(PINYIN_CHAR_DICT_URLS, rawPath, 15_000);
-    const rawText = await FileSystem.readAsStringAsync(rawPath);
-    const charJson = parsePinyinTxt(rawText);
-    if (charJson === "{}") throw new Error("拼音数据为空（可能下到了错误页）");
-    await FileSystem.writeAsStringAsync(`${DICT_DIR}${CHAR_DICT_FILENAME}`, charJson);
+    await downloadFirstAvailable(
+      PINYIN_CHAR_DICT_URLS,
+      rawPath,
+      async (path) => {
+        const rawText = await FileSystem.readAsStringAsync(path);
+        const charJson = parsePinyinTxt(rawText);
+        if (charJson === "{}") throw new Error("拼音数据为空（可能下到了错误页）");
+        await FileSystem.writeAsStringAsync(`${DICT_DIR}${CHAR_DICT_FILENAME}`, charJson);
+      },
+      15_000,
+    );
   } catch (error) {
     console.warn("[RubyDict] char dict unavailable; word dict already covers pinyin:", error);
   } finally {
@@ -127,11 +156,7 @@ export async function downloadChineseDictMobile(): Promise<void> {
     // Download word dict (~1.9MB)
     store.setDictState("zh", { progress: 10 });
     const wordPath = `${DICT_DIR}${WORD_DICT_FILENAME}`;
-    await downloadFirstAvailable(PINYIN_WORD_DICT_URLS, wordPath);
-    const wordHead = await FileSystem.readAsStringAsync(wordPath, { length: 1 });
-    if (wordHead.trim() !== "{") {
-      throw new Error("词库内容异常（可能下到了错误页）");
-    }
+    await downloadFirstAvailable(PINYIN_WORD_DICT_URLS, wordPath, validateWordDict);
 
     // 词库本身已经带单字读音，拼音已经够用了；字库（逐字读音，raw.githubusercontent）
     // 只提高多音字覆盖率，放到后台补。之前把它当必需步骤，网络不通就会卡在 70%。
