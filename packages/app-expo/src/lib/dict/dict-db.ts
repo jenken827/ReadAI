@@ -189,9 +189,11 @@ export async function clearDictPack(): Promise<void> {
 interface PackMetaLine {
   format: number;
   entryCount: number;
+  enCount?: number;
   reverseCount: number;
   createdAt?: string;
   sourceDate?: string;
+  license?: string;
 }
 
 /**

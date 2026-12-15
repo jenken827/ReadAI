@@ -6,7 +6,7 @@ import { useDictStore } from "@readai/core/stores/dict-store";
  * 和注音词典（`lib/ruby/dict-service-mobile.ts`）一个套路：包不内置，
  * 用户按需下载，落在缓存目录，导入进 `readai-dict.db` 之后就把压缩包删掉。
  * 之所以要「导入」而不是直接查包：查词要的是索引与随机访问，
- * 每次都解压 7MB 文本会慢得没法用。
+ * 每次都解压几十 MB 文本会慢得没法用。
  */
 import { File } from "expo-file-system";
 import * as FileSystem from "expo-file-system/legacy";
@@ -72,9 +72,10 @@ async function importCompressed(compressed: Uint8Array): Promise<void> {
     createdAt: meta.createdAt ?? new Date().toISOString(),
     sourceDate: meta.sourceDate,
     entryCount,
+    ...(meta.enCount !== undefined ? { enCount: meta.enCount } : {}),
     reverseCount,
     bytes: 0,
-    license: "CC BY-SA 4.0",
+    license: meta.license ?? "CC BY-SA 4.0 + MIT（中文释义、ECDICT）",
   });
   setStore({ packStatus: "ready", packProgress: 100 });
 }
