@@ -208,7 +208,8 @@ export function parseZhChars(text, options = {}) {
     if (!line) continue;
     let item;
     try {
-      item = JSON.parse(line);
+      // 源文件每行末尾带一个逗号（近乎 JSONL），去掉再解析。
+      item = JSON.parse(line.replace(/,\s*$/, ""));
     } catch {
       continue;
     }

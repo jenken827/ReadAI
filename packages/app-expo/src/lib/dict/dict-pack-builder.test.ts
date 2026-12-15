@@ -151,13 +151,13 @@ describe("parseZhWords", () => {
 describe("parseZhChars", () => {
   it("merges pronunciations and explanations from nested JSON", () => {
     const lines = [
-      JSON.stringify({
+      `${JSON.stringify({
         char: "行",
         pronunciations: [
           { pinyin: "xíng", explanations: [{ content: "走。" }] },
           { pinyin: "háng", explanations: [{ content: "行列。" }] },
         ],
-      }),
+      })},`,
     ].join("\n");
     const entries = parseZhChars(lines);
     expect(entries.get("行")).toEqual({
