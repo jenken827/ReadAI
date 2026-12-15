@@ -97,20 +97,23 @@ export async function hasLocalPinyinData(): Promise<boolean> {
 async function offlineChineseEntries(query: DictQuery): Promise<DictEntry[]> {
   for (const term of offlineTermCandidates(query.term, query.kind)) {
     const row = await queryDictEntry(term);
-    if (row) return [rowToEntry(row)];
+    if (row && row.lang !== "en") return [rowToEntry(row)];
   }
   return [];
 }
 
-/** 英文词条：反查表 → 中文词条 → 每条一个 entry。 */
+/** 英文词条：先查 ECDICT 的英→中词条，没有再走 CC-CEDICT 的英文反查表。 */
 async function offlineEnglishEntries(query: DictQuery): Promise<DictEntry[]> {
+  const exact = await queryDictEntry(normalizeReverseWord(query.term));
+  if (exact && exact.lang === "en") return [rowToEntry(exact)];
+
   const terms = await queryReverseTerms(normalizeReverseWord(query.term));
   if (!terms.length) return [];
 
   const picked: DictEntry[] = [];
   for (const term of terms.slice(0, REVERSE_RESULT_LIMIT)) {
     const row = await queryDictEntry(term);
-    if (row) picked.push(rowToEntry(row));
+    if (row && row.lang !== "en") picked.push(rowToEntry(row));
   }
   return picked;
 }
@@ -181,30 +184,57 @@ export async function aiLookupEntry(query: DictQuery): Promise<DictEntry> {
   return lookupWithAI(payload, invoker);
 }
 
-/** 当前启用的来源（离线包没装时自动关掉离线，避免每次查词都空跑一次 SQL）。 */
+/** 当前启用的离线来源（离线包没装时自动关掉，避免每次查词都空跑一次 SQL）。 */
 export function currentSources(): DictLookupSources {
   const store = useDictStore.getState();
   const offlineReady = store.packStatus === "ready" && store.entryCount > 0;
   return { offline: store.sources.offline && offlineReady, ai: store.sources.ai };
 }
 
-/** 卡片调用的一次查词，边算边回调。 */
+const cacheDeps = {
+  cacheGet: readDictCache,
+  cachePut: async (term: string, entry: DictEntry) => {
+    await writeDictCache(term, entry);
+    void pruneDictCache().catch(() => {});
+  },
+};
+
+/**
+ * 打开词卡时跑的离线查询：只查离线包，不自动调用 AI。
+ * AI 要用户点按钮，走下面的 `runDictAI`。
+ */
 export async function runDictLookup(
   query: DictQuery,
   onPartial?: (outcome: DictLookupOutcome) => void,
 ): Promise<DictLookupOutcome> {
-  const sources = currentSources();
+  const sources = { ...currentSources(), ai: false };
   return lookupDict(
     query,
     {
       sources,
       offline: async (q) => offlineEntriesFor(q),
-      cacheGet: readDictCache,
-      cachePut: async (term, entry) => {
-        await writeDictCache(term, entry);
-        void pruneDictCache().catch(() => {});
-      },
       ai: aiLookupEntry,
+      ...cacheDeps,
+    },
+    { onPartial },
+  );
+}
+
+/** 用户主动点「AI 解释」时调用；有缓存就直接返回缓存。 */
+export async function runDictAI(
+  query: DictQuery,
+  onPartial?: (outcome: DictLookupOutcome) => void,
+): Promise<DictLookupOutcome> {
+  const store = useDictStore.getState();
+  if (!store.sources.ai) {
+    return { entries: [], aiStatus: "disabled", offlineDone: true };
+  }
+  return lookupDict(
+    query,
+    {
+      sources: { offline: false, ai: true },
+      ai: aiLookupEntry,
+      ...cacheDeps,
     },
     { onPartial },
   );

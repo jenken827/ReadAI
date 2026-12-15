@@ -96,7 +96,15 @@
       "pinyinUnavailable": "Aucun pinyin trouvé pour ce mot",
       "addVocab": "Ajouter au carnet",
       "vocabAdded": "Ajouté",
-      "sentenceTranslate": "Traduire le passage"
+      "sentenceTranslate": "Traduire le passage",
+      "zhDefs": "Définition",
+      "enTranslation": "Traduction anglaise",
+      "enDefs": "Définition en anglais",
+      "showEnglish": "Anglais",
+      "showChinese": "Chinois",
+      "noZhDefs": "Le dictionnaire hors ligne n’a pas de définition en chinois",
+      "noEnDefs": "Le dictionnaire hors ligne n’a pas de définition en anglais",
+      "aiButton": "Expliquer avec l’IA"
     }
   },
   "bookmarks": {

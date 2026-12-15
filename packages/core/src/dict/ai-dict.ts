@@ -8,13 +8,14 @@
 import { z } from "zod";
 import type { DictEntry, DictExample, DictQuery } from "./types";
 
-export const DICT_SYSTEM_PROMPT = "你是精简词典。只输出 JSON，不要 markdown，不要解释。";
+export const DICT_SYSTEM_PROMPT =
+  "你是词典释义引擎。直接输出一个 JSON 对象，不要输出思考过程、分析、markdown 或任何额外文字。";
 
 /** 单条释义的最大长度，超了截断，防止模型写小作文把卡片撑爆。 */
-export const MAX_DEF_LENGTH = 80;
+export const MAX_DEF_LENGTH = 60;
 
 /** 最多几条释义。 */
-export const MAX_DEFS = 3;
+export const MAX_DEFS = 2;
 
 /**
  * 划词查词的输出预算。释义本身几十个 token 就够，但推理模型（GLM / Kimi /
@@ -27,24 +28,23 @@ export const DICT_MAX_TOKENS = 2000;
 export const MAX_EXAMPLE_LENGTH = 60;
 
 export function buildDictUserPrompt(query: DictQuery): string {
-  const ruleForKind =
-    query.kind === "en"
-      ? "词条本身是英文：defs 用简体中文写释义，en 原样回填该英文词。"
-      : "词条是中文：defs 用简体中文，en 给英文对应词或短语。";
-  return [
-    `词条：${query.term}`,
-    query.context ? `上下文：${query.context}` : "上下文：（无）",
-    "按此 JSON schema 输出：",
-    '{"pinyin":string,"pos":string[],"defs":string[],"en":string[],"example":{"text":string,"source":string}}',
-    "规则：",
-    `1. 释义用简体中文，最多 ${MAX_DEFS} 条，每条不超过 ${MAX_DEF_LENGTH} 字；`,
-    "2. defs 按该词在当前上下文里的义项排序，最可能的放第一条；",
-    "3. en 给 1–3 个英文对应词或短语；",
-    "4. example 可选：只填上下文里包含该词的那一句话（不超过 40 字），",
-    "   不要把整段上下文抄进来；上下文中没有合适的句子就不给 example；",
-    `5. ${ruleForKind}`,
-    "6. 不要解释词典本身，不要输出 JSON 以外的任何字符。",
-  ].join("\n");
+  const isEn = query.kind === "en";
+  const lines = [`词条：${query.term}`];
+  if (query.context) {
+    // 上下文只用来消歧，截断避免把整页塞进去拖慢模型。
+    lines.push(`上下文：${query.context.slice(0, 200)}`);
+  }
+  lines.push(
+    "只输出 JSON：",
+    '{"pinyin":"","pos":[],"defs":[],"en":[],"example":{"text":"","source":""}}',
+    "要求：",
+    `- defs：简体中文，最多 ${MAX_DEFS} 条，每条不超过 ${MAX_DEF_LENGTH} 字，只写最贴切的义项；`,
+    `- en：${isEn ? "英文同义释义，1–2 条" : "英文对应词，1–2 个"}；`,
+    "- pinyin：仅中文词条填写；pos：词性简称，可省略；",
+    "- example：可选，只抄上下文里包含该词的一句（不超过 40 字），没有就不填；",
+    "- 不要分析、不要推理、不要解释词源；直接给结果。",
+  );
+  return lines.join("\n");
 }
 
 const exampleSchema = z.object({

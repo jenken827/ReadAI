@@ -63,10 +63,13 @@ pnpm --filter @readai/app-expo run build:reader   # Android reader assets
 pnpm tauri build                                   # desktop app
 ```
 
-The offline dictionary pack is downloaded at runtime from the `dict-v1` release asset.
-Set `EXPO_PUBLIC_READAI_DICT_MIRROR` to a comma-separated list of mirror base URLs to
-try before the GitHub release URL (handy where GitHub is slow or unreachable); the
-GitHub URL is always the last entry and unset builds keep the original behaviour.
+The offline dictionary pack is downloaded at runtime from the `dict-v2` release asset
+(Chinese definitions and pinyin, English translations, and an English-to-Chinese index;
+about 19 MB). Set `EXPO_PUBLIC_READAI_DICT_MIRROR` to a comma-separated list of mirror
+base URLs to try before the GitHub release URL (handy where GitHub is slow or
+unreachable); the GitHub URL is always the last entry and unset builds keep the
+original behaviour. AI definitions are optional: the lookup card never calls a model
+until the "Explain with AI" button is pressed.
 
 ## Versioning
 
@@ -78,6 +81,10 @@ Versions are bumped with `node scripts/bump-version.js x.y.z`; releases are tagg
 ReadAI is based on ReadAny 1.3.6 and is licensed under **GPL-3.0-or-later** (see
 [LICENSE](./LICENSE)). Upstream copyright notices are kept; changes made here are released
 under the same license.
+
+The offline dictionary pack is built from [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict)
+(CC BY-SA 4.0), [chinese-dictionary](https://github.com/mapull/chinese-dictionary) (MIT) and
+[ECDICT](https://github.com/skywind3000/ECDICT) (MIT).
 
 <p align="center">
   <sub>GPL-3.0 · no warranty</sub>

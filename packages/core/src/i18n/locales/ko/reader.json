@@ -96,7 +96,15 @@
       "pinyinUnavailable": "이 단어의 병음 정보를 찾지 못했습니다",
       "addVocab": "단어장에 추가",
       "vocabAdded": "추가됨",
-      "sentenceTranslate": "문단 번역"
+      "sentenceTranslate": "문단 번역",
+      "zhDefs": "뜻풀이",
+      "enTranslation": "영어 번역",
+      "enDefs": "영어 뜻풀이",
+      "showEnglish": "영어",
+      "showChinese": "중국어",
+      "noZhDefs": "오프라인 사전에 중국어 뜻풀이가 없습니다",
+      "noEnDefs": "오프라인 사전에 영어 뜻풀이가 없습니다",
+      "aiButton": "AI 해설"
     }
   },
   "bookmarks": {

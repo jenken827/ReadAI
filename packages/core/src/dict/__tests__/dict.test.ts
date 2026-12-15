@@ -36,14 +36,39 @@ describe("offline rows", () => {
   });
 
   it("maps a database row to a dictionary entry", () => {
-    const entry = rowToEntry({ term: "霰", pinyin: "xiàn", defs: "graupel；soft hail" });
+    const entry = rowToEntry({
+      term: "霰",
+      lang: "zh",
+      pinyin: "xiàn",
+      zh: "冰粒；软雹",
+      en: "graupel；soft hail",
+    });
     expect(entry).toMatchObject({
       term: "霰",
       source: "offline",
       pinyin: "xiàn",
       pinyinOrigin: "offline",
+      defs: ["冰粒", "软雹"],
       en: ["graupel", "soft hail"],
     });
+  });
+
+  it("keeps the phonetic of an English row", () => {
+    const entry = rowToEntry({
+      term: "apple",
+      lang: "en",
+      phonetic: "ˈæpl",
+      zh: "苹果",
+      en: "fruit with red or yellow skin",
+    });
+    expect(entry).toMatchObject({
+      term: "apple",
+      source: "offline",
+      phonetic: "ˈæpl",
+      defs: ["苹果"],
+      en: ["fruit with red or yellow skin"],
+    });
+    expect(entry.pinyin).toBeUndefined();
   });
 
   it("caps the reverse candidate list and dedupes", () => {
@@ -157,13 +182,13 @@ describe("AI prompt", () => {
     const prompt = buildDictUserPrompt(query);
     expect(prompt).toContain("词条：霰");
     expect(prompt).toContain("上下文：冰霰如同白色的米粒");
-    expect(prompt).toContain("最多 3 条");
-    expect(prompt).toContain("不要输出 JSON 以外");
+    expect(prompt).toContain("最多 2 条");
+    expect(prompt).toContain("不要分析");
   });
 
   it("swaps instructions for english terms", () => {
     const prompt = buildDictUserPrompt({ ...query, kind: "en", term: "graupel" });
-    expect(prompt).toContain("词条本身是英文");
+    expect(prompt).toContain("英文同义释义");
   });
 });
 

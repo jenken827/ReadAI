@@ -8,11 +8,17 @@
 
 import type { DictEntry, DictKind } from "./types";
 
-/** `E` 行：词条、拼音、释义（释义之间用「；」分隔）。 */
+/**
+ * `Z` / `E` 行：词条、语言、拼音/音标、中文释义、英文释义。
+ * 释义之间用「；」分隔；`lang` 为 `zh` 的条目 `pinyin` 有值，`en` 的用 `phonetic`。
+ */
 export interface OfflineEntryRow {
   term: string;
+  lang?: "zh" | "en" | null;
   pinyin?: string | null;
-  defs?: string | null;
+  phonetic?: string | null;
+  zh?: string | null;
+  en?: string | null;
 }
 
 /** 一条词条最多展示几条释义。 */
@@ -33,16 +39,22 @@ export function splitDefs(raw: string | null | undefined): string[] {
 
 export function rowToEntry(row: OfflineEntryRow): DictEntry {
   const pinyin = row.pinyin?.trim();
+  const phonetic = row.phonetic?.trim();
   return {
     term: row.term,
     source: "offline",
     ...(pinyin ? { pinyin, pinyinOrigin: "offline" as const } : {}),
-    en: splitDefs(row.defs),
+    ...(phonetic ? { phonetic } : {}),
+    defs: splitDefs(row.zh),
+    en: splitDefs(row.en),
   };
 }
 
 /** 反查行里存的是「空格分隔的词条」，返回去重后的候选。 */
-export function splitReverseTerms(cell: string | null | undefined, limit = REVERSE_MAX_TERMS): string[] {
+export function splitReverseTerms(
+  cell: string | null | undefined,
+  limit = REVERSE_MAX_TERMS,
+): string[] {
   if (!cell) return [];
   const seen = new Set<string>();
   const terms: string[] = [];

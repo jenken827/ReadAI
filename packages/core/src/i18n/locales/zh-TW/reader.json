@@ -89,14 +89,22 @@
       "example": "例",
       "aiLoading": "AI 釋義查詢中...",
       "aiError": "AI 釋義暫時無法使用",
-      "aiDisabled": "未開啟 AI 釋義，只顯示離線結果",
+      "aiDisabled": "AI 釋義已在設定中關閉",
       "noResult": "查不到這個詞",
-      "installPack": "尚未下載離線詞典，AI 釋義也不可用",
+      "installPack": "還沒有下載離線詞典",
       "pinyinMissing": "拼音資料未下載，可在設定 → 詞典裡下載",
       "pinyinUnavailable": "沒有查到這個詞的拼音",
       "addVocab": "加入生詞本",
       "vocabAdded": "已加入生詞本",
-      "sentenceTranslate": "整段翻譯"
+      "sentenceTranslate": "整段翻譯",
+      "zhDefs": "釋義",
+      "enTranslation": "英文翻譯",
+      "enDefs": "英文釋義",
+      "showEnglish": "英文",
+      "showChinese": "中文",
+      "noZhDefs": "離線詞典暫無中文釋義",
+      "noEnDefs": "離線詞典暫無英文釋義",
+      "aiButton": "AI 解釋"
     }
   },
   "bookmarks": {

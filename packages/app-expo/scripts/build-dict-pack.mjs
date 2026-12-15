@@ -1,18 +1,24 @@
 #!/usr/bin/env node
 /**
- * 从 CC-CEDICT 生成离线词典包。
+ * 生成离线词典包。
+ *
+ * 词条来源：
+ *   - CC-CEDICT（中 → 英，带拼音），英文反查表也由它生成
+ *   - 中文词语/汉字释义数据（中 → 中，带拼音）
+ *   - ECDICT（英 → 中，带音标和英文释义）
  *
  * 产物（都不入库，作为 release 资产发布）：
  *   zh-dict.tsv.gz          gzip 过的 TSV，App 下载后导入本地 SQLite
  *   zh-dict.manifest.json   条目数、字节数、sha256、许可与源日期
  *
  * 为什么是 TSV 而不是直接生成 SQLite：构建端就不必装任何 SQLite 依赖，
- * 包也更小（约 2.5MB 对 6MB），导入在设备上做一次即可。
+ * 导入在设备上做一次即可。
  *
  * 用法：
  *   node scripts/build-dict-pack.mjs
  *   node scripts/build-dict-pack.mjs --source ./cedict.txt.gz --out ../../release/dict
  *   node scripts/build-dict-pack.mjs --source https://… --limit-defs 4
+ *   node scripts/build-dict-pack.mjs --zh-source ./word.json --zh-char-source ./char_detail.json --en-source ./ecdict.csv
  */
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -21,14 +27,21 @@ import { pathToFileURL } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
 
 /** 包格式版本，必须与 `packages/core/src/dict/pack-meta.ts` 的 DICT_PACK_FORMAT 一致。 */
-export const PACK_FORMAT = 1;
+export const PACK_FORMAT = 2;
 
 const DEFAULT_SOURCE = "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz";
+const DEFAULT_ZH_SOURCE =
+  "https://raw.githubusercontent.com/mapull/chinese-dictionary/main/word/word.json";
+const DEFAULT_ZH_CHAR_SOURCE =
+  "https://raw.githubusercontent.com/mapull/chinese-dictionary/main/character/char_detail.json";
+const DEFAULT_EN_SOURCE = "https://raw.githubusercontent.com/skywind3000/ECDICT/master/ecdict.csv";
 /** 词频来源（与注音功能同一份数据），只用来给英文反查的结果排序。 */
 const DEFAULT_FREQ_SOURCE = "https://cdn.jsdelivr.net/npm/@pinyin-pro/data@1.3.1/json/modern.json";
 const DEFAULT_OUT = path.resolve(process.cwd(), "../../release/dict");
 const DEFAULT_REVERSE_LIMIT = 8;
-const LICENSE = "CC BY-SA 4.0";
+/** ECDICT 只收常用词：按 BNC/COCA 词频排名筛，外加牛津/柯林斯标记。 */
+const DEFAULT_EN_RANK = 50000;
+const LICENSE = "CC BY-SA 4.0 + MIT（中文释义、ECDICT）";
 
 const TONE_MARKS = {
   a: ["ā", "á", "ǎ", "à"],
@@ -73,17 +86,38 @@ export function syllableToToneMark(syllable) {
 }
 
 export function pinyinToToneMarks(pinyin) {
-  return pinyin
-    .split(/\s+/)
-    .filter(Boolean)
-    .map(syllableToToneMark)
-    .join(" ");
+  return pinyin.split(/\s+/).filter(Boolean).map(syllableToToneMark).join(" ");
 }
 
 const LINE_RE = /^(\S+) (\S+) \[([^\]]+)\] \/(.*)\/$/;
 
 function pushUnique(list, value) {
   if (value && !list.includes(value)) list.push(value);
+}
+
+/** 去掉 tsV 不能承载的字符，压掉多余空白。 */
+function cleanField(value) {
+  return String(value ?? "")
+    .replace(/[\t\r\n]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** 释义切分：分号分割、去掉示例段（`|` 之后）、限条数与单条长度。 */
+export function splitSenses(value, options = {}) {
+  const limit = options.limit ?? 4;
+  const maxLength = options.maxLength ?? 200;
+  const text = String(value ?? "")
+    .split("|")[0]
+    .replace(/\\n/g, "\n");
+  const senses = [];
+  for (const raw of text.split(/[；;\n]+/)) {
+    const sense = cleanField(raw);
+    if (!sense) continue;
+    pushUnique(senses, sense.length > maxLength ? `${sense.slice(0, maxLength)}…` : sense);
+    if (senses.length >= limit) break;
+  }
+  return senses;
 }
 
 /**
@@ -125,6 +159,180 @@ export function parseCedict(text, options = {}) {
   }
 
   return { entries, sourceDate };
+}
+
+/**
+ * 解析中文词语数据（JSON 数组：`{word, pinyin, explanation}`）。
+ *
+ * 返回 term → `{term, readings, defs}`，与 CEDICT 的词条结构保持一致。
+ */
+export function parseZhWords(text, options = {}) {
+  const limitDefs = options.limitDefs ?? 4;
+  const maxLength = options.maxExplanationLength ?? 200;
+  const maxTermLength = options.maxTermLength ?? 12;
+  const entries = new Map();
+
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (error) {
+    throw new Error(`中文词语数据不是合法 JSON：${error instanceof Error ? error.message : error}`);
+  }
+  if (!Array.isArray(data)) throw new Error("中文词语数据格式不对（应为数组）");
+
+  for (const item of data) {
+    const term = cleanField(item?.word);
+    if (!term || term.length > maxTermLength) continue;
+    const defs = splitSenses(item?.explanation, { limit: limitDefs, maxLength });
+    if (defs.length === 0) continue;
+    const readings = cleanField(item?.pinyin)
+      .split(/[，,；;\/]+/)
+      .map((reading) => cleanField(reading))
+      .filter(Boolean)
+      .slice(0, 3);
+    entries.set(term, { term, readings, defs });
+  }
+  return entries;
+}
+
+/**
+ * 解析汉字释义数据（每行一个 JSON：`{char, pronunciations:[{pinyin, explanations:[{content}]}]}`）。
+ */
+export function parseZhChars(text, options = {}) {
+  const limitDefs = options.limitDefs ?? 4;
+  const maxLength = options.maxExplanationLength ?? 200;
+  const entries = new Map();
+
+  for (const rawLine of text.split("\n")) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    let item;
+    try {
+      item = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    const term = cleanField(item?.char);
+    if (!term) continue;
+    const readings = [];
+    const defs = [];
+    for (const pronunciation of item?.pronunciations ?? []) {
+      pushUnique(readings, cleanField(pronunciation?.pinyin));
+      for (const explanation of pronunciation?.explanations ?? []) {
+        for (const sense of splitSenses(explanation?.content, { limit: 1, maxLength })) {
+          pushUnique(defs, sense);
+        }
+      }
+    }
+    if (defs.length === 0) continue;
+    entries.set(term, {
+      term,
+      readings: readings.slice(0, 3),
+      defs: defs.slice(0, limitDefs),
+    });
+  }
+  return entries;
+}
+
+/** 极简 CSV 解析：支持引号、逗号、换行，够吃 ECDICT 的导出。 */
+export function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i];
+    if (quoted) {
+      if (char === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i += 1;
+        } else {
+          quoted = false;
+        }
+      } else {
+        field += char;
+      }
+      continue;
+    }
+    if (char === '"') {
+      quoted = true;
+    } else if (char === ",") {
+      row.push(field);
+      field = "";
+    } else if (char === "\n") {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+    } else if (char !== "\r") {
+      field += char;
+    }
+  }
+  if (field || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows;
+}
+
+const EN_WORD_RE = /^[A-Za-z][A-Za-z'’.\- ]*$/;
+
+/**
+ * 解析 ECDICT（`word,phonetic,definition,translation,pos,collins,oxford,tag,bnc,frq,exchange,detail,audio`）。
+ *
+ * 只保留常用词（词频排名在 `rankLimit` 内，或带牛津/柯林斯标记），
+ * 控制包体；翻译作为中文释义，英文定义留作「英文释义」按钮里的内容。
+ */
+export function parseEcdict(text, options = {}) {
+  const rankLimit = options.rankLimit ?? DEFAULT_EN_RANK;
+  const limitDefs = options.limitDefs ?? 6;
+  const maxLength = options.maxLength ?? 200;
+  const maxTermLength = options.maxTermLength ?? 40;
+  const entries = new Map();
+
+  const rows = parseCsv(text);
+  if (rows.length === 0) return entries;
+  const header = rows[0].map((cell) => cell.trim().toLowerCase());
+  const col = (name) => header.indexOf(name);
+  const iWord = col("word");
+  const iPhonetic = col("phonetic");
+  const iDefinition = col("definition");
+  const iTranslation = col("translation");
+  const iCollins = col("collins");
+  const iOxford = col("oxford");
+  const iBnc = col("bnc");
+  const iFrq = col("frq");
+  if (iWord < 0 || iTranslation < 0) throw new Error("ECDICT 表头缺少 word/translation 列");
+
+  for (let r = 1; r < rows.length; r += 1) {
+    const row = rows[r];
+    const word = cleanField(row[iWord]);
+    if (!word || word.length > maxTermLength || !EN_WORD_RE.test(word)) continue;
+
+    const translation = row[iTranslation] ?? "";
+    if (!cleanField(translation)) continue;
+
+    const collins = Number(row[iCollins] ?? 0) || 0;
+    const oxford = Number(row[iOxford] ?? 0) || 0;
+    const bnc = Number(row[iBnc] ?? 0) || 0;
+    const frq = Number(row[iFrq] ?? 0) || 0;
+    const ranks = [bnc, frq].filter((rank) => rank > 0);
+    const bestRank = ranks.length > 0 ? Math.min(...ranks) : Number.POSITIVE_INFINITY;
+    if (!(collins > 0 || oxford > 0 || bestRank <= rankLimit)) continue;
+
+    const zh = splitSenses(translation, { limit: limitDefs, maxLength });
+    if (zh.length === 0) continue;
+    const en = splitSenses(row[iDefinition] ?? "", { limit: limitDefs, maxLength });
+    const phonetic = cleanField(row[iPhonetic]).replace(/^\/|\/$/g, "");
+    entries.set(word.toLowerCase(), {
+      term: word,
+      phonetic,
+      zh,
+      en,
+    });
+  }
+  return entries;
 }
 
 const WORD_RE = /[a-z][a-z'-]{1,}/g;
@@ -185,18 +393,41 @@ export async function loadFrequencies(source) {
       if (Number.isFinite(weight)) freq.set(word, weight);
     }
   } catch (error) {
-    console.warn(`词频表不可用（${error instanceof Error ? error.message : error}），反查排序只用长度`);
+    console.warn(
+      `词频表不可用（${error instanceof Error ? error.message : error}），反查排序只用长度`,
+    );
   }
   return freq;
 }
 
-export function buildTsv(entries, reverseIndex, meta) {
+/**
+ * 生成 TSV（格式 2）。
+ *
+ *   META\t{...}
+ *   Z\t词条\t拼音\t中文释义\t英文释义
+ *   E\tword\t音标\t中文释义\t英文释义
+ *   R\t英文词\t候选中文词条（空格分隔）
+ */
+export function buildTsv(entries, reverseIndex, meta, english = new Map()) {
   const lines = [`META\t${JSON.stringify(meta)}`];
-  const sorted = [...entries.values()].sort((a, b) => (a.term < b.term ? -1 : a.term > b.term ? 1 : 0));
-  for (const entry of sorted) {
-    lines.push(`E\t${entry.term}\t${entry.readings.join("；")}\t${entry.defs.join("；")}`);
+  const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+  const chinese = [...entries.values()].sort((a, b) => cmp(a.term, b.term));
+  for (const entry of chinese) {
+    lines.push(
+      `Z\t${entry.term}\t${(entry.readings ?? []).join("；")}\t${(entry.defs ?? []).join("；")}\t${(entry.en ?? []).join("；")}`,
+    );
   }
-  for (const [word, terms] of reverseIndex) {
+
+  const englishEntries = [...english.values()].sort((a, b) => cmp(a.term, b.term));
+  for (const entry of englishEntries) {
+    lines.push(
+      `E\t${entry.term}\t${entry.phonetic ?? ""}\t${(entry.zh ?? []).join("；")}\t${(entry.en ?? []).join("；")}`,
+    );
+  }
+
+  const reverse = [...reverseIndex.entries()].sort((a, b) => cmp(a[0], b[0]));
+  for (const [word, terms] of reverse) {
     lines.push(`R\t${word}\t${terms.join(" ")}`);
   }
   return `${lines.join("\n")}\n`;
@@ -211,32 +442,87 @@ async function readSource(source) {
   } else {
     raw = await readFile(source);
   }
-  // 允许 .gz，也允许已经解压的 .txt / .json：按魔数判断，不靠扩展名。
+  // 允许 .gz，也允许已经解压的文件：按魔数判断，不靠扩展名。
   if (raw[0] === 0x1f && raw[1] === 0x8b) return gunzipSync(raw).toString("utf8");
   return raw.toString("utf8");
 }
 
+/** 可选的附加词源：不给就跳过（测试与离线构建用）。 */
+async function loadOptional(source, parser) {
+  if (!source) return new Map();
+  const text = await readSource(source);
+  return parser(text);
+}
+
 export async function buildPack({
   source,
+  zhSource = DEFAULT_ZH_SOURCE,
+  zhCharSource = DEFAULT_ZH_CHAR_SOURCE,
+  enSource = DEFAULT_EN_SOURCE,
   out,
   limitDefs = 6,
   reverseLimit = DEFAULT_REVERSE_LIMIT,
   freqSource = DEFAULT_FREQ_SOURCE,
+  enRank = DEFAULT_EN_RANK,
 }) {
   const text = await readSource(source);
-  const { entries, sourceDate } = parseCedict(text, { limitDefs });
+  const { entries: cedict, sourceDate } = parseCedict(text, { limitDefs });
+  const zhWords = await loadOptional(zhSource, (raw) => parseZhWords(raw, { limitDefs: 4 }));
+  const zhChars = await loadOptional(zhCharSource, (raw) => parseZhChars(raw));
+  const enEntries = await loadOptional(enSource, (raw) => parseEcdict(raw, { rankLimit: enRank }));
   const freq = await loadFrequencies(freqSource);
-  const reverseIndex = buildReverseIndex(entries, { limit: reverseLimit, freq });
+  const reverseIndex = buildReverseIndex(cedict, { limit: reverseLimit, freq });
+
+  // 合并中文词条：CEDICT 提供英文释义与拼音，中文数据补中文释义。
+  // 中文释义优先用词语数据，单字再用汉字释义补；英文释义保持 CEDICT 原样。
+  const merged = new Map();
+  for (const [term, entry] of cedict) {
+    merged.set(term, {
+      term,
+      readings: [...entry.readings],
+      defs: [],
+      en: [...entry.defs],
+    });
+  }
+  for (const [term, entry] of zhWords) {
+    const existing = merged.get(term);
+    if (existing) {
+      if (existing.defs.length === 0) existing.defs = [...entry.defs];
+      if (existing.readings.length === 0) existing.readings = [...entry.readings];
+    } else {
+      merged.set(term, {
+        term,
+        readings: [...entry.readings],
+        defs: [...entry.defs],
+        en: [],
+      });
+    }
+  }
+  for (const [term, entry] of zhChars) {
+    const existing = merged.get(term);
+    if (existing) {
+      if (existing.defs.length === 0) existing.defs = [...entry.defs];
+      if (existing.readings.length === 0) existing.readings = [...entry.readings];
+    } else {
+      merged.set(term, {
+        term,
+        readings: [...entry.readings],
+        defs: [...entry.defs],
+        en: [],
+      });
+    }
+  }
 
   const meta = {
     format: PACK_FORMAT,
     createdAt: new Date().toISOString(),
     ...(sourceDate ? { sourceDate } : {}),
-    entryCount: entries.size,
+    entryCount: merged.size,
+    enCount: enEntries.size,
     reverseCount: reverseIndex.size,
     license: LICENSE,
   };
-  const tsv = buildTsv(entries, reverseIndex, meta);
+  const tsv = buildTsv(merged, reverseIndex, meta, enEntries);
   const gz = gzipSync(Buffer.from(tsv, "utf8"), { level: 9 });
 
   await mkdir(out, { recursive: true });
@@ -259,39 +545,49 @@ export async function buildPack({
 function parseArgs(argv) {
   const args = {
     source: DEFAULT_SOURCE,
+    zhSource: DEFAULT_ZH_SOURCE,
+    zhCharSource: DEFAULT_ZH_CHAR_SOURCE,
+    enSource: DEFAULT_EN_SOURCE,
     out: DEFAULT_OUT,
     limitDefs: 6,
     reverseLimit: DEFAULT_REVERSE_LIMIT,
     freqSource: DEFAULT_FREQ_SOURCE,
+    enRank: DEFAULT_EN_RANK,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i];
     const value = argv[i + 1];
     if (key === "--source") args.source = value;
+    else if (key === "--zh-source") args.zhSource = value;
+    else if (key === "--zh-char-source") args.zhCharSource = value;
+    else if (key === "--en-source") args.enSource = value;
     else if (key === "--out") args.out = value;
     else if (key === "--limit-defs") args.limitDefs = Number(value);
     else if (key === "--reverse-limit") args.reverseLimit = Number(value);
     else if (key === "--freq") args.freqSource = value;
+    else if (key === "--en-rank") args.enRank = Number(value);
+    else if (key === "--no-zh") args.zhSource = "";
+    else if (key === "--no-zh-char") args.zhCharSource = "";
+    else if (key === "--no-en") args.enSource = "";
   }
   return args;
 }
 
-const invokedDirectly =
-  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (invokedDirectly) {
   const args = parseArgs(process.argv.slice(2));
   buildPack(args)
     .then(({ packPath, manifestPath, manifest }) => {
-      const mb = (bytes) => `${(bytes / 1024 / 1024).toFixed(2)}MB`;
-      console.log(`词条 ${manifest.entryCount}，反查词 ${manifest.reverseCount}`);
-      console.log(`TSV ${mb(manifest.bytes)} → gzip ${mb(manifest.gzipBytes)}`);
-      console.log(`包：${packPath}`);
-      console.log(`清单：${manifestPath}`);
-      console.log(`sha256 ${manifest.sha256}`);
+      console.log(`词典包已生成：${packPath}`);
+      console.log(`manifest：${manifestPath}`);
+      console.log(
+        `中文词条 ${manifest.entryCount}，英文词条 ${manifest.enCount}，反查 ${manifest.reverseCount}，` +
+          `gzip ${(manifest.gzipBytes / 1024 / 1024).toFixed(2)}MB`,
+      );
     })
     .catch((error) => {
-      console.error(error instanceof Error ? error.message : error);
+      console.error(error);
       process.exitCode = 1;
     });
 }

@@ -59,9 +59,10 @@ pnpm --filter @readai/app-expo run build:reader   # 安卓阅读器资源
 pnpm tauri build                                   # 桌面端
 ```
 
-离线词典包在运行时从 `dict-v1` release 资产下载。构建时可用
-`EXPO_PUBLIC_READAI_DICT_MIRROR` 指定一个或多个镜像 base（逗号分隔），会排在 GitHub
-地址前面依次尝试；GitHub 地址永远在最后，不设置时行为和原来一致。
+离线词典包在运行时从 `dict-v2` release 资产下载（中文拼音与释义、英文翻译、英中反查，
+约 19MB）。构建时可用 `EXPO_PUBLIC_READAI_DICT_MIRROR` 指定一个或多个镜像 base（逗号
+分隔），会排在 GitHub 地址前面依次尝试；GitHub 地址永远在最后，不设置时行为和原来一致。
+AI 释义是可选的：打开词卡不会自动调用模型，点「AI 解释」按钮才会发请求。
 
 ## 版本
 
@@ -72,6 +73,10 @@ pnpm tauri build                                   # 桌面端
 
 ReadAI 基于 ReadAny 1.3.6，遵循 **GPL-3.0-or-later**（见 [LICENSE](./LICENSE)）。
 保留上游的版权声明；此处的修改以同一许可证发布。
+
+离线词典包由 [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict)（CC BY-SA 4.0）、
+[chinese-dictionary](https://github.com/mapull/chinese-dictionary)（MIT）和
+[ECDICT](https://github.com/skywind3000/ECDICT)（MIT）生成。
 
 <p align="center">
   <sub>GPL-3.0 · 不提供任何担保</sub>

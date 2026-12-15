@@ -96,7 +96,15 @@
       "pinyinUnavailable": "この語のピンインは見つかりませんでした",
       "addVocab": "単語帳に追加",
       "vocabAdded": "追加しました",
-      "sentenceTranslate": "段落を翻訳"
+      "sentenceTranslate": "段落を翻訳",
+      "zhDefs": "語義",
+      "enTranslation": "英語訳",
+      "enDefs": "英語の定義",
+      "showEnglish": "英語",
+      "showChinese": "中国語",
+      "noZhDefs": "オフライン辞書に中国語の語義がありません",
+      "noEnDefs": "オフライン辞書に英語の定義がありません",
+      "aiButton": "AI 解説"
     }
   },
   "bookmarks": {

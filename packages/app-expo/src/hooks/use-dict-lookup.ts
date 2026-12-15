@@ -2,13 +2,14 @@ import {
   hasLocalPinyinData,
   localPinyinFor,
   relatedTermsFor,
+  runDictAI,
   runDictLookup,
 } from "@/lib/dict/dict-lookup-mobile";
 /**
  * 词卡的数据钩子。
  *
- * 状态是分段的，因为查词本来就分两段：本地拼音与离线释义几十毫秒就绪，
- * AI 释义要一到几秒。卡片先渲染前者，后者到了再补一块 —— 不让用户看空白等模型。
+ * 打开词卡只跑离线段（本地拼音 + 离线词典），几十毫秒就绪；
+ * AI 释义不再自动调用，用户点按钮才发请求（`requestAI`）。
  */
 import {
   type DictAIStatus,
@@ -43,9 +44,11 @@ export interface DictLookupView {
   /** 同首字的相关词，点一下可以接着查。 */
   related: string[];
   retry: () => void;
+  /** 用户主动触发 AI 解释（此时才会调用模型）。 */
+  requestAI: () => void;
 }
 
-const EMPTY: Omit<DictLookupView, "retry"> = {
+const EMPTY: Omit<DictLookupView, "retry" | "requestAI"> = {
   query: null,
   entries: [],
   loading: false,
@@ -54,18 +57,20 @@ const EMPTY: Omit<DictLookupView, "retry"> = {
 };
 
 function applyOutcome(
-  previous: Omit<DictLookupView, "retry">,
+  previous: Omit<DictLookupView, "retry" | "requestAI">,
   outcome: DictLookupOutcome,
-): Omit<DictLookupView, "retry"> {
+  options: { merge?: boolean } = {},
+): Omit<DictLookupView, "retry" | "requestAI"> {
   // 本地注音词典给的是整词读音，优先级最高，别被离线包的首字回退覆盖。
   const localLocked = previous.pinyinOrigin === "local" && !!previous.pinyin;
-  const pinyinEntry = localLocked
-    ? null
-    : pickPinyinForTerm(outcome.entries, previous.query?.term ?? "");
+  const entries = options.merge
+    ? [...previous.entries.filter((entry) => entry.source !== "ai"), ...outcome.entries]
+    : outcome.entries;
+  const pinyinEntry = localLocked ? null : pickPinyinForTerm(entries, previous.query?.term ?? "");
 
   return {
     ...previous,
-    entries: outcome.entries,
+    entries,
     pinyin: localLocked ? previous.pinyin : (pinyinEntry?.pinyin ?? previous.pinyin),
     pinyinOrigin: localLocked
       ? previous.pinyinOrigin
@@ -83,7 +88,7 @@ export function useDictLookup(
   selection: DictSelectionInput | null,
   enabled: boolean,
 ): DictLookupView {
-  const [state, setState] = useState<Omit<DictLookupView, "retry">>(EMPTY);
+  const [state, setState] = useState<Omit<DictLookupView, "retry" | "requestAI">>(EMPTY);
   const [revision, setRevision] = useState(0);
   const sources = useDictStore((store) => store.sources);
   const packStatus = useDictStore((store) => store.packStatus);
@@ -96,10 +101,14 @@ export function useDictLookup(
   const queryKey = query ? `${query.kind}:${query.term}` : "";
   const latestKey = useRef(queryKey);
   latestKey.current = queryKey;
+  const queryRef = useRef<DictQuery | null>(query);
+  queryRef.current = query;
+  const aiBusy = useRef(false);
 
   // query 是每次渲染新建的对象，不能进依赖数组；queryKey 已经覆盖了「查的是哪个词」。
   // biome-ignore lint/correctness/useExhaustiveDependencies: 见上
   useEffect(() => {
+    aiBusy.current = false;
     if (!query) {
       setState(EMPTY);
       return;
@@ -113,7 +122,7 @@ export function useDictLookup(
       query,
       entries: [],
       loading: true,
-      aiStatus: sources.ai ? "loading" : "disabled",
+      aiStatus: "disabled",
       related: [],
     });
 
@@ -156,22 +165,49 @@ export function useDictLookup(
         }
       } catch (error) {
         if (!stillCurrent()) return;
-        setState((previous) => ({
-          ...previous,
-          loading: false,
-          aiStatus: "error",
-          aiError: error instanceof Error ? error.message : String(error),
-        }));
+        setState((previous) => ({ ...previous, loading: false }));
       }
     })();
 
     return () => {
       cancelled = true;
     };
-    // sources 变了要重查（用户在设置里开关了来源）；revision 是「重试」按钮。
-  }, [queryKey, sources.ai, sources.offline, packStatus, revision]);
+    // sources.offline 变了要重查（用户在设置里开关了来源）；revision 是「重试」按钮。
+  }, [queryKey, sources.offline, packStatus, revision]);
 
   const retry = useCallback(() => setRevision((value) => value + 1), []);
 
-  return { ...state, retry };
+  const requestAI = useCallback(() => {
+    const current = queryRef.current;
+    if (!current || aiBusy.current) return;
+    if (!useDictStore.getState().sources.ai) return;
+
+    aiBusy.current = true;
+    const key = `${current.kind}:${current.term}`;
+    setState((previous) => ({ ...previous, aiStatus: "loading", aiError: undefined }));
+
+    void (async () => {
+      try {
+        const outcome = await runDictAI(current, (partial) => {
+          if (latestKey.current !== key) return;
+          setState((previous) =>
+            applyOutcome(previous, { ...partial, offlineDone: true }, { merge: true }),
+          );
+        });
+        if (latestKey.current !== key) return;
+        aiBusy.current = false;
+        setState((previous) => applyOutcome(previous, outcome, { merge: true }));
+      } catch (error) {
+        if (latestKey.current !== key) return;
+        aiBusy.current = false;
+        setState((previous) => ({
+          ...previous,
+          aiStatus: "error",
+          aiError: error instanceof Error ? error.message : String(error),
+        }));
+      }
+    })();
+  }, []);
+
+  return { ...state, retry, requestAI };
 }

@@ -89,14 +89,22 @@
       "example": "例",
       "aiLoading": "AI 释义查询中...",
       "aiError": "AI 释义暂不可用",
-      "aiDisabled": "未开启 AI 释义，只显示离线结果",
+      "aiDisabled": "AI 释义已在设置中关闭",
       "noResult": "没有查到这个词",
-      "installPack": "还没有下载离线词典，AI 释义也不可用",
+      "installPack": "还没有下载离线词典",
       "pinyinMissing": "拼音数据未下载，可在设置 → 词典里下载",
       "pinyinUnavailable": "没有查到这个词的拼音",
       "addVocab": "加入生词本",
       "vocabAdded": "已加入生词本",
-      "sentenceTranslate": "整段翻译"
+      "sentenceTranslate": "整段翻译",
+      "zhDefs": "释义",
+      "enTranslation": "英文翻译",
+      "enDefs": "英文释义",
+      "showEnglish": "英文",
+      "showChinese": "中文",
+      "noZhDefs": "离线词典暂无中文释义",
+      "noEnDefs": "离线词典暂无英文释义",
+      "aiButton": "AI 解释"
     }
   },
   "bookmarks": {

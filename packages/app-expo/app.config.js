@@ -31,7 +31,7 @@ module.exports = {
   expo: {
     name: variant.name,
     slug: "readai",
-    version: "1.3.8",
+    version: "1.3.9",
     orientation: "portrait",
     icon: "./assets/icon.png",
     userInterfaceStyle: "automatic",

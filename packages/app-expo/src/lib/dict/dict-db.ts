@@ -1,3 +1,5 @@
+import type { DictEntry, DictSource } from "@readai/core/dict";
+import { DICT_PACK_FORMAT } from "@readai/core/dict/pack-meta";
 /**
  * 移动端词典库 —— 离线词典包 + AI 释义缓存，一个 SQLite 文件。
  *
@@ -5,11 +7,9 @@
  * 把几十万行词条混进去只会让备份、同步、迁移都变慢变脆。
  *
  * 表结构见 `ensureSchema`。包文件格式见 `scripts/build-dict-pack.mjs`：
- * gzip 过的 TSV，首行 `META`，`E` 行是词条，`R` 行是英文反查。
+ * gzip 过的 TSV，首行 `META`，`Z` 行是中文词条，`E` 行是英文词条，`R` 行是英文反查。
  */
 import { gunzipSync, strFromU8 } from "fflate";
-import { DICT_PACK_FORMAT } from "@readai/core/dict/pack-meta";
-import type { DictEntry, DictSource } from "@readai/core/dict";
 
 const DICT_DB_NAME = "readai-dict.db";
 
@@ -24,8 +24,11 @@ type DictDatabase = Awaited<ReturnType<typeof import("expo-sqlite").openDatabase
 
 interface EntryRow {
   term: string;
+  lang: "zh" | "en";
   pinyin: string | null;
-  defs: string | null;
+  phonetic: string | null;
+  zh: string | null;
+  en: string | null;
 }
 
 interface CacheRow {
@@ -43,8 +46,11 @@ async function ensureSchema(db: DictDatabase): Promise<void> {
     ) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS dict_entry (
       term TEXT PRIMARY KEY,
+      lang TEXT NOT NULL DEFAULT 'zh',
       pinyin TEXT,
-      defs TEXT
+      phonetic TEXT,
+      zh TEXT,
+      en TEXT
     ) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS dict_reverse (
       word TEXT PRIMARY KEY,
@@ -60,11 +66,23 @@ async function ensureSchema(db: DictDatabase): Promise<void> {
   `);
 }
 
+/** 旧包只有 `(term, pinyin, defs)` 三列；升级后列对不上就整表重建（缓存保留）。 */
+async function migrateSchema(db: DictDatabase): Promise<void> {
+  const columns = await db.getAllAsync<{ name: string }>("PRAGMA table_info(dict_entry)");
+  const names = new Set(columns.map((column) => column.name));
+  if (names.has("zh") && names.has("en") && names.has("phonetic")) return;
+  if (columns.length === 0) return;
+  await db.execAsync(
+    "DROP TABLE IF EXISTS dict_entry; DROP TABLE IF EXISTS dict_reverse; DELETE FROM dict_meta;",
+  );
+}
+
 export async function getDictDb(): Promise<DictDatabase> {
   if (!dbPromise) {
     dbPromise = (async () => {
       const SQLite = await import("expo-sqlite");
       const db = await SQLite.openDatabaseAsync(DICT_DB_NAME);
+      await migrateSchema(db);
       await ensureSchema(db);
       return db;
     })().catch((error) => {
@@ -77,7 +95,9 @@ export async function getDictDb(): Promise<DictDatabase> {
 
 export async function countDictRows(): Promise<{ entryCount: number; reverseCount: number }> {
   const db = await getDictDb();
-  const entry = await db.getFirstAsync<{ count: number }>("SELECT COUNT(*) AS count FROM dict_entry");
+  const entry = await db.getFirstAsync<{ count: number }>(
+    "SELECT COUNT(*) AS count FROM dict_entry",
+  );
   const reverse = await db.getFirstAsync<{ count: number }>(
     "SELECT COUNT(*) AS count FROM dict_reverse",
   );
@@ -88,7 +108,7 @@ export async function countDictRows(): Promise<{ entryCount: number; reverseCoun
 export async function queryDictEntry(term: string): Promise<EntryRow | null> {
   const db = await getDictDb();
   const row = await db.getFirstAsync<EntryRow>(
-    "SELECT term, pinyin, defs FROM dict_entry WHERE term = ?",
+    "SELECT term, lang, pinyin, phonetic, zh, en FROM dict_entry WHERE term = ?",
     term,
   );
   return row ?? null;
@@ -204,13 +224,15 @@ export async function importDictPack(
     throw new Error(`词典包格式不兼容（${meta.format} ≠ ${DICT_PACK_FORMAT}）`);
   }
 
-  const dataLines = lines.filter((line) => line.startsWith("E\t") || line.startsWith("R\t"));
+  const dataLines = lines.filter(
+    (line) => line.startsWith("Z\t") || line.startsWith("E\t") || line.startsWith("R\t"),
+  );
   const total = dataLines.length || 1;
 
   await db.execAsync("DELETE FROM dict_entry; DELETE FROM dict_reverse; DELETE FROM dict_meta;");
 
   const entryStmt = await db.prepareAsync(
-    "INSERT OR REPLACE INTO dict_entry (term, pinyin, defs) VALUES (?, ?, ?)",
+    "INSERT OR REPLACE INTO dict_entry (term, lang, pinyin, phonetic, zh, en) VALUES (?, ?, ?, ?, ?, ?)",
   );
   const reverseStmt = await db.prepareAsync(
     "INSERT OR REPLACE INTO dict_reverse (word, terms) VALUES (?, ?)",
@@ -221,8 +243,24 @@ export async function importDictPack(
       let processed = 0;
       for (const line of dataLines) {
         const fields = line.split("\t");
-        if (fields[0] === "E") {
-          await entryStmt.executeAsync([fields[1] ?? "", fields[2] ?? null, fields[3] ?? null]);
+        if (fields[0] === "Z") {
+          await entryStmt.executeAsync([
+            fields[1] ?? "",
+            "zh",
+            fields[2] || null,
+            null,
+            fields[3] || null,
+            fields[4] || null,
+          ]);
+        } else if (fields[0] === "E") {
+          await entryStmt.executeAsync([
+            fields[1] ?? "",
+            "en",
+            null,
+            fields[2] || null,
+            fields[3] || null,
+            fields[4] || null,
+          ]);
         } else {
           await reverseStmt.executeAsync([fields[1] ?? "", fields[2] ?? ""]);
         }
