@@ -284,6 +284,11 @@ export function DictionaryCard({
                   ))
                 : primaryOffline.map((entry) => (
                     <View key={`offline-${entry.term}`} style={s.subBlock}>
+                      {entry.term !== term ? (
+                        <Text style={s.entryLine}>
+                          <Text style={s.entryTerm}>{entry.term}</Text>
+                        </Text>
+                      ) : null}
                       {showEnglish ? (
                         (entry.en ?? []).length ? (
                           <Text style={s.entryLine}>{(entry.en ?? []).join("；")}</Text>

@@ -197,8 +197,8 @@ interface PackMetaLine {
 /**
  * 解压并导入词典包。
  *
- * 内存里只留解压后的整段文本（约 7MB），逐行解析、每 2000 行提交一次，
- * 所以进度条是真的进度，不是假动画。
+ * 内存里只留解压后的整段文本（格式 2 约 43MB），逐行解析、每 2000 行让出一次
+ * 事件循环，所以进度条是真的进度，不是假动画。
  */
 export async function importDictPack(
   compressed: Uint8Array,
@@ -207,27 +207,14 @@ export async function importDictPack(
   const text = strFromU8(gunzipSync(compressed));
   const db = await getDictDb();
 
-  const lines: string[] = [];
-  let cursor = 0;
-  while (cursor < text.length) {
-    const newline = text.indexOf("\n", cursor);
-    const end = newline < 0 ? text.length : newline;
-    const line = text.slice(cursor, end);
-    if (line) lines.push(line);
-    cursor = end + 1;
-  }
-
-  const metaLine = lines.find((line) => line.startsWith("META\t"));
-  if (!metaLine) throw new Error("词典包缺少 META 行");
+  // 首行是 META；后面逐行扫，不再把几十万行放进数组（格式 2 解压后 40MB+，省内存）。
+  const firstBreak = text.indexOf("\n");
+  const metaLine = firstBreak < 0 ? text : text.slice(0, firstBreak);
+  if (!metaLine.startsWith("META\t")) throw new Error("词典包缺少 META 行");
   const meta = JSON.parse(metaLine.slice(5)) as PackMetaLine;
   if (meta.format !== DICT_PACK_FORMAT) {
     throw new Error(`词典包格式不兼容（${meta.format} ≠ ${DICT_PACK_FORMAT}）`);
   }
-
-  const dataLines = lines.filter(
-    (line) => line.startsWith("Z\t") || line.startsWith("E\t") || line.startsWith("R\t"),
-  );
-  const total = dataLines.length || 1;
 
   await db.execAsync("DELETE FROM dict_entry; DELETE FROM dict_reverse; DELETE FROM dict_meta;");
 
@@ -240,8 +227,15 @@ export async function importDictPack(
 
   try {
     await db.withTransactionAsync(async () => {
+      let cursor = firstBreak < 0 ? text.length : firstBreak + 1;
       let processed = 0;
-      for (const line of dataLines) {
+      while (cursor < text.length) {
+        const newline = text.indexOf("\n", cursor);
+        const end = newline < 0 ? text.length : newline;
+        const line = text.slice(cursor, end);
+        cursor = end + 1;
+        if (!line) continue;
+
         const fields = line.split("\t");
         if (fields[0] === "Z") {
           await entryStmt.executeAsync([
@@ -261,12 +255,14 @@ export async function importDictPack(
             fields[3] || null,
             fields[4] || null,
           ]);
-        } else {
+        } else if (fields[0] === "R") {
           await reverseStmt.executeAsync([fields[1] ?? "", fields[2] ?? ""]);
+        } else {
+          continue;
         }
         processed += 1;
         if (processed % IMPORT_CHUNK === 0) {
-          onProgress?.(processed / total);
+          onProgress?.(cursor / text.length);
           // 让出事件循环，进度条与取消操作才有机会跑。
           await new Promise((resolve) => setTimeout(resolve, 0));
         }
